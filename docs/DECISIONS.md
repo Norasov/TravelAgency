@@ -30,7 +30,7 @@
 
 ## Схема БД
 
-14. **Где лежит `AppUser`.** Domain не может ссылаться на Identity, а отчётам (менеджеры, left join) нужна таблица пользователей через `IAppDbContext`. → `AppUser : IdentityUser<Guid>` лежит в Application (пакет `Microsoft.Extensions.Identity.Stores` без EF). `AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>` — в Infrastructure. Сервисы входа и пользователей (`AuthService`, `UserService`) работают через `UserManager`/`SignInManager` и лежат в Infrastructure. Их интерфейсы лежат в Application.
+14. **Где лежит `AppUser`.** Domain не может ссылаться на Identity, а отчётам (менеджеры, left join) нужна таблица пользователей через `IAppDbContext`. → `AppUser : IdentityUser<Guid>` лежит в Application (пакет `Microsoft.Extensions.Identity.Stores` без EF). `AppDbContext : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>` — в Infrastructure. `AuthService` (нужен `SignInManager`) лежит в Infrastructure, `UserService` (только `UserManager`) — в Application; см. п. 43.
 15. **RoomTypeId в брони** становится необязательным вместе с MealPlanId: ФТ-12.3 говорит «RoomTypeId в брони пустой», хотя в таблице 12.3 упомянут только MealPlanId.
 16. **«Язык гида»** (фильтр ФТ-12.2) — в таблицах нет поля. → `Tours.GuideLanguages` string(50), коды через запятую (`ru,en,tg`).
 17. **Номер брони** `TA-ГГГГ-000123` / `GH-ГГГГ-000123`: год — из даты создания, счётчик — PostgreSQL-последовательность на каждый тип брони, без сброса по годам (уникальность гарантирована).
@@ -46,7 +46,7 @@
 24. **Фильтр Weekend.** → Ближайшие пятница–воскресенье по Asia/Dushanbe: если сегодня Пт/Сб/Вс — текущие выходные (с сегодняшнего дня), иначе следующие. Выезд попадает в фильтр по `StartDate`.
 25. **Минимальная группа (ФТ-12.5).** `DepartureStatusJob` отменяет выезд со статусом Open/Closed, если до начала ≤ 2 дней и `ReservedSeats < MinParticipants`. Отмена идёт по сценарию ФТ-4.6 (без штрафа, полный возврат, письма клиентам и партнёру).
 26. **Гостевой дом.** Заезд не раньше сегодняшнего дня, `CheckOut > CheckIn`, `Nights = CheckOut − CheckIn`. Блокировка дат партнёром (`PUT /rooms/{id}/blocked-dates`) задаёт абсолютное число закрытых комнат на каждую дату диапазона. Значение должно укладываться в `Quantity − BookedCount`, иначе 409.
-27. **Claims в JWT** (`IsActive`, `PartnerStatus`) действуют до конца срока токена. После одобрения или блокировки партнёр должен войти заново. Заблокированный пользователь или партнёр не может войти (проверка при логине).
+27. **Claims в JWT** (`IsActive`, `PartnerStatus`) фиксируются при входе: после одобрения партнёр должен войти заново, чтобы получить `PartnerStatus = Approved`. Блокировка действует сразу: SecurityStamp меняется, и старые токены перестают приниматься (п. 44).
 28. **Почта в Docker.** Чтобы письма из чек-листа (сброс пароля, отмена выезда) можно было увидеть локально, в `docker-compose.yml` добавлен сервис `smtp4dev` (веб-интерфейс на порту 3000). На сервере его заменяет настоящий SMTP через `.env`.
 29. **Регистрация клиента** (`/auth/register`) требует ФИО, дату рождения (18+) и телефон, потому что эти поля обязательны в `Clients`.
 

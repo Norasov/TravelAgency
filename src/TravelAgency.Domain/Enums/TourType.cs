@@ -6,5 +6,8 @@ public enum TourType
     Excursion,
     Ski,
     Health,
-    Combined
+    Combined,
+    Weekend,
+    Trekking,
+    JeepTour
 }

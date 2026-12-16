@@ -23,6 +23,7 @@ public interface IAppDbContext
     DbSet<BookingExtra> BookingServices { get; }
     DbSet<Payment> Payments { get; }
     DbSet<BookingStatusHistory> BookingStatusHistory { get; }
+    DbSet<Partner> Partners { get; }
     DbSet<AppUser> Users { get; }
     DbSet<IdentityRole<Guid>> Roles { get; }
     DbSet<IdentityUserRole<Guid>> UserRoles { get; }

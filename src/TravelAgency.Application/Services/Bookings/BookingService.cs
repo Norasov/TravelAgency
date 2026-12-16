@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TravelAgency.Application.Abstractions;
 using TravelAgency.Application.Abstractions.Services;
+using TravelAgency.Application.Common;
 using TravelAgency.Application.Common.Responses;
 using TravelAgency.Application.Features.Bookings;
 using TravelAgency.Application.Features.Pricing;
@@ -107,7 +108,9 @@ public class BookingService(
             Status = BookingStatus.New,
             CreatedAt = now,
             ExpiresAt = rules.ExpiresAt(now),
-            Comment = dto.Comment
+            Comment = dto.Comment,
+            // Процент комиссии копируется в бронь в момент оформления (12.6).
+            CommissionPercent = departure.CommissionPercent
         };
         ApplyPrice(booking, price);
         booking.Services = ToServiceLines(price, booking.Id);
@@ -208,6 +211,7 @@ public class BookingService(
         booking.DiscountAmount = price.DiscountAmount;
         booking.TotalAmount = price.Total;
         booking.PrepaymentAmount = price.Prepayment;
+        (booking.CommissionAmount, booking.PartnerAmount) = Commission.Split(price.Total, booking.CommissionPercent);
     }
 
     private static List<BookingExtra> ToServiceLines(PriceBreakdown price, Guid bookingId) =>

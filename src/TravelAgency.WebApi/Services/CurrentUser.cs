@@ -20,4 +20,10 @@ public class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 
     public Guid? ClientId =>
         IsInRole(Roles.Client) && Guid.TryParse(Principal?.FindFirstValue(AppClaims.ClientId), out var id) ? id : null;
+
+    public Guid? PartnerId =>
+        IsInRole(Roles.Partner) && Guid.TryParse(Principal?.FindFirstValue(AppClaims.PartnerId), out var id) ? id : null;
+
+    public bool IsApprovedPartner =>
+        PartnerId is not null && Principal?.FindFirstValue(AppClaims.PartnerStatus) == nameof(Domain.Enums.PartnerStatus.Approved);
 }

@@ -140,6 +140,8 @@ public class BookingCancellationService(
     {
         workflow.ChangeStatus(booking, BookingStatus.Cancelled, historyComment, userId ?? access.UserId);
         booking.PenaltyAmount = result.Penalty;
+        // Доли от штрафа (12.6); при отмене агентством или партнёром штраф 0 — обе доли 0.
+        (booking.CommissionAmount, booking.PartnerAmount) = Commission.Split(result.Penalty, booking.CommissionPercent);
         booking.CancelReason = reason;
 
         if (result.Refund > 0)

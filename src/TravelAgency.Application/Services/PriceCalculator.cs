@@ -3,7 +3,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using TravelAgency.Application.Abstractions;
 using TravelAgency.Application.Abstractions.Services;
+using TravelAgency.Application.Common;
 using TravelAgency.Application.Common.Responses;
+using TravelAgency.Application.Features.Tours;
 using TravelAgency.Application.Features.Pricing;
 using TravelAgency.Application.Identity;
 using TravelAgency.Application.Options;
@@ -20,9 +22,11 @@ public class PriceCalculator(
     ICurrentUser currentUser,
     IDateTimeProvider clock,
     IOptions<PricingOptions> pricingOptions,
+    IOptions<LocalizationOptions> localization,
     ILogger<PriceCalculator> logger) : IPriceCalculator
 {
     private readonly PricingOptions _options = pricingOptions.Value;
+    private readonly string _home = localization.Value.HomeCountry;
 
     public async Task<GenericResponse<PriceCalculationDto>> CalculateAsync(CalculatePriceDto dto, CancellationToken ct)
     {
@@ -86,15 +90,23 @@ public class PriceCalculator(
             return PriceQuote.Fail("Нужен хотя бы один взрослый");
         }
 
+        var visible = TourRules.PubliclyVisible;
+        var domestic = TourRules.Domestic(_home);
         var departure = await db.TourDepartures.AsNoTracking()
             .Where(d => d.Id == request.DepartureId)
             .Select(d => new
             {
                 d.Id, d.TourId, d.StartDate, d.EndDate, d.SeasonCoefficient, d.Status,
-                d.Tour!.Title, d.Tour.Nights, d.Tour.BasePrice, d.Tour.IsActive
+                d.Tour!.Title, d.Tour.Nights, d.Tour.BasePrice, d.Tour.IsActive, d.Tour.HotelId, d.Tour.PartnerId,
+                d.Tour.MeetingPoint,
+                PartnerCommission = d.Tour.Partner != null ? (decimal?)d.Tour.Partner.CommissionPercent : null,
+                Visible = db.Tours.Where(t => t.Id == d.TourId).Any(visible),
+                IsDomestic = db.Tours.Where(t => t.Id == d.TourId).Any(domestic)
             })
             .FirstOrDefaultAsync(ct);
-        if (departure is null)
+        // Тур на модерации или заблокированного партнёра виден только сотрудникам и самому партнёру (ФТ-11.4, 11.6).
+        if (departure is null || (!departure.Visible && !currentUser.IsStaff &&
+                                  (departure.PartnerId is null || departure.PartnerId != currentUser.PartnerId)))
         {
             return PriceQuote.Fail("Выезд не найден", 404);
         }
@@ -113,9 +125,14 @@ public class PriceCalculator(
             }
             roomCoefficient = coefficient.Value;
         }
-        else
+        else if (departure.HotelId is not null)
         {
             return PriceQuote.Fail("Выберите тип номера");
+        }
+        if (departure.HotelId is null && request.RoomTypeId is not null)
+        {
+            // ФТ-12.3: у тура без отеля RoomTypeId пустой, k_room = 1.00.
+            return PriceQuote.Fail("У этого тура нет отеля — тип номера не выбирается");
         }
 
         var mealPrice = 0m;
@@ -159,7 +176,7 @@ public class PriceCalculator(
             DaysBeforeStart = daysBefore,
             CompletedBookings = completed,
             ManualDiscountPercent = request.ManualDiscountPercent,
-            IsDomestic = false
+            IsDomestic = departure.IsDomestic
         };
 
         var breakdown = new PriceFormula(_options).Calculate(input);
@@ -169,7 +186,8 @@ public class PriceCalculator(
             breakdown.Subtotal, breakdown.DiscountPercent, breakdown.DiscountAmount, breakdown.Total, breakdown.Prepayment);
 
         var snapshot = new DepartureSnapshot(departure.Id, departure.TourId, departure.Title, departure.StartDate,
-            departure.EndDate, departure.Nights, daysBefore, IsDomestic: false, departure.BasePrice, "TJS", 1m);
+            departure.EndDate, departure.Nights, daysBefore, departure.IsDomestic, departure.BasePrice, "TJS", 1m,
+            departure.PartnerId, departure.PartnerCommission ?? Commission.AgencyPercent, departure.MeetingPoint);
         return new PriceQuote(breakdown, snapshot, null, 0);
     }
 }
