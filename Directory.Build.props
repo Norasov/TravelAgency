@@ -5,4 +5,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
+  <!-- AutoMapper 14.0.0 — последняя бесплатная версия (требование ТЗ, 2.1). Три advisory ниже — DoS через
+       рекурсию при маппинге глубоко вложенных графов; исправлены только в платных 15.1.4+/16.3+.
+       Подавлены точечно, остальные уязвимости NuGet audit по-прежнему показывает. См. docs/DECISIONS.md п. 30. -->
+  <ItemGroup>
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-rvv3-g6hj-g44x" />
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-6vhm-j9h7-f9gh" />
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-gpwp-5797-mjff" />
+  </ItemGroup>
 </Project>
