@@ -1,0 +1,137 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using TravelAgency.Application.Abstractions;
+using TravelAgency.Application.Abstractions.Services;
+using TravelAgency.Application.Notifications;
+using TravelAgency.Application.Options;
+using TravelAgency.Domain.Entities;
+using TravelAgency.Domain.Enums;
+
+namespace TravelAgency.Application.Services.Bookings;
+
+/// <summary>
+/// Переходы статусов по времени. Каждая бронь меняется условным UPDATE (статус проверяется в WHERE),
+/// поэтому задача не перезапишет бронь, которую в этот момент оплатили или отменили.
+/// </summary>
+public class BookingLifecycleService(
+    IAppDbContext db,
+    IDateTimeProvider clock,
+    IBookingWorkflow workflow,
+    INotificationService notifications,
+    IOptions<BookingOptions> bookingOptions,
+    ILogger<BookingLifecycleService> logger) : IBookingLifecycleService
+{
+    private readonly BookingOptions _options = bookingOptions.Value;
+
+    public async Task<int> ExpireOverdueAsync(CancellationToken ct)
+    {
+        var now = clock.UtcNow;
+        var overdue = await db.Bookings.IgnoreQueryFilters().AsNoTracking()
+            .Where(b => b.Status == BookingStatus.New && b.ExpiresAt < now)
+            .Select(b => new { b.Id, b.Number, b.TourDepartureId, Seats = b.AdultsCount + b.ChildrenCount })
+            .ToListAsync(ct);
+
+        var count = 0;
+        foreach (var booking in overdue)
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            var updated = await db.Bookings.IgnoreQueryFilters()
+                .Where(b => b.Id == booking.Id && b.Status == BookingStatus.New && b.ExpiresAt < now)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(b => b.Status, BookingStatus.Expired)
+                    .SetProperty(b => b.CancelledAt, now), ct);
+            if (updated == 0)
+            {
+                await transaction.RollbackAsync(ct);
+                continue;
+            }
+
+            await workflow.ReleaseSeatsAsync(booking.TourDepartureId, booking.Seats, ct);
+            AddHistory(booking.Id, BookingStatus.New, BookingStatus.Expired, now, "Предоплата не внесена в срок");
+            await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+            logger.LogInformation("Бронь {BookingNumber} аннулирована: срок предоплаты истёк", booking.Number);
+            count++;
+        }
+        return count;
+    }
+
+    public async Task<int> CompleteFinishedAsync(CancellationToken ct)
+    {
+        var today = clock.Today;
+        var now = clock.UtcNow;
+        var finished = await db.Bookings.IgnoreQueryFilters().AsNoTracking()
+            .Where(b => b.Status == BookingStatus.Paid && b.TourDeparture!.EndDate < today)
+            .Select(b => b.Id)
+            .ToListAsync(ct);
+
+        var count = 0;
+        foreach (var id in finished)
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            var updated = await db.Bookings.IgnoreQueryFilters()
+                .Where(b => b.Id == id && b.Status == BookingStatus.Paid)
+                .ExecuteUpdateAsync(s => s.SetProperty(b => b.Status, BookingStatus.Completed), ct);
+            if (updated == 0)
+            {
+                await transaction.RollbackAsync(ct);
+                continue;
+            }
+            AddHistory(id, BookingStatus.Paid, BookingStatus.Completed, now, "Поездка состоялась");
+            await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+            count++;
+        }
+        return count;
+    }
+
+    public async Task<(int Closed, int Completed)> UpdateDepartureStatusesAsync(CancellationToken ct)
+    {
+        var today = clock.Today;
+        // «За 3 дня до начала» бронь уже невозможна (DECISIONS п. 20): выезд закрывается, когда дней меньше MinDaysBeforeStart.
+        var closeBefore = today.AddDays(_options.MinDaysBeforeStart);
+
+        var completed = await db.TourDepartures
+            .Where(d => (d.Status == DepartureStatus.Open || d.Status == DepartureStatus.Closed) && d.EndDate < today)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Status, DepartureStatus.Completed), ct);
+
+        var closed = await db.TourDepartures
+            .Where(d => d.Status == DepartureStatus.Open && d.StartDate < closeBefore)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Status, DepartureStatus.Closed), ct);
+
+        return (closed, completed);
+    }
+
+    public async Task<int> SendDebtorRemindersAsync(CancellationToken ct)
+    {
+        var today = clock.Today;
+        var limit = today.AddDays(_options.DebtorDaysBeforeStart);
+        var debtors = await db.Bookings.IgnoreQueryFilters().AsNoTracking()
+            .Where(b => (b.Status == BookingStatus.New || b.Status == BookingStatus.Confirmed) &&
+                        b.PaidAmount < b.TotalAmount &&
+                        b.TourDeparture!.StartDate >= today && b.TourDeparture.StartDate < limit)
+            .Select(b => new BookingEmailInfo(
+                b.Client!.Email, b.Client.FirstName + " " + b.Client.LastName, b.Number, b.TourDeparture!.Tour!.Title,
+                b.TourDeparture.StartDate, b.TourDeparture.EndDate, b.TotalAmount, b.PaidAmount, b.PrepaymentAmount, b.ExpiresAt))
+            .ToListAsync(ct);
+
+        foreach (var info in debtors)
+        {
+            await notifications.PaymentReminderAsync(info, ct);
+        }
+        return debtors.Count;
+    }
+
+    private void AddHistory(Guid bookingId, BookingStatus from, BookingStatus to, DateTime at, string comment) =>
+        db.BookingStatusHistory.Add(new BookingStatusHistory
+        {
+            Id = Guid.NewGuid(),
+            BookingId = bookingId,
+            FromStatus = from,
+            ToStatus = to,
+            ChangedAt = at,
+            UserId = null,
+            Comment = comment
+        });
+}

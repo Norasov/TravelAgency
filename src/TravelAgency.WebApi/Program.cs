@@ -1,3 +1,4 @@
+using TravelAgency.WebApi.BackgroundServices;
 using System.Text.Json.Serialization;
 using TravelAgency.Application;
 using TravelAgency.Application.Abstractions;
@@ -18,6 +19,8 @@ builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
     .AddGenericValidationResponse();
 builder.Services.AddApiSwagger();
+builder.Services.AddHostedService<BookingExpirationService>();
+builder.Services.AddHostedService<EmailSenderService>();
 
 var app = builder.Build();
 
