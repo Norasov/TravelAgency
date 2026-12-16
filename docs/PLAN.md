@@ -7,7 +7,7 @@
 
 ## Этапы
 
-- [ ] **1. Подготовка** — git, solution из 4 проектов + тесты, `.gitignore`, PostgreSQL 19 в Docker. *Результат:* пустой API запускается, Swagger открывается.
+- [x] **1. Подготовка** — git, solution из 4 проектов + тесты, `.gitignore`, PostgreSQL 19 в Docker. *Результат:* пустой API запускается, Swagger открывается.
 - [ ] **2. Сущности и база** — 14 сущностей раздела 3, Fluent API (одна конфигурация на сущность), Identity (`AppUser`), первая миграция, демо-данные 9.4, автоприменение миграций. *Результат:* таблицы с данными в БД.
 - [ ] **3. DTO, AutoMapper, GenericResponse, DI** — 4 DTO на сущность, профили, `GenericResponse<T>`/`PagedResponse<T>`, интерфейсы сервисов, регистрация.
 - [ ] **4. Middleware и логи** — `ExceptionHandlingMiddleware`, `RequestLoggingMiddleware`, `ILogger<T>` в сервисах.
