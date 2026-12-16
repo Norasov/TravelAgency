@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using TravelAgency.Application.Abstractions;
 using TravelAgency.Application.Identity;
+using TravelAgency.Application.Options;
 using TravelAgency.Infrastructure.Options;
 
 namespace TravelAgency.Infrastructure.Persistence.Seed;
@@ -73,8 +74,13 @@ public static class DbInitializer
         var client = await EnsureUserAsync(userManager, logger, clock, DemoUsers.ClientEmail, "Рахимов Фаррух",
             options.DemoPassword, Roles.Client);
 
+        var bookings = new DemoBookingSeeder(db, clock,
+            provider.GetRequiredService<IOptions<PricingOptions>>().Value,
+            provider.GetRequiredService<IOptions<PenaltyOptions>>().Value,
+            provider.GetRequiredService<IOptions<BookingOptions>>().Value,
+            logger);
         var seeder = new DemoDataSeeder(db, clock, logger);
-        await seeder.SeedAsync(manager.Id, client.Id, cancellationToken);
+        await seeder.SeedAsync(manager.Id, client.Id, bookings, cancellationToken);
     }
 
     private static async Task<AppUser> EnsureUserAsync(UserManager<AppUser> userManager, ILogger logger,

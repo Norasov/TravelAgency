@@ -15,7 +15,7 @@ public class DemoDataSeeder(AppDbContext db, IDateTimeProvider clock, ILogger lo
 {
     private readonly Random _random = new(42);
 
-    public async Task SeedAsync(Guid managerUserId, Guid clientUserId, CancellationToken ct)
+    public async Task SeedAsync(Guid managerUserId, Guid clientUserId, DemoBookingSeeder? bookings, CancellationToken ct)
     {
         if (await db.Countries.AnyAsync(ct))
         {
@@ -169,9 +169,13 @@ public class DemoDataSeeder(AppDbContext db, IDateTimeProvider clock, ILogger lo
         }
 
         SeedClients(clientUserId, now);
+        if (bookings is not null)
+        {
+            await bookings.SeedAsync(managerUserId, ct);
+        }
 
         await db.SaveChangesAsync(ct);
-        logger.LogInformation("Демо-данные загружены: 5 стран, 10 направлений, 15 отелей, 20 туров, 60 выездов, 30 клиентов");
+        logger.LogInformation("Демо-данные загружены: 5 стран, 10 направлений, 15 отелей, 20 туров, 60 выездов, 30 клиентов, брони");
     }
 
     private void SeedClients(Guid clientUserId, DateTime now)

@@ -12,8 +12,10 @@ public class Booking
     public Guid TourDepartureId { get; set; }
     /// <summary>Кто оформил. Пусто, если бронь создал сам клиент.</summary>
     public Guid? ManagerId { get; set; }
-    public Guid RoomTypeId { get; set; }
-    public Guid MealPlanId { get; set; }
+    /// <summary>Тип номера; пусто, если у тура нет отеля (ФТ-12.3).</summary>
+    public Guid? RoomTypeId { get; set; }
+    /// <summary>Питание; пусто — без питания (12.3).</summary>
+    public Guid? MealPlanId { get; set; }
     public int AdultsCount { get; set; }
     public int ChildrenCount { get; set; }
     public int InfantsCount { get; set; }

@@ -5,6 +5,8 @@ using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Application.Common;
 using TravelAgency.Application.Options;
 using TravelAgency.Application.Services;
+using TravelAgency.Application.Services.Bookings;
+using TravelAgency.Application.Notifications;
 
 namespace TravelAgency.Application;
 
@@ -31,6 +33,19 @@ public static class DependencyInjection
         services.AddScoped<ITourService, TourService>();
         services.AddScoped<IDepartureService, DepartureService>();
         services.AddScoped<IPriceCalculator, PriceCalculator>();
+
+        services.Configure<BookingOptions>(configuration.GetSection(BookingOptions.SectionName));
+        services.Configure<PenaltyOptions>(configuration.GetSection(PenaltyOptions.SectionName));
+        services.AddScoped<BookingRules>();
+        services.AddScoped<IBookingAccess, BookingAccess>();
+        services.AddScoped<IBookingWorkflow, BookingWorkflow>();
+        services.AddScoped<IBookingService, BookingService>();
+        services.AddScoped<IBookingQueryService, BookingQueryService>();
+        services.AddScoped<ITouristService, TouristService>();
+        services.AddScoped<IPaymentService, PaymentService>();
+        services.AddScoped<IBookingCancellationService, BookingCancellationService>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IReportService, ReportService>();
 
         return services;
     }

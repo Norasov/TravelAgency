@@ -48,11 +48,13 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.HasOne(b => b.RoomType)
             .WithMany()
             .HasForeignKey(b => b.RoomTypeId)
+            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(b => b.MealPlan)
             .WithMany()
             .HasForeignKey(b => b.MealPlanId)
+            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne<AppUser>()

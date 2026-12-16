@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TravelAgency.Application.Abstractions;
 using TravelAgency.Application.Identity;
+using TravelAgency.Infrastructure.Email;
 using TravelAgency.Infrastructure.Options;
 using TravelAgency.Infrastructure.Persistence;
 
@@ -21,6 +22,9 @@ public static class DependencyInjection
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
 
         services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.SectionName));
+
+        services.AddSingleton<ChannelEmailQueue>();
+        services.AddSingleton<IEmailQueue>(sp => sp.GetRequiredService<ChannelEmailQueue>());
 
         services.AddDataProtection();
         services.AddIdentityCore<AppUser>(options =>

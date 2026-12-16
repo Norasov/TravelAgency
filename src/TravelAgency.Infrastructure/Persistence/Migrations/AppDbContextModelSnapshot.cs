@@ -289,7 +289,7 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
 
-                    b.Property<Guid>("MealPlanId")
+                    b.Property<Guid?>("MealPlanId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Number")
@@ -309,7 +309,7 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
 
-                    b.Property<Guid>("RoomTypeId")
+                    b.Property<Guid?>("RoomTypeId")
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("ServicesAmount")
@@ -944,14 +944,12 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                     b.HasOne("TravelAgency.Domain.Entities.MealPlan", "MealPlan")
                         .WithMany()
                         .HasForeignKey("MealPlanId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("TravelAgency.Domain.Entities.RoomType", "RoomType")
                         .WithMany()
                         .HasForeignKey("RoomTypeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("TravelAgency.Domain.Entities.TourDeparture", "TourDeparture")
                         .WithMany("Bookings")

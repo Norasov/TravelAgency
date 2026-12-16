@@ -11,4 +11,7 @@ public interface IDateTimeProvider
 
     /// <summary>Календарная дата момента <paramref name="utc"/> в часовом поясе агентства.</summary>
     DateOnly ToLocalDate(DateTime utc);
+
+    /// <summary>Начало локальных суток (часовой пояс агентства) в UTC — граница периода отчётов.</summary>
+    DateTime ToUtc(DateOnly localDate);
 }
