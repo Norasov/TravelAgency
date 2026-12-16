@@ -30,6 +30,7 @@ app.UseGenericStatusCodeResponses();
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseRouting();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 

@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using TravelAgency.Application.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Application.Common.Responses;
@@ -6,6 +8,7 @@ using TravelAgency.Application.Features.Departures;
 namespace TravelAgency.WebApi.Controllers;
 
 /// <summary>Выезды туров.</summary>
+[Authorize(Policy = Policies.ActiveStaffOnly)]
 [Route("api/v1/departures")]
 public class DeparturesController(IDepartureService departures, IBookingCancellationService cancellation) : ApiControllerBase
 {

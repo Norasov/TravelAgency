@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using TravelAgency.Application.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Application.Common.Responses;
@@ -27,6 +29,7 @@ public class ToursController(ITourService tours, IDepartureService departures) :
         Reply(await tours.GetByIdAsync(id, ct));
 
     /// <summary>Создать тур (Manager). Отель должен быть в том же направлении.</summary>
+    [Authorize(Policy = Policies.ActiveStaffOnly)]
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
@@ -34,6 +37,7 @@ public class ToursController(ITourService tours, IDepartureService departures) :
         Reply(await tours.CreateAsync(dto, ct));
 
     /// <summary>Изменить тур (Manager). Старые брони не пересчитываются.</summary>
+    [Authorize(Policy = Policies.ActiveStaffOnly)]
     [HttpPut("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
@@ -43,6 +47,7 @@ public class ToursController(ITourService tours, IDepartureService departures) :
         Reply(await tours.UpdateAsync(id, dto, ct));
 
     /// <summary>Удалить тур без выездов (Manager).</summary>
+    [Authorize(Policy = Policies.ActiveStaffOnly)]
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status404NotFound)]
@@ -58,6 +63,7 @@ public class ToursController(ITourService tours, IDepartureService departures) :
         Reply(await departures.GetByTourAsync(id, ct));
 
     /// <summary>Добавить выезд (Manager): дата начала, места, сезонный коэффициент. Дата окончания считается сама.</summary>
+    [Authorize(Policy = Policies.ActiveStaffOnly)]
     [HttpPost("{id:guid}/departures")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]

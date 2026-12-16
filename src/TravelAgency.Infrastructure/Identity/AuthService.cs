@@ -1,0 +1,208 @@
+using System.Security.Claims;
+using System.Text;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using TravelAgency.Application.Abstractions;
+using TravelAgency.Application.Abstractions.Services;
+using TravelAgency.Application.Common.Responses;
+using TravelAgency.Application.Features.Auth;
+using TravelAgency.Application.Features.Clients;
+using TravelAgency.Application.Identity;
+using TravelAgency.Application.Options;
+
+namespace TravelAgency.Infrastructure.Identity;
+
+/// <summary>
+/// Регистрация, вход и сброс пароля (4.1). Лежит в Infrastructure, потому что SignInManager — часть ASP.NET Core
+/// (DECISIONS п. 43). Пароли и токены в лог не пишутся.
+/// </summary>
+public class AuthService(
+    IAppDbContext db,
+    UserManager<AppUser> userManager,
+    SignInManager<AppUser> signInManager,
+    IJwtTokenService tokens,
+    IClientService clients,
+    INotificationService notifications,
+    ICurrentUser currentUser,
+    IDateTimeProvider clock,
+    IOptions<AuthOptions> authOptions,
+    ILogger<AuthService> logger) : IAuthService
+{
+    private const string InvalidCredentials = "Неверный email или пароль";
+
+    public async Task<GenericResponse<AuthResultDto>> RegisterAsync(RegisterDto dto, CancellationToken ct)
+    {
+        var email = dto.Email.Trim().ToLowerInvariant();
+        var (client, errors) = await clients.PrepareNewAsync(new CreateClientDto
+        {
+            LastName = dto.LastName,
+            FirstName = dto.FirstName,
+            MiddleName = dto.MiddleName,
+            BirthDate = dto.BirthDate,
+            Phone = dto.Phone,
+            Email = email
+        }, ct);
+        if (await userManager.FindByEmailAsync(email) is not null)
+        {
+            errors.Add("Пользователь с таким email уже зарегистрирован");
+            client = null;
+        }
+        if (client is null)
+        {
+            return GenericResponse<AuthResultDto>.Fail("Ошибка регистрации", 400, errors.Distinct());
+        }
+
+        var user = new AppUser
+        {
+            Id = Guid.NewGuid(),
+            UserName = email,
+            Email = email,
+            FullName = $"{client.LastName} {client.FirstName}",
+            PhoneNumber = client.Phone,
+            IsActive = true,
+            CreatedAt = clock.UtcNow
+        };
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var created = await userManager.CreateAsync(user, dto.Password);
+        if (!created.Succeeded)
+        {
+            return GenericResponse<AuthResultDto>.Fail("Ошибка регистрации", 400, IdentityErrors.Translate(created.Errors));
+        }
+        var role = await userManager.AddToRoleAsync(user, Roles.Client);
+        if (!role.Succeeded)
+        {
+            return GenericResponse<AuthResultDto>.Fail("Ошибка регистрации", 400, IdentityErrors.Translate(role.Errors));
+        }
+
+        client.UserId = user.Id;
+        db.Clients.Add(client);
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        logger.LogInformation("Зарегистрирован клиент {UserId}, карточка {ClientId}", user.Id, client.Id);
+        return GenericResponse<AuthResultDto>.Created(await IssueAsync(user, ct), "Регистрация прошла успешно");
+    }
+
+    public async Task<GenericResponse<AuthResultDto>> LoginAsync(LoginDto dto, CancellationToken ct)
+    {
+        var user = await userManager.FindByEmailAsync(dto.Email.Trim());
+        if (user is null)
+        {
+            logger.LogWarning("Неудачный вход: пользователь не найден");
+            return GenericResponse<AuthResultDto>.Fail(InvalidCredentials, 401);
+        }
+
+        var result = await signInManager.CheckPasswordSignInAsync(user, dto.Password, lockoutOnFailure: true);
+        if (result.IsLockedOut)
+        {
+            logger.LogWarning("Вход пользователя {UserId} заблокирован после неудачных попыток", user.Id);
+            return GenericResponse<AuthResultDto>.Fail("Слишком много неудачных попыток. Попробуйте через 15 минут", 401);
+        }
+        if (!result.Succeeded)
+        {
+            logger.LogWarning("Неудачный вход пользователя {UserId}: неверный пароль", user.Id);
+            return GenericResponse<AuthResultDto>.Fail(InvalidCredentials, 401);
+        }
+        if (!user.IsActive)
+        {
+            logger.LogWarning("Вход заблокированного пользователя {UserId}", user.Id);
+            return GenericResponse<AuthResultDto>.Fail("Учётная запись заблокирована администратором", 403);
+        }
+
+        logger.LogInformation("Пользователь {UserId} вошёл в систему", user.Id);
+        return GenericResponse<AuthResultDto>.Ok(await IssueAsync(user, ct), "Вход выполнен");
+    }
+
+    /// <summary>Ответ всегда одинаковый — нельзя узнать, есть ли такой email (ФТ-1.6).</summary>
+    public async Task<GenericResponse> ForgotPasswordAsync(ForgotPasswordDto dto, CancellationToken ct)
+    {
+        const string message = "Если такой email зарегистрирован, на него отправлено письмо со ссылкой для сброса пароля";
+        var user = await userManager.FindByEmailAsync(dto.Email.Trim());
+        if (user is { IsActive: true, Email: not null })
+        {
+            var token = await userManager.GeneratePasswordResetTokenAsync(user);
+            var encoded = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+            var link = QueryHelpers.AddQueryString(authOptions.Value.ResetPasswordUrl,
+                new Dictionary<string, string?> { ["email"] = user.Email, ["token"] = encoded });
+            await notifications.PasswordResetAsync(user.Email, link, ct);
+            logger.LogInformation("Запрошен сброс пароля пользователя {UserId}", user.Id);
+        }
+        return GenericResponse.Done(message);
+    }
+
+    public async Task<GenericResponse> ResetPasswordAsync(ResetPasswordDto dto, CancellationToken ct)
+    {
+        const string invalid = "Неверный или просроченный токен сброса пароля";
+        var user = await userManager.FindByEmailAsync(dto.Email.Trim());
+        if (user is null)
+        {
+            return GenericResponse.Fail(invalid);
+        }
+
+        string token;
+        try
+        {
+            token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(dto.Token));
+        }
+        catch (FormatException)
+        {
+            return GenericResponse.Fail(invalid);
+        }
+
+        var result = await userManager.ResetPasswordAsync(user, token, dto.NewPassword);
+        if (!result.Succeeded)
+        {
+            var errors = IdentityErrors.Translate(result.Errors);
+            return GenericResponse.Fail(errors.Contains(invalid) ? invalid : "Пароль не изменён", 400, errors);
+        }
+
+        // Сбрасываем блокировку после неудачных попыток, старые токены перестают работать.
+        await userManager.ResetAccessFailedCountAsync(user);
+        await userManager.SetLockoutEndDateAsync(user, null);
+        logger.LogInformation("Пароль пользователя {UserId} сброшен", user.Id);
+        return GenericResponse.Done("Пароль изменён. Войдите с новым паролем");
+    }
+
+    public async Task<GenericResponse<CurrentUserDto>> GetMeAsync(CancellationToken ct)
+    {
+        if (currentUser.UserId is not { } id || await userManager.FindByIdAsync(id.ToString()) is not { } user)
+        {
+            return GenericResponse<CurrentUserDto>.Fail("Требуется вход", 401);
+        }
+        return GenericResponse<CurrentUserDto>.Ok(await ToDtoAsync(user, await userManager.GetRolesAsync(user), ct));
+    }
+
+    private async Task<AuthResultDto> IssueAsync(AppUser user, CancellationToken ct)
+    {
+        var roles = await userManager.GetRolesAsync(user);
+        var dto = await ToDtoAsync(user, roles, ct);
+        var extra = new List<Claim>();
+        if (dto.ClientId is { } clientId)
+        {
+            extra.Add(new Claim(AppClaims.ClientId, clientId.ToString()));
+        }
+        var token = tokens.CreateToken(user, roles, extra);
+        return new AuthResultDto { Token = token.Token, ExpiresAt = token.ExpiresAt, User = dto };
+    }
+
+    private async Task<CurrentUserDto> ToDtoAsync(AppUser user, IEnumerable<string> roles, CancellationToken ct)
+    {
+        var list = roles.ToList();
+        Guid? clientId = list.Contains(Roles.Client)
+            ? await db.Clients.AsNoTracking().Where(c => c.UserId == user.Id).Select(c => (Guid?)c.Id).FirstOrDefaultAsync(ct)
+            : null;
+        return new CurrentUserDto
+        {
+            Id = user.Id,
+            Email = user.Email ?? string.Empty,
+            FullName = user.FullName,
+            IsActive = user.IsActive,
+            Roles = list,
+            ClientId = clientId
+        };
+    }
+}

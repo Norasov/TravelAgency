@@ -17,4 +17,7 @@ public class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
     public bool IsInRole(string role) => Principal?.IsInRole(role) == true;
 
     public bool IsStaff => IsInRole(Roles.Admin) || IsInRole(Roles.Manager);
+
+    public Guid? ClientId =>
+        IsInRole(Roles.Client) && Guid.TryParse(Principal?.FindFirstValue(AppClaims.ClientId), out var id) ? id : null;
 }

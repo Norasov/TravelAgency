@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using TravelAgency.Application.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Application.Common.Responses;
@@ -6,10 +8,12 @@ using TravelAgency.Application.Features.Reports;
 namespace TravelAgency.WebApi.Controllers;
 
 /// <summary>Отчёты агентства (Manager, Admin).</summary>
+[Authorize(Policy = Policies.ActiveStaffOnly)]
 [Route("api/v1/reports")]
 public class ReportsController(IReportService reports) : ApiControllerBase
 {
     /// <summary>Продажи за период: брони, туристы, выручка, отмены, полученные оплаты.</summary>
+    [Authorize(Roles = Roles.Admin)]
     [HttpGet("sales")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
@@ -17,13 +21,15 @@ public class ReportsController(IReportService reports) : ApiControllerBase
         Reply(await reports.GetSalesAsync(period, ct));
 
     /// <summary>Топ-10 направлений и туров по числу броней и по выручке.</summary>
-    [HttpGet("top")]
+    [Authorize(Roles = Roles.Admin)]
+    [HttpGet("top-destinations")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<GenericResponse<TopReportDto>>> Top([FromQuery] ReportPeriod period, CancellationToken ct) =>
         Reply(await reports.GetTopAsync(period, ct));
 
     /// <summary>Продажи по менеджерам (Admin).</summary>
+    [Authorize(Roles = Roles.Admin)]
     [HttpGet("managers")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
