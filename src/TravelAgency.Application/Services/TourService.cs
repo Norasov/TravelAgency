@@ -14,7 +14,7 @@ using TravelAgency.Domain.Enums;
 
 namespace TravelAgency.Application.Services;
 
-public class TourService(IAppDbContext db, IMapper mapper, IDateTimeProvider clock, ILogger<TourService> logger) : ITourService
+public class TourService(IAppDbContext db, IMapper mapper, IAppCache cache, IDateTimeProvider clock, ILogger<TourService> logger) : ITourService
 {
     private const int NearestDeparturesCount = 5;
 
@@ -73,14 +73,17 @@ public class TourService(IAppDbContext db, IMapper mapper, IDateTimeProvider clo
     /// <summary>Карточка тура (ФТ-4.4): описание, отель, ближайшие выезды со свободными местами и ценой «от».</summary>
     public async Task<GenericResponse<TourDto>> GetByIdAsync(Guid id, CancellationToken ct)
     {
-        var dto = await db.Tours.AsNoTracking()
+        // Описание тура — из кэша (9.3); выезды, места и цена всегда читаются из БД.
+        var cached = await cache.GetOrCreateTourAsync(id, token => db.Tours.AsNoTracking()
             .Where(t => t.Id == id)
             .ProjectTo<TourDto>(mapper.ConfigurationProvider)
-            .FirstOrDefaultAsync(ct);
-        if (dto is null)
+            .FirstOrDefaultAsync(token), ct);
+        if (cached is null)
         {
+            cache.RemoveTour(id);
             return GenericResponse<TourDto>.NotFound("Тур не найден");
         }
+        var dto = cached.Copy();
 
         var today = clock.Today;
         dto.NearestDepartures = await db.TourDepartures.AsNoTracking()
@@ -111,6 +114,7 @@ public class TourService(IAppDbContext db, IMapper mapper, IDateTimeProvider clo
         tour.CreatedAt = clock.UtcNow;
         db.Tours.Add(tour);
         await db.SaveChangesAsync(ct);
+        cache.RemoveTour(tour.Id);
 
         logger.LogInformation("Тур {TourId} создан", tour.Id);
         return GenericResponse<TourDto>.Created((await GetByIdAsync(tour.Id, ct)).Data!, "Тур создан");
@@ -137,6 +141,7 @@ public class TourService(IAppDbContext db, IMapper mapper, IDateTimeProvider clo
         mapper.Map(dto, tour);
         tour.UpdatedAt = clock.UtcNow;
         await db.SaveChangesAsync(ct);
+        cache.RemoveTour(tour.Id);
 
         logger.LogInformation("Тур {TourId} изменён", id);
         return GenericResponse<TourDto>.Ok((await GetByIdAsync(id, ct)).Data!, "Тур изменён");
@@ -156,6 +161,7 @@ public class TourService(IAppDbContext db, IMapper mapper, IDateTimeProvider clo
 
         db.Tours.Remove(tour);
         await db.SaveChangesAsync(ct);
+        cache.RemoveTour(tour.Id);
 
         logger.LogInformation("Тур {TourId} удалён", id);
         return GenericResponse.Done("Тур удалён");

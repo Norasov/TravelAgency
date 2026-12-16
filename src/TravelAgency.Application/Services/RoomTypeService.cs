@@ -10,14 +10,14 @@ using TravelAgency.Domain.Entities;
 
 namespace TravelAgency.Application.Services;
 
-public class RoomTypeService(IAppDbContext db, IMapper mapper, ILogger<RoomTypeService> logger) : IRoomTypeService
+public class RoomTypeService(IAppDbContext db, IMapper mapper, IAppCache cache, ILogger<RoomTypeService> logger) : IRoomTypeService
 {
     public async Task<GenericResponse<List<RoomTypeListItemDto>>> GetAllAsync(CancellationToken ct)
     {
-        var items = await db.RoomTypes.AsNoTracking()
+        var items = await cache.GetOrCreateAsync(CacheKeys.RoomTypes, token => db.RoomTypes.AsNoTracking()
             .OrderBy(x => x.Name)
             .ProjectTo<RoomTypeListItemDto>(mapper.ConfigurationProvider)
-            .ToListAsync(ct);
+            .ToListAsync(token), ct);
         return GenericResponse<List<RoomTypeListItemDto>>.Ok(items);
     }
 
@@ -41,6 +41,7 @@ public class RoomTypeService(IAppDbContext db, IMapper mapper, ILogger<RoomTypeS
         entity.Id = Guid.NewGuid();
         db.RoomTypes.Add(entity);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.RoomTypes);
 
         logger.LogInformation("RoomType {Id} создан(а)", entity.Id);
         return GenericResponse<RoomTypeDto>.Created(mapper.Map<RoomTypeDto>(entity), "Тип номера создан");
@@ -60,6 +61,7 @@ public class RoomTypeService(IAppDbContext db, IMapper mapper, ILogger<RoomTypeS
 
         mapper.Map(dto, entity);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.RoomTypes);
 
         logger.LogInformation("RoomType {Id} изменён(а)", id);
         return GenericResponse<RoomTypeDto>.Ok(mapper.Map<RoomTypeDto>(entity), "Тип номера изменён");
@@ -79,6 +81,7 @@ public class RoomTypeService(IAppDbContext db, IMapper mapper, ILogger<RoomTypeS
 
         db.RoomTypes.Remove(entity);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.RoomTypes);
 
         logger.LogInformation("RoomType {Id} удалён(а)", id);
         return GenericResponse.Done("Тип номера удалён");

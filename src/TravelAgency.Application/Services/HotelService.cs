@@ -10,14 +10,14 @@ using TravelAgency.Domain.Entities;
 
 namespace TravelAgency.Application.Services;
 
-public class HotelService(IAppDbContext db, IMapper mapper, ILogger<HotelService> logger) : IHotelService
+public class HotelService(IAppDbContext db, IMapper mapper, IAppCache cache, ILogger<HotelService> logger) : IHotelService
 {
     public async Task<GenericResponse<List<HotelListItemDto>>> GetAllAsync(CancellationToken ct)
     {
-        var items = await db.Hotels.AsNoTracking()
+        var items = await cache.GetOrCreateAsync(CacheKeys.Hotels, token => db.Hotels.AsNoTracking()
             .OrderBy(h => h.Destination!.Name).ThenBy(h => h.Name)
             .ProjectTo<HotelListItemDto>(mapper.ConfigurationProvider)
-            .ToListAsync(ct);
+            .ToListAsync(token), ct);
         return GenericResponse<List<HotelListItemDto>>.Ok(items);
     }
 
@@ -41,6 +41,8 @@ public class HotelService(IAppDbContext db, IMapper mapper, ILogger<HotelService
         hotel.Id = Guid.NewGuid();
         db.Hotels.Add(hotel);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.Hotels);
+        cache.RemoveAllTours();
 
         logger.LogInformation("Отель {HotelId} создан", hotel.Id);
         return GenericResponse<HotelDto>.Created((await GetByIdAsync(hotel.Id, ct)).Data!, "Отель создан");
@@ -67,6 +69,8 @@ public class HotelService(IAppDbContext db, IMapper mapper, ILogger<HotelService
 
         mapper.Map(dto, hotel);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.Hotels);
+        cache.RemoveAllTours();
 
         logger.LogInformation("Отель {HotelId} изменён", id);
         return GenericResponse<HotelDto>.Ok((await GetByIdAsync(id, ct)).Data!, "Отель изменён");
@@ -86,6 +90,8 @@ public class HotelService(IAppDbContext db, IMapper mapper, ILogger<HotelService
 
         db.Hotels.Remove(hotel);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.Hotels);
+        cache.RemoveAllTours();
 
         logger.LogInformation("Отель {HotelId} удалён", id);
         return GenericResponse.Done("Отель удалён");

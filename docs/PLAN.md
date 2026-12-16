@@ -17,7 +17,7 @@
 - [x] **8. Бронирование, оплаты, отчёты** — атомарный резерв, туристы, оплаты, статусы, отмена со штрафом, история, отмена выезда, отчёты 4.8.
 - [x] **9. Вход и права** — Identity, JWT, роли, политика `ActiveStaffOnly`, `[Authorize]`, сброс пароля, lockout, `/users`.
 - [x] **10. Фоновые задачи** — `BookingExpirationService`, `EmailSenderService` (Channel), Quartz: `BookingCompletionJob`, `DepartureStatusJob`, `DebtorReminderJob`.
-- [ ] **11. Кэш** — `IMemoryCache` для справочников и описаний туров, сброс при изменении.
+- [x] **11. Кэш** — `IMemoryCache` для справочников и описаний туров, сброс при изменении.
 - [ ] **12. CORS и версии** — политика `Frontend`, Asp.Versioning, `/api/v1`, `ReportApiVersions`.
 - [ ] **12.1. Партнёры и внутренние туры** — роль Partner, `ApprovedPartnerOnly`, модерация, новые поля Tours, фильтры Domestic/Weekend/PartnerId/язык гида, штрафы `Penalties:Domestic`, минимальная группа. *Результат:* пример 1 из 12.6 → 1 215 / 122 / 1 093.
 - [ ] **12.2. Гостевые дома** — Guesthouses, GuesthouseRooms, RoomNights, GuesthouseBookings; каталог, календарь, атомарный резерв ночей, блокировка дат, оплаты, отмена, фоновые задачи. *Результат:* два запроса на последнюю комнату → 201 и 409.

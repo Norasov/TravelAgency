@@ -10,14 +10,14 @@ using TravelAgency.Domain.Entities;
 
 namespace TravelAgency.Application.Services;
 
-public class CountryService(IAppDbContext db, IMapper mapper, ILogger<CountryService> logger) : ICountryService
+public class CountryService(IAppDbContext db, IMapper mapper, IAppCache cache, ILogger<CountryService> logger) : ICountryService
 {
     public async Task<GenericResponse<List<CountryListItemDto>>> GetAllAsync(CancellationToken ct)
     {
-        var items = await db.Countries.AsNoTracking()
+        var items = await cache.GetOrCreateAsync(CacheKeys.Countries, token => db.Countries.AsNoTracking()
             .OrderBy(c => c.Name)
             .ProjectTo<CountryListItemDto>(mapper.ConfigurationProvider)
-            .ToListAsync(ct);
+            .ToListAsync(token), ct);
         return GenericResponse<List<CountryListItemDto>>.Ok(items);
     }
 
@@ -41,6 +41,8 @@ public class CountryService(IAppDbContext db, IMapper mapper, ILogger<CountrySer
         country.Id = Guid.NewGuid();
         db.Countries.Add(country);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.Countries, CacheKeys.Destinations, CacheKeys.Hotels);
+        cache.RemoveAllTours();
 
         logger.LogInformation("Страна {CountryId} создана", country.Id);
         return GenericResponse<CountryDto>.Created(mapper.Map<CountryDto>(country), "Страна создана");
@@ -60,6 +62,8 @@ public class CountryService(IAppDbContext db, IMapper mapper, ILogger<CountrySer
 
         mapper.Map(dto, country);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.Countries, CacheKeys.Destinations, CacheKeys.Hotels);
+        cache.RemoveAllTours();
 
         logger.LogInformation("Страна {CountryId} изменена", id);
         return GenericResponse<CountryDto>.Ok(mapper.Map<CountryDto>(country), "Страна изменена");
@@ -79,6 +83,8 @@ public class CountryService(IAppDbContext db, IMapper mapper, ILogger<CountrySer
 
         db.Countries.Remove(country);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.Countries, CacheKeys.Destinations, CacheKeys.Hotels);
+        cache.RemoveAllTours();
 
         logger.LogInformation("Страна {CountryId} удалена", id);
         return GenericResponse.Done("Страна удалена");
