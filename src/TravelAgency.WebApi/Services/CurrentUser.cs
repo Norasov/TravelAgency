@@ -1,0 +1,20 @@
+using System.Security.Claims;
+using TravelAgency.Application.Abstractions;
+using TravelAgency.Application.Identity;
+
+namespace TravelAgency.WebApi.Services;
+
+/// <summary>Данные текущего пользователя из claims JWT-токена.</summary>
+public class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
+{
+    private ClaimsPrincipal? Principal => accessor.HttpContext?.User;
+
+    public bool IsAuthenticated => Principal?.Identity?.IsAuthenticated == true;
+
+    public Guid? UserId =>
+        Guid.TryParse(Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+
+    public bool IsInRole(string role) => Principal?.IsInRole(role) == true;
+
+    public bool IsStaff => IsInRole(Roles.Admin) || IsInRole(Roles.Manager);
+}

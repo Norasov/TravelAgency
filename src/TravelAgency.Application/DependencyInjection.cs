@@ -13,6 +13,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<LocalizationOptions>(configuration.GetSection(LocalizationOptions.SectionName));
+        services.Configure<PricingOptions>(configuration.GetSection(PricingOptions.SectionName));
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
         services.AddSingleton<IPhoneNumberService, PhoneNumberService>();
@@ -29,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped<IClientService, ClientService>();
         services.AddScoped<ITourService, TourService>();
         services.AddScoped<IDepartureService, DepartureService>();
+        services.AddScoped<IPriceCalculator, PriceCalculator>();
 
         return services;
     }
