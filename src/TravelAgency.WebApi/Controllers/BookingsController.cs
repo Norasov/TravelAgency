@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using TravelAgency.Application.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +11,8 @@ namespace TravelAgency.WebApi.Controllers;
 
 /// <summary>Бронирование: оформление, туристы, оплаты, отмена.</summary>
 [Authorize]
-[Route("api/v1/bookings")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/bookings")]
 public class BookingsController(
     IBookingService bookings,
     IBookingQueryService queries,

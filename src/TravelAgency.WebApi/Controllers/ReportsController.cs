@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using TravelAgency.Application.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +10,8 @@ namespace TravelAgency.WebApi.Controllers;
 
 /// <summary>Отчёты агентства (Manager, Admin).</summary>
 [Authorize(Policy = Policies.ActiveStaffOnly)]
-[Route("api/v1/reports")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/reports")]
 public class ReportsController(IReportService reports) : ApiControllerBase
 {
     /// <summary>Продажи за период: брони, туристы, выручка, отмены, полученные оплаты.</summary>

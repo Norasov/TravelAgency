@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Application.Common.Responses;
@@ -6,7 +7,8 @@ using TravelAgency.Application.Features.Pricing;
 namespace TravelAgency.WebApi.Controllers;
 
 /// <summary>Калькулятор стоимости.</summary>
-[Route("api/v1/pricing")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/pricing")]
 public class PricingController(IPriceCalculator calculator) : ApiControllerBase
 {
     /// <summary>
