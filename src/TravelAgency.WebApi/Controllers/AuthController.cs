@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TravelAgency.Application.Abstractions.Services;
@@ -7,7 +8,8 @@ using TravelAgency.Application.Features.Auth;
 namespace TravelAgency.WebApi.Controllers;
 
 /// <summary>Регистрация, вход и сброс пароля.</summary>
-[Route("api/v1/auth")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/auth")]
 public class AuthController(IAuthService auth) : ApiControllerBase
 {
     /// <summary>Регистрация клиента: учётная запись с ролью Client и карточка клиента. Возвращает JWT.</summary>

@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using TravelAgency.Application.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +10,8 @@ namespace TravelAgency.WebApi.Controllers;
 
 /// <summary>Выезды туров.</summary>
 [Authorize(Policy = Policies.ActiveStaffOnly)]
-[Route("api/v1/departures")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/departures")]
 public class DeparturesController(IDepartureService departures, IBookingCancellationService cancellation) : ApiControllerBase
 {
     /// <summary>Отмена выезда (Manager): все активные брони → Cancelled без штрафа, полный возврат, письма клиентам.</summary>

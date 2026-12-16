@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TravelAgency.Application.Abstractions.Services;
@@ -9,7 +10,8 @@ namespace TravelAgency.WebApi.Controllers;
 
 /// <summary>Сотрудники и блокировка пользователей (Admin).</summary>
 [Authorize(Policy = Policies.ActiveStaffOnly, Roles = Roles.Admin)]
-[Route("api/v1/users")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/users")]
 public class UsersController(IUserService users) : ApiControllerBase
 {
     /// <summary>Список пользователей: поиск, роль, активность, пагинация.</summary>

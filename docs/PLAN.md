@@ -18,7 +18,7 @@
 - [x] **9. Вход и права** — Identity, JWT, роли, политика `ActiveStaffOnly`, `[Authorize]`, сброс пароля, lockout, `/users`.
 - [x] **10. Фоновые задачи** — `BookingExpirationService`, `EmailSenderService` (Channel), Quartz: `BookingCompletionJob`, `DepartureStatusJob`, `DebtorReminderJob`.
 - [x] **11. Кэш** — `IMemoryCache` для справочников и описаний туров, сброс при изменении.
-- [ ] **12. CORS и версии** — политика `Frontend`, Asp.Versioning, `/api/v1`, `ReportApiVersions`.
+- [x] **12. CORS и версии** — политика `Frontend`, Asp.Versioning, `/api/v1`, `ReportApiVersions`.
 - [ ] **12.1. Партнёры и внутренние туры** — роль Partner, `ApprovedPartnerOnly`, модерация, новые поля Tours, фильтры Domestic/Weekend/PartnerId/язык гида, штрафы `Penalties:Domestic`, минимальная группа. *Результат:* пример 1 из 12.6 → 1 215 / 122 / 1 093.
 - [ ] **12.2. Гостевые дома** — Guesthouses, GuesthouseRooms, RoomNights, GuesthouseBookings; каталог, календарь, атомарный резерв ночей, блокировка дат, оплаты, отмена, фоновые задачи. *Результат:* два запроса на последнюю комнату → 201 и 409.
 - [ ] **12.3. Комиссия, выплаты, английская версия** — Commission/PartnerAmount, `PartnerPayoutJob`, `/payouts`, отчёты ФТ-8.6–8.8, `Localization`, Accept-Language, поля `*En`, Currencies + `approxPrices`, курс в брони, PhoneNumbers. *Результат:* каталог с `Accept-Language: en` → английские названия и цены ≈ USD/RUB/EUR.

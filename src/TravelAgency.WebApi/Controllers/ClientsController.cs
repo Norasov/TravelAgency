@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using TravelAgency.Application.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +12,8 @@ namespace TravelAgency.WebApi.Controllers;
 
 /// <summary>Клиенты агентства (Manager, Admin).</summary>
 [Authorize(Policy = Policies.ActiveStaffOnly)]
-[Route("api/v1/clients")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/clients")]
 public class ClientsController(IClientService service) : ApiControllerBase
 {
     /// <summary>Список клиентов: поиск по ФИО, телефону, email; сортировка (name, createdAt, birthDate); пагинация.</summary>

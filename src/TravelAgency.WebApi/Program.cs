@@ -18,6 +18,8 @@ builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
     .AddGenericValidationResponse();
+builder.Services.AddApiVersions();
+builder.Services.AddFrontendCors(builder.Configuration);
 builder.Services.AddApiSwagger();
 builder.Services.AddHostedService<BookingExpirationService>();
 builder.Services.AddHostedService<EmailSenderService>();
@@ -34,6 +36,7 @@ app.UseGenericStatusCodeResponses();
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseRouting();
+app.UseCors(ApiVersioningCorsExtensions.FrontendPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

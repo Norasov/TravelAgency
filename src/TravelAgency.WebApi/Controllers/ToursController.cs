@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using TravelAgency.Application.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +10,8 @@ using TravelAgency.Application.Features.Tours;
 namespace TravelAgency.WebApi.Controllers;
 
 /// <summary>Каталог туров и управление турами.</summary>
-[Route("api/v1/tours")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/tours")]
 public class ToursController(ITourService tours, IDepartureService departures) : ApiControllerBase
 {
     /// <summary>
