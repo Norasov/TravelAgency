@@ -13,7 +13,7 @@
 - [x] **4. Middleware и логи** — `ExceptionHandlingMiddleware`, `RequestLoggingMiddleware`, `ILogger<T>` в сервисах.
 - [x] **5. Справочники и клиенты** — CRUD, поиск, сортировка, пагинация, мягкое удаление.
 - [x] **6. Туры и выезды** — CRUD, каталог `TourFilter`, карточка тура, выезды.
-- [ ] **7. Расчёт стоимости** — `PriceCalculator`, `POST /pricing/calculate`, тесты примера 5.4. *Результат:* 1 510 227 / предоплата 453 068.
+- [x] **7. Расчёт стоимости** — `PriceCalculator`, `POST /pricing/calculate`, тесты примера 5.4. *Результат:* 1 510 227 / предоплата 453 068.
 - [ ] **8. Бронирование, оплаты, отчёты** — атомарный резерв, туристы, оплаты, статусы, отмена со штрафом, история, отмена выезда, отчёты 4.8.
 - [ ] **9. Вход и права** — Identity, JWT, роли, политика `ActiveStaffOnly`, `[Authorize]`, сброс пароля, lockout, `/users`.
 - [ ] **10. Фоновые задачи** — `BookingExpirationService`, `EmailSenderService` (Channel), Quartz: `BookingCompletionJob`, `DepartureStatusJob`, `DebtorReminderJob`.
