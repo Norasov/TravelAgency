@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using TravelAgency.Application.Identity;
@@ -23,6 +24,8 @@ public interface IAppDbContext
     DbSet<Payment> Payments { get; }
     DbSet<BookingStatusHistory> BookingStatusHistory { get; }
     DbSet<AppUser> Users { get; }
+    DbSet<IdentityRole<Guid>> Roles { get; }
+    DbSet<IdentityUserRole<Guid>> UserRoles { get; }
 
     DatabaseFacade Database { get; }
 
