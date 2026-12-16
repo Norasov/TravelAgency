@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using TravelAgency.Application.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Application.Common.Responses;
@@ -25,6 +27,7 @@ public abstract class DictionaryControllerBase<TListItem, TDto, TCreate, TUpdate
         Reply(await service.GetByIdAsync(id, ct));
 
     /// <summary>Создать запись (Admin). Кэш справочника сбрасывается.</summary>
+    [Authorize(Policy = Policies.ActiveStaffOnly, Roles = Roles.Admin)]
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
@@ -35,6 +38,7 @@ public abstract class DictionaryControllerBase<TListItem, TDto, TCreate, TUpdate
         Reply(await service.CreateAsync(dto, ct));
 
     /// <summary>Изменить запись (Admin). Кэш справочника сбрасывается.</summary>
+    [Authorize(Policy = Policies.ActiveStaffOnly, Roles = Roles.Admin)]
     [HttpPut("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
@@ -46,6 +50,7 @@ public abstract class DictionaryControllerBase<TListItem, TDto, TCreate, TUpdate
         Reply(await service.UpdateAsync(id, dto, ct));
 
     /// <summary>Удалить запись (Admin). Запись, на которую ссылаются другие данные, удалить нельзя — 409.</summary>
+    [Authorize(Policy = Policies.ActiveStaffOnly, Roles = Roles.Admin)]
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status401Unauthorized)]

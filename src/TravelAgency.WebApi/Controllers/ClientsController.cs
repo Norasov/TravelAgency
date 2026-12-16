@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using TravelAgency.Application.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Application.Common.Filters;
@@ -8,6 +10,7 @@ using TravelAgency.Application.Features.Clients;
 namespace TravelAgency.WebApi.Controllers;
 
 /// <summary>Клиенты агентства (Manager, Admin).</summary>
+[Authorize(Policy = Policies.ActiveStaffOnly)]
 [Route("api/v1/clients")]
 public class ClientsController(IClientService service) : ApiControllerBase
 {

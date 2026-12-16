@@ -23,9 +23,14 @@
 - [ ] **5. Справочники и клиенты** — CRUD, поиск, сортировка, пагинация, мягкое удаление.
 - [ ] **6. Туры и выезды** — CRUD, каталог `TourFilter`, карточка тура, выезды.
 - [ ] **7. Расчёт стоимости** — `PriceCalculator`, `POST /pricing/calculate`, тесты примера 5.4. *Результат:* 1 510 227 / предоплата 453 068.
+<<<<<<< HEAD
 - [x] **8. Бронирование, оплаты, отчёты** — атомарный резерв, туристы, оплаты, статусы, отмена со штрафом, история, отмена выезда, отчёты 4.8.
 >>>>>>> stage-8-bookings
-- [ ] **9. Вход и права** — Identity, JWT, роли, политика `ActiveStaffOnly`, `[Authorize]`, сброс пароля, lockout, `/users`.
+- [x] **9. Вход и права** — Identity, JWT, роли, политика `ActiveStaffOnly`, `[Authorize]`, сброс пароля, lockout, `/users`.
+=======
+- [ ] **8. Бронирование, оплаты, отчёты** — атомарный резерв, туристы, оплаты, статусы, отмена со штрафом, история, отмена выезда, отчёты 4.8. _(код готов, проверка на БД ждёт Docker)_
+- [x] **9. Вход и права** — Identity, JWT, роли, политика `ActiveStaffOnly`, `[Authorize]`, сброс пароля, lockout, `/users`.
+>>>>>>> stage-9-auth
 - [ ] **10. Фоновые задачи** — `BookingExpirationService`, `EmailSenderService` (Channel), Quartz: `BookingCompletionJob`, `DepartureStatusJob`, `DebtorReminderJob`.
 - [ ] **11. Кэш** — `IMemoryCache` для справочников и описаний туров, сброс при изменении.
 - [ ] **12. CORS и версии** — политика `Frontend`, Asp.Versioning, `/api/v1`, `ReportApiVersions`.

@@ -19,8 +19,9 @@ public class BookingAccess(IAppDbContext db, ICurrentUser currentUser) : IBookin
     {
         if (!_clientResolved)
         {
-            _clientId = currentUser.IsInRole(Roles.Client) && currentUser.UserId is { } userId
-                ? await db.Clients.Where(c => c.UserId == userId).Select(c => (Guid?)c.Id).FirstOrDefaultAsync(ct)
+            // ClientId — из claim токена; карточка должна принадлежать этому пользователю и не быть удалённой.
+            _clientId = currentUser.ClientId is { } claimed && currentUser.UserId is { } userId
+                ? await db.Clients.Where(c => c.Id == claimed && c.UserId == userId).Select(c => (Guid?)c.Id).FirstOrDefaultAsync(ct)
                 : null;
             _clientResolved = true;
         }

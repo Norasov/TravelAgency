@@ -9,7 +9,7 @@ public class CreateMealPlanDto
     [Required(ErrorMessage = "Укажите название"), MaxLength(50)]
     public string Name { get; set; } = string.Empty;
     /// <summary>Цена за 1 человека за ночь.</summary>
-    [Range(typeof(decimal), "0", "9999999999", ErrorMessage = "Цена не может быть отрицательной")]
+    [Range(typeof(decimal), "0", "9999999999", ParseLimitsInInvariantCulture = true, ErrorMessage = "Цена не может быть отрицательной")]
     public decimal PricePerNight { get; set; }
 }
 

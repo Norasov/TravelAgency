@@ -46,6 +46,8 @@ public static class DependencyInjection
         services.AddScoped<IBookingCancellationService, BookingCancellationService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IReportService, ReportService>();
+        services.Configure<AuthOptions>(configuration.GetSection(AuthOptions.SectionName));
+        services.AddScoped<IUserService, UserService>();
 
         return services;
     }

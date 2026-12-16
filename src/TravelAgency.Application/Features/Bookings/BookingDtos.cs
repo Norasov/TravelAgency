@@ -20,7 +20,7 @@ public class CreateBookingDto
     [Range(0, 20)] public int Infants { get; set; }
     public List<Guid> ExtraServiceIds { get; set; } = [];
     /// <summary>Ручная скидка 0–10% — только менеджер, с комментарием.</summary>
-    [Range(typeof(decimal), "0", "100")] public decimal ManualDiscountPercent { get; set; }
+    [Range(typeof(decimal), "0", "100", ParseLimitsInInvariantCulture = true)] public decimal ManualDiscountPercent { get; set; }
     [MaxLength(1000)] public string? Comment { get; set; }
     /// <summary>Туристы можно указать сразу или позже через PUT /bookings/{id}/tourists.</summary>
     public List<TouristInputDto>? Tourists { get; set; }
@@ -35,7 +35,7 @@ public class UpdateBookingDto
     [Range(0, 50)] public int Children { get; set; }
     [Range(0, 20)] public int Infants { get; set; }
     public List<Guid> ExtraServiceIds { get; set; } = [];
-    [Range(typeof(decimal), "0", "100")] public decimal ManualDiscountPercent { get; set; }
+    [Range(typeof(decimal), "0", "100", ParseLimitsInInvariantCulture = true)] public decimal ManualDiscountPercent { get; set; }
     [MaxLength(1000)] public string? Comment { get; set; }
 }
 
@@ -67,7 +67,7 @@ public class TouristDto
 
 public class CreatePaymentDto
 {
-    [Range(typeof(decimal), "0.01", "9999999999", ErrorMessage = "Сумма оплаты должна быть больше 0")]
+    [Range(typeof(decimal), "0.01", "9999999999", ParseLimitsInInvariantCulture = true, ErrorMessage = "Сумма оплаты должна быть больше 0")]
     public decimal Amount { get; set; }
     [EnumDataType(typeof(PaymentMethod))] public PaymentMethod Method { get; set; }
     /// <summary>Дата оплаты; пусто — сейчас.</summary>

@@ -11,4 +11,7 @@ public interface ICurrentUser
     bool IsInRole(string role);
     /// <summary>Сотрудник агентства (Admin или Manager).</summary>
     bool IsStaff { get; }
+
+    /// <summary>Карточка клиента из claim ClientId (роль Client), иначе null.</summary>
+    Guid? ClientId { get; }
 }

@@ -37,9 +37,9 @@ public class PriceCalculator(
         {
             clientId = dto.ClientId;
         }
-        else if (currentUser.IsInRole(Roles.Client) && currentUser.UserId is { } userId)
+        else if (currentUser.ClientId is { } claimed && currentUser.UserId is { } userId)
         {
-            clientId = await db.Clients.Where(c => c.UserId == userId).Select(c => (Guid?)c.Id).FirstOrDefaultAsync(ct);
+            clientId = await db.Clients.Where(c => c.Id == claimed && c.UserId == userId).Select(c => (Guid?)c.Id).FirstOrDefaultAsync(ct);
         }
 
         var quote = await QuoteAsync(new PriceRequest(dto.DepartureId, dto.RoomTypeId, dto.MealPlanId, dto.Adults,

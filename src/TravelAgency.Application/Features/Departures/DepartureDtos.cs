@@ -9,7 +9,7 @@ public class CreateDepartureDto
     public DateOnly StartDate { get; set; }
     [Range(1, 1000, ErrorMessage = "Число мест должно быть больше 0")]
     public int TotalSeats { get; set; }
-    [Range(typeof(decimal), "0.80", "2.00", ErrorMessage = "Сезонный коэффициент — от 0.80 до 2.00")]
+    [Range(typeof(decimal), "0.80", "2.00", ParseLimitsInInvariantCulture = true, ErrorMessage = "Сезонный коэффициент — от 0.80 до 2.00")]
     public decimal SeasonCoefficient { get; set; } = 1.00m;
 }
 
@@ -17,7 +17,7 @@ public class UpdateDepartureDto
 {
     [Range(1, 1000, ErrorMessage = "Число мест должно быть больше 0")]
     public int TotalSeats { get; set; }
-    [Range(typeof(decimal), "0.80", "2.00", ErrorMessage = "Сезонный коэффициент — от 0.80 до 2.00")]
+    [Range(typeof(decimal), "0.80", "2.00", ParseLimitsInInvariantCulture = true, ErrorMessage = "Сезонный коэффициент — от 0.80 до 2.00")]
     public decimal SeasonCoefficient { get; set; }
 }
 

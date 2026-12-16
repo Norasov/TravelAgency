@@ -9,7 +9,7 @@ public class CreateExtraServiceDto
     public string Name { get; set; } = string.Empty;
     [EnumDataType(typeof(ExtraServicePriceType))]
     public ExtraServicePriceType PriceType { get; set; }
-    [Range(typeof(decimal), "0", "9999999999", ErrorMessage = "Цена не может быть отрицательной")]
+    [Range(typeof(decimal), "0", "9999999999", ParseLimitsInInvariantCulture = true, ErrorMessage = "Цена не может быть отрицательной")]
     public decimal Price { get; set; }
     public bool IsActive { get; set; } = true;
 }

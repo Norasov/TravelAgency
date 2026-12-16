@@ -7,6 +7,8 @@ namespace TravelAgency.Application.Abstractions.Services;
 
 public interface IClientService
 {
+    /// <summary>Проверяет данные и собирает новую карточку клиента без сохранения (используется и регистрацией).</summary>
+    Task<(TravelAgency.Domain.Entities.Client? Client, List<string> Errors)> PrepareNewAsync(CreateClientDto dto, CancellationToken ct);
     Task<PagedResponse<ClientListItemDto>> GetListAsync(ClientFilter filter, CancellationToken ct);
     Task<GenericResponse<ClientDto>> GetByIdAsync(Guid id, CancellationToken ct);
     Task<PagedResponse<BookingListItemDto>> GetBookingsAsync(Guid clientId, PagedFilter filter, CancellationToken ct);

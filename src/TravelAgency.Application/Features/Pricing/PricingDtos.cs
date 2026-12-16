@@ -19,7 +19,7 @@ public class CalculatePriceDto
     /// <summary>Клиент — для скидки постоянного клиента. Для роли Client берётся из токена.</summary>
     public Guid? ClientId { get; set; }
     /// <summary>Ручная скидка 0–10% — только менеджер (ФТ-6.3).</summary>
-    [Range(typeof(decimal), "0", "100")] public decimal ManualDiscountPercent { get; set; }
+    [Range(typeof(decimal), "0", "100", ParseLimitsInInvariantCulture = true)] public decimal ManualDiscountPercent { get; set; }
 }
 
 /// <summary>Ответ калькулятора: разбивка, как в примере 5.4.</summary>

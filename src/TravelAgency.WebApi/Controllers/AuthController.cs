@@ -1,0 +1,48 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using TravelAgency.Application.Abstractions.Services;
+using TravelAgency.Application.Common.Responses;
+using TravelAgency.Application.Features.Auth;
+
+namespace TravelAgency.WebApi.Controllers;
+
+/// <summary>Регистрация, вход и сброс пароля.</summary>
+[Route("api/v1/auth")]
+public class AuthController(IAuthService auth) : ApiControllerBase
+{
+    /// <summary>Регистрация клиента: учётная запись с ролью Client и карточка клиента. Возвращает JWT.</summary>
+    [HttpPost("register")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<GenericResponse<AuthResultDto>>> Register(RegisterDto dto, CancellationToken ct) =>
+        Reply(await auth.RegisterAsync(dto, ct));
+
+    /// <summary>Вход по email и паролю: JWT на 8 часов и срок его действия. После 5 ошибок — блокировка на 15 минут.</summary>
+    [HttpPost("login")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<GenericResponse<AuthResultDto>>> Login(LoginDto dto, CancellationToken ct) =>
+        Reply(await auth.LoginAsync(dto, ct));
+
+    /// <summary>Письмо со ссылкой сброса пароля. Ответ всегда одинаковый.</summary>
+    [HttpPost("forgot-password")]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status200OK)]
+    public async Task<ActionResult<GenericResponse>> ForgotPassword(ForgotPasswordDto dto, CancellationToken ct) =>
+        Reply(await auth.ForgotPasswordAsync(dto, ct));
+
+    /// <summary>Новый пароль по токену из письма. Неверный или просроченный токен — 400.</summary>
+    [HttpPost("reset-password")]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<GenericResponse>> ResetPassword(ResetPasswordDto dto, CancellationToken ct) =>
+        Reply(await auth.ResetPasswordAsync(dto, ct));
+
+    /// <summary>Текущий пользователь и его роли.</summary>
+    [Authorize]
+    [HttpGet("me")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<GenericResponse<CurrentUserDto>>> Me(CancellationToken ct) =>
+        Reply(await auth.GetMeAsync(ct));
+}

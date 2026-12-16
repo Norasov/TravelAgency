@@ -109,17 +109,12 @@ public class ClientService(
 
     public async Task<GenericResponse<ClientDto>> CreateAsync(CreateClientDto dto, CancellationToken ct)
     {
-        var (phone, errors) = await ValidateAsync(dto, null, ct);
-        if (errors.Count > 0)
+        var (client, errors) = await PrepareNewAsync(dto, ct);
+        if (client is null)
         {
             return GenericResponse<ClientDto>.Fail("Ошибка валидации", 400, errors);
         }
 
-        var client = mapper.Map<Client>(dto);
-        client.Id = Guid.NewGuid();
-        client.Phone = phone!;
-        client.Email = NormalizeEmail(dto.Email);
-        client.CreatedAt = clock.UtcNow;
         db.Clients.Add(client);
         await db.SaveChangesAsync(ct);
 
@@ -168,6 +163,22 @@ public class ClientService(
 
         logger.LogInformation("Клиент {ClientId} удалён (мягко)", id);
         return GenericResponse.Done("Клиент удалён");
+    }
+
+    public async Task<(Client? Client, List<string> Errors)> PrepareNewAsync(CreateClientDto dto, CancellationToken ct)
+    {
+        var (phone, errors) = await ValidateAsync(dto, null, ct);
+        if (errors.Count > 0)
+        {
+            return (null, errors);
+        }
+
+        var client = mapper.Map<Client>(dto);
+        client.Id = Guid.NewGuid();
+        client.Phone = phone!;
+        client.Email = NormalizeEmail(dto.Email);
+        client.CreatedAt = clock.UtcNow;
+        return (client, errors);
     }
 
     /// <summary>
