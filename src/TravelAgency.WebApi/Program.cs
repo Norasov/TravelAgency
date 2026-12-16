@@ -24,8 +24,9 @@ var app = builder.Build();
 await DbInitializer.InitializeAsync(app.Services);
 
 // Порядок важен (2.4): ошибки и логи → Swagger → маршрутизация → CORS → аутентификация → авторизация.
-app.UseMiddleware<ExceptionHandlingMiddleware>();
+// Лог запроса снаружи обработчика ошибок: в лог попадает итоговый код ответа, в том числе 500.
 app.UseMiddleware<RequestLoggingMiddleware>();
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseGenericStatusCodeResponses();
 app.UseSwagger();
 app.UseSwaggerUI();

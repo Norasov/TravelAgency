@@ -6,7 +6,7 @@ public class CreateRoomTypeDto
 {
     [Required(ErrorMessage = "Укажите название типа номера"), MaxLength(50)]
     public string Name { get; set; } = string.Empty;
-    [Range(typeof(decimal), "1.00", "3.00", ErrorMessage = "Коэффициент должен быть от 1.00 до 3.00")]
+    [Range(typeof(decimal), "1.00", "3.00", ParseLimitsInInvariantCulture = true, ErrorMessage = "Коэффициент должен быть от 1.00 до 3.00")]
     public decimal PriceCoefficient { get; set; } = 1.00m;
 }
 

@@ -14,7 +14,7 @@ public class CreateTourDto
     [Range(1, 30, ErrorMessage = "Число ночей — от 1 до 30")]
     public int Nights { get; set; }
     /// <summary>Цена за 1 взрослого: перелёт + номер Standard, без питания.</summary>
-    [Range(typeof(decimal), "0.01", "9999999999", ErrorMessage = "Базовая цена должна быть больше 0")]
+    [Range(typeof(decimal), "0.01", "9999999999", ParseLimitsInInvariantCulture = true, ErrorMessage = "Базовая цена должна быть больше 0")]
     public decimal BasePrice { get; set; }
     public string? Description { get; set; }
     public string? Included { get; set; }
