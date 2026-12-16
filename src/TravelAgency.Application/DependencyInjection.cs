@@ -27,6 +27,8 @@ public static class DependencyInjection
         services.AddScoped<IMealPlanService, MealPlanService>();
         services.AddScoped<IExtraServiceService, ExtraServiceService>();
         services.AddScoped<IClientService, ClientService>();
+        services.AddScoped<ITourService, TourService>();
+        services.AddScoped<IDepartureService, DepartureService>();
 
         return services;
     }

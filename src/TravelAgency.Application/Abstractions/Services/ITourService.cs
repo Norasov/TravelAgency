@@ -18,5 +18,4 @@ public interface IDepartureService
     Task<GenericResponse<List<DepartureListItemDto>>> GetByTourAsync(Guid tourId, CancellationToken ct);
     Task<GenericResponse<DepartureDto>> CreateAsync(Guid tourId, CreateDepartureDto dto, CancellationToken ct);
     Task<GenericResponse<DepartureDto>> UpdateAsync(Guid id, UpdateDepartureDto dto, CancellationToken ct);
-    Task<GenericResponse<DepartureDto>> CancelAsync(Guid id, CancelDepartureDto dto, CancellationToken ct);
 }
