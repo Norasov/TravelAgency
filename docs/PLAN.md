@@ -10,7 +10,7 @@
 - [x] **1. Подготовка** — git, solution из 4 проектов + тесты, `.gitignore`, PostgreSQL 19 в Docker. *Результат:* пустой API запускается, Swagger открывается.
 - [x] **2. Сущности и база** — 14 сущностей раздела 3, Fluent API (одна конфигурация на сущность), Identity (`AppUser`), первая миграция, демо-данные 9.4, автоприменение миграций. *Результат:* таблицы с данными в БД.
 - [x] **3. DTO, AutoMapper, GenericResponse, DI** — 4 DTO на сущность, профили, `GenericResponse<T>`/`PagedResponse<T>`, интерфейсы сервисов, регистрация.
-- [ ] **4. Middleware и логи** — `ExceptionHandlingMiddleware`, `RequestLoggingMiddleware`, `ILogger<T>` в сервисах.
+- [x] **4. Middleware и логи** — `ExceptionHandlingMiddleware`, `RequestLoggingMiddleware`, `ILogger<T>` в сервисах.
 - [ ] **5. Справочники и клиенты** — CRUD, поиск, сортировка, пагинация, мягкое удаление.
 - [ ] **6. Туры и выезды** — CRUD, каталог `TourFilter`, карточка тура, выезды.
 - [ ] **7. Расчёт стоимости** — `PriceCalculator`, `POST /pricing/calculate`, тесты примера 5.4. *Результат:* 1 510 227 / предоплата 453 068.
