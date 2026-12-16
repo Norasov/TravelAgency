@@ -1,0 +1,18 @@
+services:
+  database:
+    image: postgres:19
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: travelagency
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      # PostgreSQL 18+ : volume монтируется в /var/lib/postgresql (не .../data)
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d travelagency"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:

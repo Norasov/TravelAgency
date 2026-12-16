@@ -1,0 +1,7 @@
+# Только для локальной разработки: открывает порт базы для `dotnet run`.
+# docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d database
+# На сервере этот файл не используется — порт PostgreSQL наружу не открывается (9.1).
+services:
+  database:
+    ports:
+      - "5433:5432"
