@@ -1,0 +1,27 @@
+using AutoMapper;
+using TravelAgency.Application.Features.Clients;
+using TravelAgency.Domain.Entities;
+
+namespace TravelAgency.Application.Mapping;
+
+public class ClientProfile : Profile
+{
+    public ClientProfile()
+    {
+        // Телефон нормализуется сервисом отдельно, поэтому из DTO не копируется.
+        CreateMap<CreateClientDto, Client>(MemberList.Source)
+            .ForMember(d => d.Phone, o => o.Ignore())
+            .ForSourceMember(s => s.Phone, o => o.DoNotValidate());
+        CreateMap<UpdateClientDto, Client>(MemberList.Source)
+            .ForMember(d => d.Phone, o => o.Ignore())
+            .ForSourceMember(s => s.Phone, o => o.DoNotValidate());
+        CreateMap<Client, ClientListItemDto>()
+            .ForMember(d => d.FullName, o => o.MapFrom(s =>
+                s.LastName + " " + s.FirstName + (s.MiddleName != null ? " " + s.MiddleName : "")));
+        CreateMap<Client, ClientDto>()
+            .ForMember(d => d.HasAccount, o => o.MapFrom(s => s.UserId != null))
+            .ForMember(d => d.TotalPurchases, o => o.Ignore())
+            .ForMember(d => d.CompletedTrips, o => o.Ignore())
+            .ForMember(d => d.Bookings, o => o.Ignore());
+    }
+}

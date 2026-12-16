@@ -13,6 +13,10 @@ public static class DependencyInjection
         services.Configure<LocalizationOptions>(configuration.GetSection(LocalizationOptions.SectionName));
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
+
+        // Профили AutoMapper ищутся в сборке Application.
+        services.AddAutoMapper(cfg => { }, typeof(DependencyInjection).Assembly);
+
         return services;
     }
 }
