@@ -1,0 +1,92 @@
+# План реализации TravelAgency (backend)
+
+Источник требований — [TZ.md](TZ.md) (копия `tz_1.pdf`). Решения по противоречиям — [DECISIONS.md](DECISIONS.md).
+Порядок этапов — 11.1; этапы 12.1–12.3 выполняются между этапом 12 и этапом 13. Этап 14 (деплой) — только `deploy/nginx.conf` и README.
+Каждый этап: ветка `stage-N-...` → `dotnet build` без ошибок → проверка результата этапа → отметка здесь → коммит → слияние в `main`.
+Начиная с этапа 7 перед каждым коммитом проходят все тесты `tests/TravelAgency.Tests`.
+
+## Этапы
+
+- [ ] **1. Подготовка** — git, solution из 4 проектов + тесты, `.gitignore`, PostgreSQL 19 в Docker. *Результат:* пустой API запускается, Swagger открывается.
+- [ ] **2. Сущности и база** — 14 сущностей раздела 3, Fluent API (одна конфигурация на сущность), Identity (`AppUser`), первая миграция, демо-данные 9.4, автоприменение миграций. *Результат:* таблицы с данными в БД.
+- [ ] **3. DTO, AutoMapper, GenericResponse, DI** — 4 DTO на сущность, профили, `GenericResponse<T>`/`PagedResponse<T>`, интерфейсы сервисов, регистрация.
+- [ ] **4. Middleware и логи** — `ExceptionHandlingMiddleware`, `RequestLoggingMiddleware`, `ILogger<T>` в сервисах.
+- [ ] **5. Справочники и клиенты** — CRUD, поиск, сортировка, пагинация, мягкое удаление.
+- [ ] **6. Туры и выезды** — CRUD, каталог `TourFilter`, карточка тура, выезды.
+- [ ] **7. Расчёт стоимости** — `PriceCalculator`, `POST /pricing/calculate`, тесты примера 5.4. *Результат:* 1 510 227 / предоплата 453 068.
+- [ ] **8. Бронирование, оплаты, отчёты** — атомарный резерв, туристы, оплаты, статусы, отмена со штрафом, история, отмена выезда, отчёты 4.8.
+- [ ] **9. Вход и права** — Identity, JWT, роли, политика `ActiveStaffOnly`, `[Authorize]`, сброс пароля, lockout, `/users`.
+- [ ] **10. Фоновые задачи** — `BookingExpirationService`, `EmailSenderService` (Channel), Quartz: `BookingCompletionJob`, `DepartureStatusJob`, `DebtorReminderJob`.
+- [ ] **11. Кэш** — `IMemoryCache` для справочников и описаний туров, сброс при изменении.
+- [ ] **12. CORS и версии** — политика `Frontend`, Asp.Versioning, `/api/v1`, `ReportApiVersions`.
+- [ ] **12.1. Партнёры и внутренние туры** — роль Partner, `ApprovedPartnerOnly`, модерация, новые поля Tours, фильтры Domestic/Weekend/PartnerId/язык гида, штрафы `Penalties:Domestic`, минимальная группа. *Результат:* пример 1 из 12.6 → 1 215 / 122 / 1 093.
+- [ ] **12.2. Гостевые дома** — Guesthouses, GuesthouseRooms, RoomNights, GuesthouseBookings; каталог, календарь, атомарный резерв ночей, блокировка дат, оплаты, отмена, фоновые задачи. *Результат:* два запроса на последнюю комнату → 201 и 409.
+- [ ] **12.3. Комиссия, выплаты, английская версия** — Commission/PartnerAmount, `PartnerPayoutJob`, `/payouts`, отчёты ФТ-8.6–8.8, `Localization`, Accept-Language, поля `*En`, Currencies + `approxPrices`, курс в брони, PhoneNumbers. *Результат:* каталог с `Accept-Language: en` → английские названия и цены ≈ USD/RUB/EUR.
+- [ ] **13. Docker** — multi-stage Dockerfile, `.dockerignore`, `docker-compose.yml` (postgres:19, volume `/var/lib/postgresql`, healthcheck), `.env.example`. *Результат:* `docker compose up --build` поднимает весь проект.
+- [ ] **14. Подготовка к деплою** — `deploy/nginx.conf`, README (запуск, логины, бэкап `pg_dump`, деплой по 11.3). Сам деплой не выполняется.
+- [ ] **Финал** — прогон чек-листов 10.2 и 12.9 (кроме пунктов про сервер/домен), отчёт.
+
+## Структура решения
+
+```
+TravelAgency/
+├── src/
+│   ├── TravelAgency.Domain/          сущности, enum'ы — без пакетов
+│   ├── TravelAgency.Application/     DTO, интерфейсы, сервисы, PriceCalculator, профили AutoMapper,
+│   │                                 GenericResponse/PagedResponse, фильтры, IAppDbContext, Options, AppUser
+│   ├── TravelAgency.Infrastructure/  AppDbContext, Configurations, Migrations, Seed, JwtTokenService,
+│   │                                 AuthService/UserService (Identity), EmailSender (MailKit), Quartz-задачи
+│   └── TravelAgency.WebApi/          контроллеры, middleware, BackgroundService'ы, Program.cs, Dockerfile
+├── tests/TravelAgency.Tests/         xUnit
+├── deploy/nginx.conf
+├── docs/ (TZ.md, PLAN.md, DECISIONS.md)
+├── .dockerignore, docker-compose.yml, .env.example, TravelAgency.http, README.md
+```
+
+## Сущности (Domain)
+
+| Группа | Сущности |
+|---|---|
+| Справочники | Country, Destination, Hotel, RoomType, MealPlan, ExtraService, Currency (12) |
+| Клиенты | Client |
+| Туры | Tour, TourDeparture |
+| Брони туров | Booking, BookingTourist, BookingService, Payment, BookingStatusHistory |
+| Партнёры (12) | Partner, PartnerPayout |
+| Гостевые дома (12) | Guesthouse, GuesthouseRoom, RoomNight, GuesthouseBooking |
+| Identity | AppUser : IdentityUser&lt;Guid&gt; (в Application, см. DECISIONS) + AspNetRoles |
+
+Перечисления: TourType, DepartureStatus, BookingStatus, TouristCategory, ExtraServicePriceType, PaymentType, PaymentMethod, PartnerType, PartnerStatus, ModerationStatus, PayoutStatus.
+
+## Сервисы (Application, интерфейс + реализация)
+
+- Справочники: `ICountryService`, `IDestinationService`, `IHotelService`, `IRoomTypeService`, `IMealPlanService`, `IExtraServiceService`, `ICurrencyService`
+- `IClientService`, `ITourService`, `IDepartureService`
+- `IPriceCalculator` (+ чистый `PriceFormula` для тестов), `IPenaltyPolicy`, `ICommissionCalculator`
+- `IBookingService`, `IBookingPaymentService`, `IBookingCancellationService`, `ISeatReservationService`
+- `IGuesthouseService`, `IGuesthouseBookingService`, `IRoomNightReservationService`
+- `IPartnerService`, `IPayoutService`, `IReportService`
+- `IPhoneNumberService`, `ICurrentUser` (данные из JWT), `IEmailQueue` / `INotificationService`, `ICacheService`
+- Infrastructure: `IAuthService`, `IUserService`, `IJwtTokenService`, `IEmailSender`
+
+## Контроллеры (WebApi, `api/v{version:apiVersion}/...`)
+
+Auth, Users, Clients, Countries, Destinations, Hotels, RoomTypes, MealPlans, ExtraServices, Currencies, Tours, Departures, Pricing, Bookings, Reports, Partners, Guesthouses, Rooms, GuesthouseBookings, Payouts.
+
+## Фоновые задачи
+
+| Задача | Тип | Расписание (appsettings) |
+|---|---|---|
+| BookingExpirationService (брони туров и гостевых домов) | BackgroundService + Task.Delay | каждые 5 мин |
+| EmailSenderService | BackgroundService + Channel&lt;EmailMessage&gt; | постоянно |
+| BookingCompletionJob (+ GuesthouseBookings) | Quartz | `0 0 2 * * ?` (Asia/Dushanbe) |
+| DepartureStatusJob (+ MinParticipants) | Quartz | `0 10 2 * * ?` |
+| DebtorReminderJob | Quartz | `0 0 9 * * ?` |
+| PartnerPayoutJob | Quartz | `0 0 3 1 * ?` |
+
+## Обязательные тесты
+
+- [ ] пример 5.4 → 1 510 227, предоплата 453 068, построчная разбивка
+- [ ] пример 1 из 12.6 → 1 215, комиссия 122, партнёру 1 093
+- [ ] пример 2 из 12.6 → 750 / 75 / 675 (предоплата 225)
+- [ ] штрафы на границах 30/15/7 (6.2), 3/1 (ФТ-12.6), 7/2 (ФТ-13.8)
+- [ ] телефоны: «+992 90 123-45-67» ≡ «+992901234567»; «901234567» → «+992901234567»; «+79161234567» принимается
