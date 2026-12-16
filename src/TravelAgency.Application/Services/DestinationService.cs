@@ -12,15 +12,15 @@ using TravelAgency.Domain.Entities;
 
 namespace TravelAgency.Application.Services;
 
-public class DestinationService(IAppDbContext db, IMapper mapper, IDateTimeProvider clock, ILogger<DestinationService> logger)
+public class DestinationService(IAppDbContext db, IMapper mapper, IAppCache cache, IDateTimeProvider clock, ILogger<DestinationService> logger)
     : IDestinationService
 {
     public async Task<GenericResponse<List<DestinationListItemDto>>> GetAllAsync(CancellationToken ct)
     {
-        var items = await db.Destinations.AsNoTracking()
+        var items = await cache.GetOrCreateAsync(CacheKeys.Destinations, token => db.Destinations.AsNoTracking()
             .OrderBy(d => d.Country!.Name).ThenBy(d => d.Name)
             .ProjectTo<DestinationListItemDto>(mapper.ConfigurationProvider)
-            .ToListAsync(ct);
+            .ToListAsync(token), ct);
         return GenericResponse<List<DestinationListItemDto>>.Ok(items);
     }
 
@@ -64,6 +64,8 @@ public class DestinationService(IAppDbContext db, IMapper mapper, IDateTimeProvi
         destination.Id = Guid.NewGuid();
         db.Destinations.Add(destination);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.Destinations, CacheKeys.Hotels);
+        cache.RemoveAllTours();
 
         logger.LogInformation("Направление {DestinationId} создано", destination.Id);
         return GenericResponse<DestinationDto>.Created((await GetByIdAsync(destination.Id, ct)).Data!, "Направление создано");
@@ -84,6 +86,8 @@ public class DestinationService(IAppDbContext db, IMapper mapper, IDateTimeProvi
 
         mapper.Map(dto, destination);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.Destinations, CacheKeys.Hotels);
+        cache.RemoveAllTours();
 
         logger.LogInformation("Направление {DestinationId} изменено", id);
         return GenericResponse<DestinationDto>.Ok((await GetByIdAsync(id, ct)).Data!, "Направление изменено");
@@ -108,6 +112,8 @@ public class DestinationService(IAppDbContext db, IMapper mapper, IDateTimeProvi
 
         db.Destinations.Remove(destination);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.Destinations, CacheKeys.Hotels);
+        cache.RemoveAllTours();
 
         logger.LogInformation("Направление {DestinationId} удалено", id);
         return GenericResponse.Done("Направление удалено");

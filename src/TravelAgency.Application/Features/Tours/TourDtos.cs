@@ -27,6 +27,9 @@ public class UpdateTourDto : CreateTourDto;
 /// <summary>Карточка тура (ФТ-4.4): описание, отель, ближайшие выезды со свободными местами и ценой «от».</summary>
 public class TourDto
 {
+    /// <summary>Копия для ответа: объект из кэша не изменяется.</summary>
+    public TourDto Copy() => (TourDto)MemberwiseClone();
+
     public Guid Id { get; set; }
     public string Title { get; set; } = string.Empty;
     public Guid DestinationId { get; set; }

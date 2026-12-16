@@ -10,14 +10,14 @@ using TravelAgency.Domain.Entities;
 
 namespace TravelAgency.Application.Services;
 
-public class ExtraServiceService(IAppDbContext db, IMapper mapper, ILogger<ExtraServiceService> logger) : IExtraServiceService
+public class ExtraServiceService(IAppDbContext db, IMapper mapper, IAppCache cache, ILogger<ExtraServiceService> logger) : IExtraServiceService
 {
     public async Task<GenericResponse<List<ExtraServiceListItemDto>>> GetAllAsync(CancellationToken ct)
     {
-        var items = await db.ExtraServices.AsNoTracking()
+        var items = await cache.GetOrCreateAsync(CacheKeys.ExtraServices, token => db.ExtraServices.AsNoTracking()
             .OrderBy(x => x.Name)
             .ProjectTo<ExtraServiceListItemDto>(mapper.ConfigurationProvider)
-            .ToListAsync(ct);
+            .ToListAsync(token), ct);
         return GenericResponse<List<ExtraServiceListItemDto>>.Ok(items);
     }
 
@@ -41,6 +41,7 @@ public class ExtraServiceService(IAppDbContext db, IMapper mapper, ILogger<Extra
         entity.Id = Guid.NewGuid();
         db.ExtraServices.Add(entity);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.ExtraServices);
 
         logger.LogInformation("ExtraService {Id} создан(а)", entity.Id);
         return GenericResponse<ExtraServiceDto>.Created(mapper.Map<ExtraServiceDto>(entity), "Услуга создана");
@@ -60,6 +61,7 @@ public class ExtraServiceService(IAppDbContext db, IMapper mapper, ILogger<Extra
 
         mapper.Map(dto, entity);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.ExtraServices);
 
         logger.LogInformation("ExtraService {Id} изменён(а)", id);
         return GenericResponse<ExtraServiceDto>.Ok(mapper.Map<ExtraServiceDto>(entity), "Услуга изменена");
@@ -79,6 +81,7 @@ public class ExtraServiceService(IAppDbContext db, IMapper mapper, ILogger<Extra
 
         db.ExtraServices.Remove(entity);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.ExtraServices);
 
         logger.LogInformation("ExtraService {Id} удалён(а)", id);
         return GenericResponse.Done("Услуга удалена");

@@ -10,14 +10,14 @@ using TravelAgency.Domain.Entities;
 
 namespace TravelAgency.Application.Services;
 
-public class MealPlanService(IAppDbContext db, IMapper mapper, ILogger<MealPlanService> logger) : IMealPlanService
+public class MealPlanService(IAppDbContext db, IMapper mapper, IAppCache cache, ILogger<MealPlanService> logger) : IMealPlanService
 {
     public async Task<GenericResponse<List<MealPlanListItemDto>>> GetAllAsync(CancellationToken ct)
     {
-        var items = await db.MealPlans.AsNoTracking()
+        var items = await cache.GetOrCreateAsync(CacheKeys.MealPlans, token => db.MealPlans.AsNoTracking()
             .OrderBy(x => x.Code)
             .ProjectTo<MealPlanListItemDto>(mapper.ConfigurationProvider)
-            .ToListAsync(ct);
+            .ToListAsync(token), ct);
         return GenericResponse<List<MealPlanListItemDto>>.Ok(items);
     }
 
@@ -41,6 +41,7 @@ public class MealPlanService(IAppDbContext db, IMapper mapper, ILogger<MealPlanS
         entity.Id = Guid.NewGuid();
         db.MealPlans.Add(entity);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.MealPlans);
 
         logger.LogInformation("MealPlan {Id} создан(а)", entity.Id);
         return GenericResponse<MealPlanDto>.Created(mapper.Map<MealPlanDto>(entity), "Тип питания создан");
@@ -60,6 +61,7 @@ public class MealPlanService(IAppDbContext db, IMapper mapper, ILogger<MealPlanS
 
         mapper.Map(dto, entity);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.MealPlans);
 
         logger.LogInformation("MealPlan {Id} изменён(а)", id);
         return GenericResponse<MealPlanDto>.Ok(mapper.Map<MealPlanDto>(entity), "Тип питания изменён");
@@ -79,6 +81,7 @@ public class MealPlanService(IAppDbContext db, IMapper mapper, ILogger<MealPlanS
 
         db.MealPlans.Remove(entity);
         await db.SaveChangesAsync(ct);
+        cache.Remove(CacheKeys.MealPlans);
 
         logger.LogInformation("MealPlan {Id} удалён(а)", id);
         return GenericResponse.Done("Тип питания удалён");
