@@ -14,5 +14,10 @@ services:
       interval: 5s
       retries: 10
 
+  # Тестовый SMTP-сервер: письма видны в веб-интерфейсе (ФТ-10.3, DECISIONS п. 28).
+  smtp4dev:
+    image: rnwood/smtp4dev:v3
+    restart: unless-stopped
+
 volumes:
   pgdata:

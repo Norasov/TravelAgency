@@ -8,6 +8,7 @@ using TravelAgency.Application.Identity;
 using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Infrastructure.Email;
 using TravelAgency.Infrastructure.Identity;
+using TravelAgency.Infrastructure.Jobs;
 using TravelAgency.Infrastructure.Options;
 using TravelAgency.Infrastructure.Persistence;
 
@@ -29,6 +30,10 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddJwtAuthentication(configuration);
+
+        services.Configure<SmtpOptions>(configuration.GetSection(SmtpOptions.SectionName));
+        services.AddSingleton<IEmailSender, SmtpEmailSender>();
+        services.AddScheduledJobs(configuration);
 
         services.AddSingleton<ChannelEmailQueue>();
         services.AddSingleton<IEmailQueue>(sp => sp.GetRequiredService<ChannelEmailQueue>());
