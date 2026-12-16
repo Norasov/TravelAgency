@@ -1,13 +1,18 @@
+using System.Text.Json.Serialization;
 using TravelAgency.Application;
 using TravelAgency.Infrastructure;
 using TravelAgency.Infrastructure.Persistence.Seed;
+using TravelAgency.WebApi.Extensions;
+using TravelAgency.WebApi.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApplication(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+    .AddGenericValidationResponse();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -15,6 +20,10 @@ var app = builder.Build();
 
 await DbInitializer.InitializeAsync(app.Services);
 
+// Порядок важен (2.4): ошибки и логи → Swagger → маршрутизация → CORS → аутентификация → авторизация.
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseMiddleware<RequestLoggingMiddleware>();
+app.UseGenericStatusCodeResponses();
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseRouting();
