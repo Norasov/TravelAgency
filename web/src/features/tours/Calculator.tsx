@@ -25,13 +25,32 @@ export interface CalcState {
   services: string[];
 }
 
-/** Выезд можно забронировать онлайн: открыт, есть места и до начала больше 3 дней (ТЗ backend 6.1). */
-export function departureBlock(d: Departure): 'Closed' | 'Cancelled' | 'Completed' | 'full' | 'soon' | null {
+/**
+ * Выезд можно забронировать онлайн: открыт, есть места и до начала не меньше Booking:MinDaysBeforeStart (4 дня)
+ * или, для тура по Таджикистану, DomesticMinDaysBeforeStart (1 день) — ТЗ backend 6.1, ФТ-12.4.
+ */
+export function departureBlock(d: Departure, domestic = false): 'Closed' | 'Cancelled' | 'Completed' | 'full' | 'soon' | null {
   if (d.status && d.status !== 'Open') return d.status;
   if ((d.freeSeats ?? 0) <= 0) return 'full';
   const days = (parseDateOnly(d.startDate!).getTime() - new Date().setHours(0, 0, 0, 0)) / 86_400_000;
-  if (days <= 3) return 'soon';
+  if (days < (domestic ? 1 : 4)) return 'soon';
   return null;
+}
+
+/** Запрос расчёта цены; null — пока не выбраны выезд и, если у тура есть отель, номер. Один и тот же на карточке тура и в брони. */
+export function calcInput(state: CalcState, hasHotel: boolean) {
+  return state.departureId && (!hasHotel || state.roomTypeId)
+    ? {
+        departureId: state.departureId,
+        roomTypeId: hasHotel ? state.roomTypeId : undefined,
+        mealPlanId: state.mealPlanId,
+        adults: state.adults,
+        children: state.children,
+        infants: state.infants,
+        extraServiceIds: state.services,
+        manualDiscountPercent: 0,
+      }
+    : null;
 }
 
 /** Число в разбивке: «1,15», «2,7» — запятая для ru и tg, точка для en. */
@@ -57,13 +76,15 @@ interface Props {
   state: CalcState;
   onChange: (patch: Partial<CalcState>) => void;
   onShowDepartures: () => void;
+  /** На странице брони: без кнопки «Забронировать» и условий отмены (они на шаге «Проверка»). */
+  embedded?: boolean;
 }
 
 /**
  * Калькулятор карточки тура (ФФ-1.3, 11.4): правая колонка на светлой карточке.
  * Цену считает только сервер (POST /pricing/calculate через 400 мс), здесь — показ разбивки.
  */
-export function Calculator({ tour, departures, state, onChange, onShowDepartures }: Props) {
+export function Calculator({ tour, departures, state, onChange, onShowDepartures, embedded }: Props) {
   const { t } = useTranslation();
   const language = usePrefs((s) => s.language);
   const money = useMoney();
@@ -72,28 +93,13 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
   const services = useExtraServices();
   const hasHotel = Boolean(tour.hotelId);
 
-  const bookable = departures.filter((d) => !departureBlock(d));
+  const bookable = departures.filter((d) => !departureBlock(d, tour.isDomestic));
   const departure = departures.find((d) => d.id === state.departureId);
   const room = roomTypes.data?.find((r) => r.id === state.roomTypeId);
   const meal = mealPlans.data?.find((m) => m.id === state.mealPlanId);
   const activeServices = (services.data ?? []).filter((s) => s.isActive !== false);
 
-  const input = useMemo(
-    () =>
-      state.departureId && (!hasHotel || state.roomTypeId)
-        ? {
-            departureId: state.departureId,
-            roomTypeId: hasHotel ? state.roomTypeId : undefined,
-            mealPlanId: state.mealPlanId,
-            adults: state.adults,
-            children: state.children,
-            infants: state.infants,
-            extraServiceIds: state.services,
-            manualDiscountPercent: 0,
-          }
-        : null,
-    [state, hasHotel],
-  );
+  const input = useMemo(() => calcInput(state, hasHotel), [state, hasHotel]);
   const calc = usePriceCalculation(input);
   const result = calc.data;
   const conflict = calc.error instanceof ApiError && calc.error.status === 409 ? calc.error.message : null;
@@ -105,6 +111,8 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
   if (state.children) bookParams.set('children', String(state.children));
   if (state.infants) bookParams.set('infants', String(state.infants));
   if (state.services.length) bookParams.set('services', state.services.join(','));
+  // Тур — в адресе: у сайта нет запроса «выезд по id», а странице брони нужны тур и его выезды.
+  bookParams.set('tour', tour.id!);
   const bookUrl = state.departureId ? `/book/tour/${state.departureId}?${bookParams}` : '';
   const signedIn = useToken((s) => Boolean(s.token));
 
@@ -137,7 +145,7 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
       >
         {bookable.length === 0 ? <option value="">{t('calc.noDepartures')}</option> : null}
         {departures.map((d) => {
-          const block = departureBlock(d);
+          const block = departureBlock(d, tour.isDomestic);
           return (
             <option key={d.id} value={d.id} disabled={Boolean(block)}>
               {formatDay(parseDateOnly(d.startDate!), language)} — {formatDay(parseDateOnly(d.endDate!), language)}
@@ -285,7 +293,7 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
         )}
       </div>
 
-      {signedIn ? (
+      {embedded ? null : signedIn ? (
         <Link to={bookUrl} className={buttonClass('primary', 'lg', cn('w-full', (!result || conflict) && 'pointer-events-none opacity-60'))} aria-disabled={!result || Boolean(conflict)}>
           {t('calc.book')}
         </Link>
@@ -303,7 +311,8 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
         </div>
       )}
 
-      <div className="rounded-field bg-light-surface-container-low p-4">
+      {embedded ? null : (
+        <div className="rounded-field bg-light-surface-container-low p-4">
         <h3 className="mb-1 flex items-center gap-2 font-label text-label-md text-light-primary">
           <ShieldCheck className="size-4" aria-hidden />
           {t('calc.cancellation')}
@@ -311,7 +320,8 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
         <p className="font-body text-body-sm text-light-on-surface-variant">
           {tour.isDomestic ? t('calc.cancelDomestic') : t('calc.cancelForeign')} {t('calc.cancelNew')}
         </p>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -24,6 +24,7 @@ const sections = {
   tours: { ru: () => import('./sections/tours.ru.json'), tg: () => import('./sections/tours.tg.json'), en: () => import('./sections/tours.en.json') },
   cabinet: { ru: () => import('./sections/cabinet.ru.json'), tg: () => import('./sections/cabinet.tg.json'), en: () => import('./sections/cabinet.en.json') },
   auth: { ru: () => import('./sections/auth.ru.json'), tg: () => import('./sections/auth.tg.json'), en: () => import('./sections/auth.en.json') },
+  booking: { ru: () => import('./sections/booking.ru.json'), tg: () => import('./sections/booking.tg.json'), en: () => import('./sections/booking.en.json') },
 } satisfies Record<string, Record<Language, () => Promise<{ default: Record<string, unknown> }>>>;
 type Section = keyof typeof sections;
 const loadedSections = new Set<Section>();

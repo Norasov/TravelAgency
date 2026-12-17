@@ -18,11 +18,11 @@ import { Calculator, departureBlock, type CalcState } from './Calculator';
 const container = 'mx-auto w-full max-w-7xl px-6 xl:px-12';
 
 /** Состояние калькулятора — в адресе: ссылкой можно поделиться, а после входа вернуться к тем же параметрам (ФФ-1.4). */
-function useCalcState(departures: Departure[] | undefined, hasHotel: boolean) {
+function useCalcState(departures: Departure[] | undefined, hasHotel: boolean, domestic: boolean) {
   const [params, setParams] = useSearchParams();
   const roomTypes = useRoomTypes();
   const standard = roomTypes.data?.slice().sort((a, b) => (a.priceCoefficient ?? 1) - (b.priceCoefficient ?? 1))[0]?.id;
-  const firstBookable = departures?.find((d) => !departureBlock(d))?.id;
+  const firstBookable = departures?.find((d) => !departureBlock(d, domestic))?.id;
   const n = (key: string, fallback: number) => {
     const v = Number(params.get(key));
     return params.has(key) && Number.isFinite(v) ? v : fallback;
@@ -124,11 +124,11 @@ function Gallery({ photos, title }: { photos: string[]; title: string }) {
   );
 }
 
-function DepartureRow({ d, chosen, onChoose }: { d: Departure; chosen: boolean; onChoose: () => void }) {
+function DepartureRow({ d, chosen, domestic, onChoose }: { d: Departure; chosen: boolean; domestic: boolean; onChoose: () => void }) {
   const { t } = useTranslation();
   const language = usePrefs((s) => s.language);
   const money = useMoney();
-  const block = departureBlock(d);
+  const block = departureBlock(d, domestic);
   const start = parseDateOnly(d.startDate!);
   return (
     <li
@@ -200,7 +200,7 @@ export function TourPage() {
     const all = departures.data ?? tour.data?.nearestDepartures ?? [];
     return all.slice().sort((a, b) => (a.startDate ?? '').localeCompare(b.startDate ?? ''));
   }, [departures.data, tour.data]);
-  const { state, update } = useCalcState(departures.data, Boolean(tour.data?.hotelId));
+  const { state, update } = useCalcState(departures.data, Boolean(tour.data?.hotelId), Boolean(tour.data?.isDomestic));
 
   useEffect(() => {
     if (tour.data?.title) document.title = `${tour.data.title} — TravelAgency`;
@@ -367,7 +367,7 @@ export function TourPage() {
               ) : (
                 <ul className="flex flex-col gap-2">
                   {list.map((d) => (
-                    <DepartureRow key={d.id} d={d} chosen={d.id === state.departureId} onChoose={() => update({ departureId: d.id })} />
+                    <DepartureRow key={d.id} d={d} chosen={d.id === state.departureId} domestic={Boolean(tour.data?.isDomestic)} onChoose={() => update({ departureId: d.id })} />
                   ))}
                 </ul>
               )}

@@ -32,7 +32,12 @@ const PAGES = [
   '/terms',
   '/no-such-page',
   '/account/bookings',
+  '/account/bookings?tab=past',
+  // Завершённая демо-бронь клиента TA-2026-000001.
+  '/account/bookings/b3281fd9-77b6-4703-b93c-a593b266e7c3',
   '/account/profile',
+  // Бронь тура: шаг «Туристы» на трёх человек (вход — клиентом).
+  '/book/tour/50000000-0000-0000-0000-000000000001?tour=40000000-0000-0000-0000-000000000001&adults=2&children=1&step=2',
   '/staff',
   '/staff/clients',
   '/staff/bookings',
@@ -43,7 +48,7 @@ const PAGES = [
 
 /** Кабинеты открываются под своей ролью (демо-пользователи из README), остальное — без входа. */
 function accountFor(url: string) {
-  if (url.startsWith('/account')) return DEMO.client;
+  if (url.startsWith('/account') || url.startsWith('/book/')) return DEMO.client;
   if (url.startsWith('/staff') || url.startsWith('/admin')) return DEMO.manager;
   if (url.startsWith('/partner/') || url === '/partner') return DEMO.partner;
   return null;
@@ -103,7 +108,7 @@ for (const width of WIDTHS) {
         await page.evaluate((t) => (t ? localStorage.setItem('ta.token', t) : localStorage.removeItem('ta.token')), token);
       }
       await open(page, url);
-      if (account) await expect(page.getByRole('navigation', { name: /кабинет|Панель|партнёр/i })).toBeVisible();
+      if (account && !url.startsWith('/book/')) await expect(page.getByRole('navigation', { name: /кабинет|Панель|партнёр/i })).toBeVisible();
       const o = await overflow(page);
       expect.soft(o.scrollWidth, `${url} на ${width} px: ${o.offenders.join('; ')}`).toBeLessThanOrEqual(o.clientWidth);
 

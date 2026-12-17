@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { loadSection } from '@/i18n';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { HomePage } from '@/features/home/HomePage';
@@ -36,6 +36,19 @@ const auth = (name: keyof typeof authPages) => ({
   },
 });
 
+// Бронь и «Мои брони»: им нужны тексты калькулятора (tours) и свои (booking).
+const bookingPages = {
+  book: async () => (await import('@/features/booking/BookTourPage')).BookTourPage,
+  list: async () => (await import('@/features/account/MyBookingsPage')).MyBookingsPage,
+  details: async () => (await import('@/features/account/BookingPage')).BookingPage,
+};
+const booking = (name: keyof typeof bookingPages) => ({
+  lazy: async () => {
+    const [Component] = await Promise.all([bookingPages[name](), loadSection('tours'), loadSection('booking')]);
+    return { Component };
+  },
+});
+
 // Кабинеты грузятся отдельно и только тем, кто в них заходит: турист их код не скачивает (ТЗ 8.2).
 const cabinet = (name: 'AccountLayout' | 'StaffLayout' | 'PartnerLayout', pages: RouteObject[] = []) => ({
   lazy: async () => {
@@ -44,7 +57,7 @@ const cabinet = (name: 'AccountLayout' | 'StaffLayout' | 'PartnerLayout', pages:
   },
   children: [
     ...pages,
-    { index: true, element: <SoonPage dark /> },
+    ...(pages.some((p) => p.index) ? [] : [{ index: true, element: <SoonPage dark /> }]),
     { path: '*', element: <SoonPage dark /> },
   ],
 });
@@ -64,11 +77,20 @@ export const router = createBrowserRouter([
       { path: 'partners/join', ...auth('partner') },
       { path: 'forgot-password', ...auth('forgot') },
       { path: 'reset-password', ...auth('reset') },
+      { path: 'book/tour/:departureId', ...booking('book') },
       ...soonPublic.map((path) => ({ path, element: <SoonPage /> })),
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-  { path: 'account', ...cabinet('AccountLayout', [{ path: 'profile', ...auth('profile') }]) },
+  {
+    path: 'account',
+    ...cabinet('AccountLayout', [
+      { index: true, element: <Navigate to="bookings" replace /> },
+      { path: 'bookings', ...booking('list') },
+      { path: 'bookings/:id', ...booking('details') },
+      { path: 'profile', ...auth('profile') },
+    ]),
+  },
   { path: 'staff', ...cabinet('StaffLayout') },
   { path: 'admin', ...cabinet('StaffLayout') },
   { path: 'partner', ...cabinet('PartnerLayout') },
