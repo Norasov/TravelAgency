@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TravelAgency: три направления дизайна</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400..800&family=Ysabeau:wght@800&family=Ysabeau+Office:wght@400..700&family=Alegreya:wght@700&family=Alegreya+Sans:wght@400;700&display=swap">
+<style>
+  /* Страница сравнения нарочно нейтральная, чтобы не спорить с направлениями */
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #F2F2F0; color: #1D1D1B; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+  header { padding: 40px 32px 8px; max-width: 1360px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 30px; }
+  header p { margin: 8px 0 0; color: #55554F; max-width: 80ch; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; max-width: 1360px; margin: 0 auto; padding: 28px 32px 48px; }
+  .col { display: grid; grid-template-rows: auto auto auto auto 1fr; gap: 16px; align-content: start; }
+  h2 { margin: 0; font-size: 30px; line-height: 1.1; }
+  .idea { margin: 4px 0 0; font-size: 18px; color: #3A3A36; }
+  .about { margin: 0; color: #55554F; }
+  .sw { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .sw div { min-height: 76px; padding: 6px; border-radius: 4px; font-size: 11px; line-height: 1.25; display: flex; flex-direction: column; justify-content: flex-end; }
+  .type { padding: 14px 16px; background: #fff; border-radius: 6px; }
+  .type .big { font-size: 28px; line-height: 1.15; }
+  .type .small { margin-top: 6px; font-size: 16px; }
+  .type .meta { margin-top: 8px; font-size: 13px; color: #6A6A64; }
+  .frame { justify-self: center; width: 392px; border: 1px solid #CFCFCA; border-radius: 28px; padding: 10px 0; background: #fff; }
+  .frame iframe { display: block; width: 390px; height: 780px; border: 0; margin: 0 auto; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 6px; background: #1D1D1B; color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; }
+  .links a.alt { background: #fff; color: #1D1D1B; box-shadow: inset 0 0 0 1px #CFCFCA; }
+  footer { max-width: 1360px; margin: 0 auto; padding: 0 32px 48px; color: #55554F; font-size: 14px; }
+  footer a { color: inherit; }
+  @media (max-width: 1279px) { .cols { grid-template-columns: 1fr; max-width: 760px; } }
+  @media (max-width: 767px) { header, .cols, footer { padding-left: 16px; padding-right: 16px; } .frame { width: 100%; border: 0; padding: 0; } .frame iframe { width: 100%; } .sw { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Три направления дизайна TravelAgency</h1>
+  <p>В каждой колонке есть живая главная страница в ширине телефона (390 px), её можно листать. Кнопки ниже открывают главную во всю ширину окна, карточку тура и страницу гостевого дома. Тексты и цены взяты из ТЗ и демо-данных backend.</p>
+</header>
+
+<main class="cols">
+  <section class="col" aria-labelledby="a">
+    <div>
+      <h2 id="a" style="font-family:Geologica">Высота</h2>
+      <p class="idea">У каждой поездки есть дорога и высота.</p>
+    </div>
+    <p class="about">Холодная бирюза Искандеркуля, чернильный синий и снег. Фишка — профиль высоты маршрута: на главной он рисуется линией при загрузке, в карточке тура показывает перевал, в каталоге — мини-профиль у каждого тура. Строгая сетка, малые радиусы, туры строками, как в путевом листе.</p>
+    <div class="sw" aria-label="Палитра">
+      <div style="background:#F4F7F9;color:#12233D;box-shadow:inset 0 0 0 1px #D7DFE6">#F4F7F9 фон</div>
+      <div style="background:#FFFFFF;color:#12233D;box-shadow:inset 0 0 0 1px #D7DFE6">#FFFFFF панели</div>
+      <div style="background:#12233D;color:#fff">#12233D текст</div>
+      <div style="background:#55657A;color:#fff">#55657A второй текст</div>
+      <div style="background:#0B7A75;color:#fff">#0B7A75 действия</div>
+      <div style="background:#F2C14E;color:#12233D">#F2C14E выходные</div>
+      <div style="background:#B3261E;color:#fff">#B3261E мало мест</div>
+    </div>
+    <div class="type" style="font-family:Geologica;color:#12233D">
+      <div class="big" style="font-weight:700">Искандеркуль, 2&nbsp;195 м</div>
+      <div class="small">Ҳорӯғ, Қаракӯл, Тоҷикӣ: ғ ӣ қ ӯ ҳ ҷ</div>
+      <div class="meta">Geologica — один шрифт на всё. Радиусы 4 и 8 px, без теней, границы 1 px. Иконки — линия 1.5 px. Фото — широкие пейзажи с горизонтом.</div>
+    </div>
+    <div class="frame"><iframe src="vysota/index.html" title="Высота: главная на телефоне" loading="lazy"></iframe></div>
+    <div class="links"><a href="vysota/index.html">Главная</a><a class="alt" href="vysota/tour.html">Карточка тура</a><a class="alt" href="vysota/stay.html">Гостевой дом</a></div>
+  </section>
+
+  <section class="col" aria-labelledby="b">
+    <div>
+      <h2 id="b" style="font-family:Ysabeau;font-weight:800;color:#23215E">Атлас</h2>
+      <p class="idea">Яркий, как ткань атлас на базаре.</p>
+    </div>
+    <p class="about">Индиго, гранат и шафран. Фишка — лента с узором абр (икат) вдоль главного фото, под галереей тура и над подвалом. Крупные заголовки, «пилюли», большие скругления, цена шафрановой плашкой прямо на фото. Тон праздничный и тёплый — для поездок с друзьями и семьёй.</p>
+    <div class="sw" aria-label="Палитра">
+      <div style="background:#FFFFFF;color:#23215E;box-shadow:inset 0 0 0 1px #E6E3EE">#FFFFFF фон</div>
+      <div style="background:#FBEAEC;color:#23215E">#FBEAEC блоки</div>
+      <div style="background:#23215E;color:#fff">#23215E текст</div>
+      <div style="background:#5D5B7E;color:#fff">#5D5B7E второй текст</div>
+      <div style="background:#B0173A;color:#fff">#B0173A действия</div>
+      <div style="background:#F5B700;color:#23215E">#F5B700 цена, выходные</div>
+      <div style="background:#0B6E50;color:#fff">#0B6E50 скидки</div>
+    </div>
+    <div class="type" style="color:#23215E">
+      <div class="big" style="font-family:Ysabeau;font-weight:800">Куда поедем в эти выходные?</div>
+      <div class="small" style="font-family:'Ysabeau Office'">Ҳорӯғ, Қаракӯл, Тоҷикӣ: ғ ӣ қ ӯ ҳ ҷ</div>
+      <div class="meta">Ysabeau для заголовков, Ysabeau Office для текста. Радиусы 20–32 px и «пилюли». Иконки — толстая линия 2.2 px. Фото — сочные, с водой и небом.</div>
+    </div>
+    <div class="frame"><iframe src="atlas/index.html" title="Атлас: главная на телефоне" loading="lazy"></iframe></div>
+    <div class="links"><a href="atlas/index.html">Главная</a><a class="alt" href="atlas/tour.html">Карточка тура</a><a class="alt" href="atlas/stay.html">Гостевой дом</a></div>
+  </section>
+
+  <section class="col" aria-labelledby="c">
+    <div>
+      <h2 id="c" style="font-family:Alegreya;color:#3D2A1E">Чорхона</h2>
+      <p class="idea">Дом, где вас ждут.</p>
+    </div>
+    <p class="about">Побелка, орех, небо и курага. Фишка — чорхона, окно в потолке памирского дома: деревянные ярусы, а в центре небо и горы. Тот же знак стоит в логотипе. Книжный ритм, выезды афишей по датам, гостевые дома — историями хозяев.</p>
+    <div class="sw" aria-label="Палитра">
+      <div style="background:#FFFFFF;color:#3D2A1E;box-shadow:inset 0 0 0 1px #E3DCD3">#FFFFFF фон</div>
+      <div style="background:#EFE9E1;color:#3D2A1E">#EFE9E1 блоки</div>
+      <div style="background:#3D2A1E;color:#fff">#3D2A1E текст</div>
+      <div style="background:#6B5F56;color:#fff">#6B5F56 второй текст</div>
+      <div style="background:#2457A6;color:#fff">#2457A6 действия</div>
+      <div style="background:#E8A33D;color:#3D2A1E">#E8A33D выделение</div>
+      <div style="background:#2E5E45;color:#fff">#2E5E45 скидки</div>
+    </div>
+    <div class="type" style="color:#3D2A1E">
+      <div class="big" style="font-family:Alegreya;font-weight:700">Памир начинается с порога</div>
+      <div class="small" style="font-family:'Alegreya Sans'">Ҳорӯғ, Қаракӯл, Тоҷикӣ: ғ ӣ қ ӯ ҳ ҷ</div>
+      <div class="meta">Alegreya для заголовков, Alegreya Sans для текста. Фото и чорхона без скруглений, кнопки 6 px. Иконки — линия 1.8 px. Фото — интерьеры домов и люди.</div>
+    </div>
+    <div class="frame"><iframe src="chorkhona/index.html" title="Чорхона: главная на телефоне" loading="lazy"></iframe></div>
+    <div class="links"><a href="chorkhona/index.html">Главная</a><a class="alt" href="chorkhona/tour.html">Карточка тура</a><a class="alt" href="chorkhona/stay.html">Гостевой дом</a></div>
+  </section>
+</main>
+
+<footer>
+  <p>Все шрифты проверены на таджикские буквы ғ ӣ қ ӯ ҳ ҷ. Фотографии загружаются из Wikimedia Commons, лицензии CC0, CC BY и CC BY-SA:
+  <a href="https://commons.wikimedia.org/wiki/File:Iskanderkul_and_Fann_Mountains.jpg">Iskanderkul and Fann Mountains</a>,
+  <a href="https://commons.wikimedia.org/wiki/File:Iskanderkul_9.jpg">Iskanderkul 9</a>,
+  <a href="https://commons.wikimedia.org/wiki/File:Iskander-kul,_Tajikistan.JPG">Iskander-kul</a>,
+  <a href="https://commons.wikimedia.org/wiki/File:Fann_Mountains_landscape.jpg">Fann Mountains landscape</a>,
+  <a href="https://commons.wikimedia.org/wiki/File:Fann_Mountains_path.jpg">Fann Mountains path</a>,
+  <a href="https://commons.wikimedia.org/wiki/File:Fann_Mountains_-_lake.jpg">Fann Mountains lake</a>,
+  <a href="https://commons.wikimedia.org/wiki/File:Karakul_lake_Tajikistan.jpg">Karakul lake</a>,
+  <a href="https://commons.wikimedia.org/wiki/File:Karakul_TJ.JPG">Karakul TJ</a>,
+  <a href="https://commons.wikimedia.org/wiki/File:House_interior_Pamir.jpg">House interior Pamir</a>,
+  <a href="https://commons.wikimedia.org/wiki/File:Traditional-pamiri-room.jpg">Traditional pamiri room</a>,
+  <a href="https://commons.wikimedia.org/wiki/File:Dushanbe_Rudaki_avenue.jpg">Dushanbe Rudaki avenue</a>,
+  <a href="https://commons.wikimedia.org/wiki/File:On_the_Chinese_Border_(43402870645).jpg">On the Chinese Border</a>.
+  Без интернета фото не появятся: вместо них будут цветные блоки.</p>
+</footer>
+</body>
+</html>
