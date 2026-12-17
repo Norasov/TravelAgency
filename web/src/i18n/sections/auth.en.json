@@ -1,0 +1,135 @@
+{
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "Password",
+    "repeatPassword": "Repeat password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "lastName": "Last name",
+    "firstName": "First name",
+    "middleName": "Middle name",
+    "birthDate": "Date of birth",
+    "phone": "Phone",
+    "toLogin": "Sign in",
+    "rule": {
+      "length": "At least 8 characters",
+      "digit": "Contains a digit",
+      "ok": "done",
+      "notYet": "not yet"
+    },
+    "err": {
+      "passwordRequired": "Enter a password",
+      "passwordWeak": "Password: at least 8 characters and one digit",
+      "emailRequired": "Enter your email",
+      "emailInvalid": "Check the email: it needs an @ and a domain",
+      "checkFields": "Could not register:",
+      "lastName": "Enter your last name",
+      "firstName": "Enter your first name",
+      "birthDate": "Enter your date of birth",
+      "birthDateInvalid": "Date of birth must be in the past",
+      "phone": "Enter a phone number",
+      "phoneInvalid": "Check the number: digits are missing or extra",
+      "companyName": "Enter a name",
+      "fullName": "Enter the contact person",
+      "repeat": "Passwords do not match"
+    },
+    "benefit": {
+      "bookings": "All bookings in one place: status, amount, payment deadline",
+      "pay": "See what is paid and what is left",
+      "tourists": "Add traveller details later, before full payment"
+    },
+    "login": {
+      "title": "Sign in",
+      "lead": "Sign in to see your bookings and make new ones.",
+      "leadBooking": "Sign in and we will take you back to the booking with your dates, room and travellers.",
+      "locked": "Too many failed attempts. Sign-in reopens in 15 minutes — or set a new password now.",
+      "restore": "Reset password",
+      "invalid": "Email or password is wrong. Check the keyboard layout and Caps Lock.",
+      "blocked": "This account is blocked. Call the agency to unblock it.",
+      "forgot": "Forgot password?",
+      "sending": "Signing in…",
+      "submit": "Sign in",
+      "noAccount": "No account yet?",
+      "toRegister": "Register",
+      "partner": "Are you a guide, tour company or guesthouse owner?",
+      "toPartner": "Become a partner"
+    },
+    "register": {
+      "title": "Register",
+      "lead": "An account lets you book tours and guesthouses and follow your payments.",
+      "terms": "By registering you accept the",
+      "termsLink": "booking and cancellation terms",
+      "sending": "Sending…",
+      "submit": "Register",
+      "haveAccount": "Already have an account?",
+      "toLogin": "Sign in"
+    },
+    "partner": {
+      "title": "Become a partner",
+      "lead": "Guides, tour companies and guesthouse owners sell their tours and stays through TravelAgency. The agency reviews each application.",
+      "benefitCatalog": "Your tours and houses appear in the catalog after review",
+      "benefitBookings": "Bookings arrive in your account with travellers’ names and phones",
+      "benefitPayouts": "Payouts after commission are shown for every booking",
+      "who": "Who you are",
+      "nameGuide": "Name shown to travellers",
+      "company": "Company name",
+      "contact": "Contact person",
+      "region": "Main region",
+      "regionAny": "Not selected",
+      "submit": "Send application",
+      "payoutOptional": "Payout details — you can add them later"
+    },
+    "partnerType": {
+      "Guide": "Guide",
+      "TourOperator": "Tour company",
+      "GuesthouseOwner": "Guesthouse"
+    },
+    "pending": {
+      "title": "Application under review",
+      "lead": "We have your application and the agency has been notified. Your account is open while we review it.",
+      "step1": "Fill in your profile: name, phone, region and payout details.",
+      "step2": "Prepare your tours or guesthouse — they go live after approval.",
+      "step3": "Once approved, sign in again to open every section of your account.",
+      "toCabinet": "Go to partner account"
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "lead": "Enter the email you registered with and we will send a link to set a new password.",
+      "sentTitle": "Check your inbox",
+      "sent": "If {{email}} is registered, a link is on its way. The link works for a limited time.",
+      "noLetter": "No email? Check the spam folder or make sure the address is right.",
+      "again": "Use another email",
+      "submit": "Send link",
+      "remembered": "Remembered it? Sign in"
+    },
+    "reset": {
+      "title": "New password",
+      "lead": "For {{email}}.",
+      "done": "Password changed. Sign in with the new password.",
+      "badLink": "The link has expired or was copied only in part. Request a new one by email.",
+      "newLink": "Send a new link",
+      "submit": "Save password"
+    },
+    "middleNameOptional": "Middle name (optional)"
+  },
+  "account": {
+    "title": "Profile",
+    "person": "Personal details",
+    "fullName": "Full name",
+    "personHint": "To correct your name or phone, call the agency.",
+    "prefs": "Emails and prices",
+    "letters": "Email language",
+    "currency": "Currency in account and emails",
+    "currencyAuto": "Based on email language",
+    "prefsHint": "Prices are always in somoni, with an approximate amount in your currency.",
+    "saved": "Saved",
+    "save": "Save",
+    "password": "Password",
+    "passwordHint": "We will send a link to {{email}} to set a new password.",
+    "passwordSent": "Email sent to {{email}}.",
+    "passwordSend": "Change password",
+    "logoutTitle": "Sign out",
+    "logoutHint": "You will need to sign in again on this device."
+  }
+}

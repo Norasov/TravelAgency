@@ -14,10 +14,13 @@ export function useWeekendTours(limit = 3) {
   return useQuery({
     queryKey: ['tours', 'weekend', language, limit],
     queryFn: async () => {
-      const weekend = await getPaged<TourListItem>('/tours', { Domestic: true, Weekend: true, PageSize: limit });
-      if (weekend.data && weekend.data.length > 0) return weekend.data;
-      const domestic = await getPaged<TourListItem>('/tours', { Domestic: true, PageSize: limit });
-      return domestic.data ?? [];
+      // Сначала туры с выездом в эти выходные; если их меньше трёх (например, в пятницу вечером),
+      // полоса добирается ближайшими турами по Таджикистану, чтобы не оставалась полупустой.
+      const weekend = (await getPaged<TourListItem>('/tours', { Domestic: true, Weekend: true, PageSize: limit })).data ?? [];
+      if (weekend.length >= limit) return weekend;
+      const domestic = (await getPaged<TourListItem>('/tours', { Domestic: true, SortBy: 'date', PageSize: limit * 2 })).data ?? [];
+      const seen = new Set(weekend.map((t) => t.id));
+      return [...weekend, ...domestic.filter((t) => !seen.has(t.id))].slice(0, limit);
     },
   });
 }

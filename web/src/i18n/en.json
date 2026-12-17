@@ -14,7 +14,11 @@
     "stays": "Guesthouses",
     "becomePartner": "Become a partner",
     "login": "Sign in",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "account": "My account",
+    "accountMenu": "Account menu: {{name}}",
+    "profile": "Profile",
+    "logout": "Sign out"
   },
   "language": {
     "label": "Site language",
@@ -144,34 +148,10 @@
     "notFound": "Not found",
     "otherDates": "Show other dates"
   },
-  "status": {
-    "New": "Awaiting deposit",
-    "Confirmed": "Confirmed",
-    "Paid": "Paid",
-    "Completed": "Completed",
-    "Cancelled": "Cancelled",
-    "Expired": "Expired"
-  },
   "pages": {
     "soon": "This section arrives in the next stage",
     "soonText": "For now, go back to the home page and look at weekend trips.",
     "toHome": "Home page",
     "notFoundText": "There is no such page. Check the address or start from the home page."
-  },
-  "layout": {
-    "account": "My account",
-    "staff": "Staff panel",
-    "partner": "Partner account",
-    "bookings": "My bookings",
-    "profile": "Profile",
-    "desk": "Desk",
-    "clients": "Clients",
-    "tours": "Tours and departures",
-    "staffBookings": "Bookings",
-    "debtors": "Debtors",
-    "partnerHome": "Home",
-    "partnerStays": "Guesthouses",
-    "payouts": "Payouts",
-    "admin": "Administration"
   }
 }

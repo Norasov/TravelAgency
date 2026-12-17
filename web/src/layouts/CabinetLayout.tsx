@@ -12,7 +12,11 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { NavLink, Outlet, ScrollRestoration } from 'react-router';
+import { Navigate, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { homeFor, useMe, type Role } from '@/api/auth';
+import { ButtonLink } from '@/components/ui/Button';
+import { ErrorState } from '@/components/ErrorState';
+import { useToken } from '@/lib/token';
 import { Header } from '@/components/layout/Header';
 import { cn } from '@/lib/cn';
 
@@ -24,9 +28,36 @@ interface MenuItem {
 }
 
 /**
+ * Кабинет открывается только после входа и только своей роли (ФТ-1.8): без входа — страница входа
+ * с возвратом сюда же, с чужой ролью — «Нет доступа» и ссылка в свой кабинет.
+ * Роли приходят из GET /auth/me; сервер всё равно проверяет их по токену в каждом запросе.
+ */
+function Guard({ roles }: { roles: Role[] }) {
+  const { t } = useTranslation();
+  const location = useLocation();
+  const signedIn = useToken((s) => Boolean(s.token));
+  const me = useMe();
+  if (!signedIn) {
+    return <Navigate to={`/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+  }
+  if (me.isError) return <ErrorState error={me.error} onRetry={() => void me.refetch()} />;
+  if (!me.data) return <div className="h-96 animate-pulse rounded-pill bg-dark-surface-container-low" aria-busy />;
+  if (!me.data.roles.some((r) => roles.includes(r))) {
+    return (
+      <div className="flex max-w-2xl flex-col items-start gap-4 rounded-pill border border-dark-outline-variant bg-dark-surface-container-low p-8">
+        <h1 className="font-headline text-headline-md uppercase">{t('errors.forbidden')}</h1>
+        <p className="font-body text-body-lg text-dark-on-surface-variant">{t('pages.forbiddenText')}</p>
+        <ButtonLink to={homeFor(me.data)}>{t('nav.account')}</ButtonLink>
+      </div>
+    );
+  }
+  return <Outlet />;
+}
+
+/**
  * Кабинеты на тёмных поверхностях dark-* (ТЗ 11.4): шапка сайта сверху, левое меню 240 px с иконками и подписями.
  */
-function CabinetShell({ title, items }: { title: string; items: MenuItem[] }) {
+function CabinetShell({ title, items, roles }: { title: string; items: MenuItem[]; roles: Role[] }) {
   return (
     <div className="flex min-h-screen flex-col bg-dark-background text-dark-on-background">
       <Header />
@@ -57,7 +88,7 @@ function CabinetShell({ title, items }: { title: string; items: MenuItem[] }) {
           </ul>
         </nav>
         <main id="main" className="min-w-0 flex-1" tabIndex={-1}>
-          <Outlet />
+          <Guard roles={roles} />
         </main>
       </div>
       <ScrollRestoration />
@@ -69,6 +100,7 @@ export function AccountLayout() {
   const { t } = useTranslation();
   return (
     <CabinetShell
+      roles={['Client']}
       title={t('layout.account')}
       items={[
         { to: '/account/bookings', label: t('layout.bookings'), icon: <CalendarCheck strokeWidth={1.75} /> },
@@ -82,6 +114,7 @@ export function StaffLayout() {
   const { t } = useTranslation();
   return (
     <CabinetShell
+      roles={['Admin', 'Manager']}
       title={t('layout.staff')}
       items={[
         { to: '/staff', label: t('layout.desk'), icon: <LayoutDashboard strokeWidth={1.75} />, end: true },
@@ -99,6 +132,7 @@ export function PartnerLayout() {
   const { t } = useTranslation();
   return (
     <CabinetShell
+      roles={['Partner']}
       title={t('layout.partner')}
       items={[
         { to: '/partner', label: t('layout.partnerHome'), icon: <Home strokeWidth={1.75} />, end: true },

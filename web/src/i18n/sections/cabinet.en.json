@@ -1,0 +1,29 @@
+{
+  "layout": {
+    "account": "My account",
+    "staff": "Staff panel",
+    "partner": "Partner account",
+    "bookings": "My bookings",
+    "profile": "Profile",
+    "desk": "Desk",
+    "clients": "Clients",
+    "tours": "Tours and departures",
+    "staffBookings": "Bookings",
+    "debtors": "Debtors",
+    "partnerHome": "Home",
+    "partnerStays": "Guesthouses",
+    "payouts": "Payouts",
+    "admin": "Administration"
+  },
+  "status": {
+    "New": "Awaiting deposit",
+    "Confirmed": "Confirmed",
+    "Paid": "Paid",
+    "Completed": "Completed",
+    "Cancelled": "Cancelled",
+    "Expired": "Expired"
+  },
+  "pages": {
+    "forbiddenText": "This section is for another role. Your account is behind the button below."
+  }
+}

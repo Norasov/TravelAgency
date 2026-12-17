@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { DEMO, loginResult } from './session';
 
 /**
  * Сайт тянется от 1024 до 1920 px без горизонтальной прокрутки (ТЗ фронтенда 1.2, 10.2).
@@ -39,6 +40,14 @@ const PAGES = [
   '/partner',
   '/partner/payouts',
 ];
+
+/** Кабинеты открываются под своей ролью (демо-пользователи из README), остальное — без входа. */
+function accountFor(url: string) {
+  if (url.startsWith('/account')) return DEMO.client;
+  if (url.startsWith('/staff') || url.startsWith('/admin')) return DEMO.manager;
+  if (url.startsWith('/partner/') || url === '/partner') return DEMO.partner;
+  return null;
+}
 
 const SHOTS = path.join(import.meta.dirname, '.results', 'widths');
 const DOCS = path.join(import.meta.dirname, '..', '..', 'docs', 'screenshots');
@@ -88,7 +97,13 @@ for (const width of WIDTHS) {
 
     for (const template of PAGES) {
       const url = template.replace(':first', firstDestination);
+      const account = accountFor(url);
+      const token = account ? (await loginResult(page.request, account)).token : null;
+      if (page.url().startsWith('http')) {
+        await page.evaluate((t) => (t ? localStorage.setItem('ta.token', t) : localStorage.removeItem('ta.token')), token);
+      }
       await open(page, url);
+      if (account) await expect(page.getByRole('navigation', { name: /кабинет|Панель|партнёр/i })).toBeVisible();
       const o = await overflow(page);
       expect.soft(o.scrollWidth, `${url} на ${width} px: ${o.offenders.join('; ')}`).toBeLessThanOrEqual(o.clientWidth);
 

@@ -12,7 +12,7 @@ import type { TourDetails } from '@/api/catalog';
 import { useExtraServices, useMealPlans, usePriceCalculation, useRoomTypes, type Departure } from '@/api/tours';
 import { formatDay, formatNumber, parseDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
-import { getToken } from '@/lib/token';
+import { useToken } from '@/lib/token';
 import { cn } from '@/lib/cn';
 
 export interface CalcState {
@@ -106,7 +106,7 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
   if (state.infants) bookParams.set('infants', String(state.infants));
   if (state.services.length) bookParams.set('services', state.services.join(','));
   const bookUrl = state.departureId ? `/book/tour/${state.departureId}?${bookParams}` : '';
-  const signedIn = Boolean(getToken());
+  const signedIn = useToken((s) => Boolean(s.token));
 
   const appliedCount = result?.discounts?.filter((d) => d.applied).length ?? 0;
   const persons = result?.persons ?? state.adults + 0.7 * state.children;
