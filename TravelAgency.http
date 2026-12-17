@@ -1,0 +1,72 @@
+# Примеры запросов (VS Code REST Client, Rider, Visual Studio).
+# 1) Выполните «Вход менеджера» и скопируйте data.token в @token ниже.
+# 2) Остальные запросы используют {{token}}.
+
+@host = http://localhost:5000/api/v1
+@token = paste-token-here
+
+### Вход менеджера (пароль демо-пользователей — Seed:DemoPassword)
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{ "email": "manager@travelagency.tj", "password": "Demo12345" }
+
+### Регистрация клиента (телефон в любом виде, без кода — Таджикистан)
+POST {{host}}/auth/register
+Content-Type: application/json
+Accept-Language: en
+
+{ "email": "new.client@example.com", "password": "Client123", "lastName": "Smith", "firstName": "John",
+  "birthDate": "1990-05-01", "phone": "+49 151 2345 6789" }
+
+### Каталог туров: внутренние, ближайшие выходные, по возрастанию цены
+GET {{host}}/tours?domestic=true&weekend=true&sortBy=price&pageNumber=1&pageSize=20
+
+### Каталог на английском с ориентировочными ценами USD/RUB/EUR
+GET {{host}}/tours?domestic=false&pageSize=5
+Accept-Language: en
+
+### Карточка тура примера 5.4 «Анталья, 7 ночей»
+GET {{host}}/tours/40000000-0000-0000-0000-000000000001
+
+### Калькулятор — пример 5.4: 2 взрослых + ребёнок, Family Room, питание и две услуги → 1 510 227, предоплата 453 068
+POST {{host}}/pricing/calculate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "departureId": "50000000-0000-0000-0000-000000000001",
+  "roomTypeId": "10000000-0000-0000-0000-000000000002",
+  "mealPlanId": "20000000-0000-0000-0000-000000000005",
+  "adults": 2, "children": 1, "infants": 0,
+  "extraServiceIds": ["30000000-0000-0000-0000-000000000001", "30000000-0000-0000-0000-000000000002"]
+}
+
+### Бронь (менеджер указывает клиента; клиент — без clientId, из токена)
+POST {{host}}/bookings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "clientId": "60000000-0000-0000-0000-000000000001", "departureId": "50000000-0000-0000-0000-000000000001",
+  "roomTypeId": "10000000-0000-0000-0000-000000000001", "adults": 1 }
+
+### Брони с фильтрами
+GET {{host}}/bookings?status=New&pageNumber=1&pageSize=20
+Authorization: Bearer {{token}}
+
+### Гостевые дома с завтраком
+GET {{host}}/guesthouses?breakfast=true&pageSize=20
+
+### Свободные комнаты дома «Iskander Guest» на даты
+GET {{host}}/guesthouses/90000000-0000-0000-0000-000000000008?checkIn=2027-01-15&checkOut=2027-01-17
+
+### Курсы валют
+GET {{host}}/currencies
+
+### Отчёт: должники
+GET {{host}}/reports/debtors
+Authorization: Bearer {{token}}
+
+### Отчёт: загрузка гостевых домов на 30 дней
+GET {{host}}/reports/guesthouse-occupancy
+Authorization: Bearer {{token}}
