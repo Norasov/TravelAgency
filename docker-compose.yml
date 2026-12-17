@@ -1,3 +1,5 @@
+# docker compose up --build — база, тестовый SMTP и API; Swagger: http://localhost:5000/swagger
+# Секреты — из файла .env рядом (образец — .env.example).
 services:
   database:
     image: postgres:19
@@ -5,7 +7,7 @@ services:
     environment:
       POSTGRES_DB: travelagency
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Задайте DB_PASSWORD в .env}
     volumes:
       # PostgreSQL 18+ : volume монтируется в /var/lib/postgresql (не .../data)
       - pgdata:/var/lib/postgresql
@@ -18,6 +20,39 @@ services:
   smtp4dev:
     image: rnwood/smtp4dev:v3
     restart: unless-stopped
+    ports:
+      # Только с этой машины: веб-интерфейс писем не должен быть виден из интернета.
+      - "127.0.0.1:3000:80"
+
+  api:
+    build:
+      context: .
+      dockerfile: src/TravelAgency.WebApi/Dockerfile
+    restart: unless-stopped
+    ports:
+      # 127.0.0.1: на сервере API доступен только через Nginx (deploy/nginx.conf), локально — http://localhost:5000.
+      - "127.0.0.1:5000:8080"
+    environment:
+      # GSS Encryption Mode=Disable: Kerberos не используется, без него Npgsql ищет libgssapi_krb5 и пишет ошибку в лог.
+      ConnectionStrings__DefaultConnection: "Host=database;Port=5432;Database=travelagency;Username=postgres;Password=${DB_PASSWORD};GSS Encryption Mode=Disable"
+      Jwt__Key: ${JWT_KEY:?Задайте JWT_KEY в .env}
+      Seed__AdminPassword: ${ADMIN_PASSWORD:-}
+      Seed__DemoData: ${SEED_DEMO_DATA:-true}
+      # По умолчанию письма уходят в smtp4dev; для настоящей почты задайте SMTP_* в .env.
+      Smtp__Host: ${SMTP_HOST:-smtp4dev}
+      Smtp__Port: ${SMTP_PORT:-25}
+      Smtp__Security: ${SMTP_SECURITY:-None}
+      Smtp__UserName: ${SMTP_USERNAME:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      Cors__Origins__0: ${CORS_ORIGIN:-http://localhost:5173}
+    volumes:
+      - dpkeys:/home/app/.aspnet/DataProtection-Keys
+    depends_on:
+      database:
+        condition: service_healthy
+      smtp4dev:
+        condition: service_started
 
 volumes:
   pgdata:
+  dpkeys:
