@@ -12,7 +12,7 @@ namespace TravelAgency.WebApi.Controllers;
 /// <summary>Партнёры: анкеты (Admin) и кабинет партнёра (/partners/me). PartnerId — только из токена.</summary>
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/partners")]
-public class PartnersController(IPartnerService partners, ITourService tours) : ApiControllerBase
+public class PartnersController(IPartnerService partners, ITourService tours, IGuesthouseService guesthouses) : ApiControllerBase
 {
     /// <summary>Список партнёров с фильтром по статусу и типу (Admin).</summary>
     [Authorize(Policy = Policies.ActiveStaffOnly, Roles = Roles.Admin)]
@@ -50,6 +50,13 @@ public class PartnersController(IPartnerService partners, ITourService tours) : 
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<GenericResponse<List<PartnerTourDto>>>> GetMyTours(CancellationToken ct) =>
         Reply(await tours.GetMyToursAsync(ct));
+
+    /// <summary>Свои гостевые дома со статусом модерации.</summary>
+    [Authorize(Roles = Roles.Partner)]
+    [HttpGet("me/guesthouses")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<GenericResponse<List<Application.Features.Guesthouses.PartnerGuesthouseDto>>>> GetMyGuesthouses(CancellationToken ct) =>
+        Reply(await guesthouses.GetMyAsync(ct));
 
     /// <summary>Брони на свои туры и дома: ФИО туристов и телефон клиента, без паспортных данных.</summary>
     [Authorize(Policy = Policies.ApprovedPartnerOnly)]

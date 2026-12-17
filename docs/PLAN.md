@@ -20,7 +20,7 @@
 - [x] **11. Кэш** — `IMemoryCache` для справочников и описаний туров, сброс при изменении.
 - [x] **12. CORS и версии** — политика `Frontend`, Asp.Versioning, `/api/v1`, `ReportApiVersions`.
 - [x] **12.1. Партнёры и внутренние туры** — роль Partner, `ApprovedPartnerOnly`, модерация, новые поля Tours, фильтры Domestic/Weekend/PartnerId/язык гида, штрафы `Penalties:Domestic`, минимальная группа. *Результат:* пример 1 из 12.6 → 1 215 / 122 / 1 093.
-- [ ] **12.2. Гостевые дома** — Guesthouses, GuesthouseRooms, RoomNights, GuesthouseBookings; каталог, календарь, атомарный резерв ночей, блокировка дат, оплаты, отмена, фоновые задачи. *Результат:* два запроса на последнюю комнату → 201 и 409.
+- [x] **12.2. Гостевые дома** — Guesthouses, GuesthouseRooms, RoomNights, GuesthouseBookings; каталог, календарь, атомарный резерв ночей, блокировка дат, оплаты, отмена, фоновые задачи. *Результат:* два запроса на последнюю комнату → 201 и 409.
 - [ ] **12.3. Комиссия, выплаты, английская версия** — Commission/PartnerAmount, `PartnerPayoutJob`, `/payouts`, отчёты ФТ-8.6–8.8, `Localization`, Accept-Language, поля `*En`, Currencies + `approxPrices`, курс в брони, PhoneNumbers. *Результат:* каталог с `Accept-Language: en` → английские названия и цены ≈ USD/RUB/EUR.
 - [ ] **13. Docker** — multi-stage Dockerfile, `.dockerignore`, `docker-compose.yml` (postgres:19, volume `/var/lib/postgresql`, healthcheck), `.env.example`. *Результат:* `docker compose up --build` поднимает весь проект.
 - [ ] **14. Подготовка к деплою** — `deploy/nginx.conf`, README (запуск, логины, бэкап `pg_dump`, деплой по 11.3). Сам деплой не выполняется.

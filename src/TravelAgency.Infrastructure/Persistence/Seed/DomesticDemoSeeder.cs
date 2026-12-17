@@ -28,7 +28,7 @@ public class DomesticDemoSeeder(AppDbContext db, IDateTimeProvider clock, ILogge
         new(Guid.Parse("70000000-0000-0000-0000-000000000004"), "gh1@travelagency.tj", "Мамадназаров Шохин", PartnerType.GuesthouseOwner,
             "Гостевые дома Памира", "+992931234504", "Хорог", PartnerStatus.Approved, 10m),
         new(Guid.Parse("70000000-0000-0000-0000-000000000005"), "gh2@travelagency.tj", "Рахимова Зарина", PartnerType.GuesthouseOwner,
-            "Дом у Варзоба", "+992981234505", "Варзоб", PartnerStatus.Approved, 8m),
+            "Дом у Варзоба", "+992981234505", "Варзоб", PartnerStatus.Approved, 10m),
         new(DomesticDemoIds.PartnerPending, "gh3@travelagency.tj", "Одинаев Фирдавс", PartnerType.GuesthouseOwner,
             "Мургаб Хаус", "+992901234506", "Мургаб", PartnerStatus.Pending, 10m)
     ];

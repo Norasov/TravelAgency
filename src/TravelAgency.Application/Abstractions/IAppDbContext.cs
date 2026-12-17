@@ -24,6 +24,10 @@ public interface IAppDbContext
     DbSet<Payment> Payments { get; }
     DbSet<BookingStatusHistory> BookingStatusHistory { get; }
     DbSet<Partner> Partners { get; }
+    DbSet<Guesthouse> Guesthouses { get; }
+    DbSet<GuesthouseRoom> GuesthouseRooms { get; }
+    DbSet<RoomNight> RoomNights { get; }
+    DbSet<GuesthouseBooking> GuesthouseBookings { get; }
     DbSet<AppUser> Users { get; }
     DbSet<IdentityRole<Guid>> Roles { get; }
     DbSet<IdentityUserRole<Guid>> UserRoles { get; }
@@ -34,4 +38,7 @@ public interface IAppDbContext
 
     /// <summary>Следующее значение счётчика номеров броней (PostgreSQL-последовательность).</summary>
     Task<long> NextBookingNumberAsync(CancellationToken cancellationToken);
+    Task<long> NextGuesthouseBookingNumberAsync(CancellationToken cancellationToken);
+    /// <summary>Создаёт недостающие строки RoomNights на ночи [from, to) — ФТ-13.5.</summary>
+    Task EnsureRoomNightsAsync(Guid roomId, DateOnly from, DateOnly to, CancellationToken cancellationToken);
 }

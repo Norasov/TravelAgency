@@ -23,4 +23,8 @@ public class PagedResponse<T> : GenericResponse<List<T>>
             TotalRecords = totalRecords,
             TotalPages = (int)Math.Ceiling(totalRecords / (double)filter.Size)
         };
+
+    /// <summary>Ошибка в параметрах списка (например, неверный диапазон дат).</summary>
+    public static PagedResponse<T> Invalid(string message, int code = 400) =>
+        new() { Success = false, Code = code, Message = message, Data = null };
 }

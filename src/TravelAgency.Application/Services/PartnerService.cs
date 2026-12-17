@@ -166,23 +166,76 @@ public class PartnerService(
         return GenericResponse<PartnerDto>.Ok(await GetDtoAsync(id, ct), "Профиль сохранён");
     }
 
-    /// <summary>ФТ-11.5: брони на туры партнёра с ФИО туристов и телефоном клиента, без паспортов.</summary>
+    /// <summary>
+    /// ФТ-11.5: брони на туры и гостевые дома партнёра — ФИО туристов и телефон клиента, без паспортов.
+    /// Kind = Tour | Guesthouse; без Kind — оба вида: из каждого берётся не больше Page × Size строк, затем слияние.
+    /// </summary>
     public async Task<PagedResponse<PartnerBookingDto>> GetMyBookingsAsync(PartnerBookingFilter filter, CancellationToken ct)
     {
         var partnerId = currentUser.PartnerId ?? Guid.Empty;
-        var query = db.Bookings.AsNoTracking()
+        var kind = filter.Kind?.Trim().ToLowerInvariant();
+        var byDate = filter.SortBy?.ToLowerInvariant() == "date";
+        var take = filter.Page * filter.Size;
+
+        var tours = db.Bookings.AsNoTracking()
             .Where(b => b.TourDeparture!.Tour!.PartnerId == partnerId)
             .WhereIf(filter.Status.HasValue, b => b.Status == filter.Status)
             .WhereIf(filter.DateFrom.HasValue, b => b.TourDeparture!.StartDate >= filter.DateFrom)
             .WhereIf(filter.DateTo.HasValue, b => b.TourDeparture!.StartDate <= filter.DateTo);
+        var houses = db.GuesthouseBookings.AsNoTracking()
+            .Where(b => b.Room!.Guesthouse!.PartnerId == partnerId)
+            .WhereIf(filter.Status.HasValue, b => b.Status == filter.Status)
+            .WhereIf(filter.DateFrom.HasValue, b => b.CheckIn >= filter.DateFrom)
+            .WhereIf(filter.DateTo.HasValue, b => b.CheckIn <= filter.DateTo);
 
-        var total = await query.CountAsync(ct);
-        var ordered = filter.SortBy?.ToLowerInvariant() switch
+        var total = 0;
+        var items = new List<PartnerBookingDto>();
+        if (kind is null or "tour")
         {
-            "date" => query.OrderByDir(b => b.TourDeparture!.StartDate, filter.SortDesc),
-            _ => query.OrderByDir(b => b.CreatedAt, !filter.SortDesc)
-        };
-        var items = await ordered.ThenBy(b => b.Id).Page(filter)
+            total += await tours.CountAsync(ct);
+            var ordered = byDate ? tours.OrderByDir(b => b.TourDeparture!.StartDate, filter.SortDesc) : tours.OrderByDir(b => b.CreatedAt, !filter.SortDesc);
+            items.AddRange(await ToursPage(ordered.ThenBy(b => b.Id), kind is null ? 0 : (filter.Page - 1) * filter.Size, kind is null ? take : filter.Size)
+                .ToListAsync(ct));
+        }
+        if (kind is null or "guesthouse")
+        {
+            total += await houses.CountAsync(ct);
+            var ordered = byDate ? houses.OrderByDir(b => b.CheckIn, filter.SortDesc) : houses.OrderByDir(b => b.CreatedAt, !filter.SortDesc);
+            items.AddRange(await ordered.ThenBy(b => b.Id)
+                .Skip(kind is null ? 0 : (filter.Page - 1) * filter.Size).Take(kind is null ? take : filter.Size)
+                .Select(b => new PartnerBookingDto
+                {
+                    Id = b.Id,
+                    Number = b.Number,
+                    Kind = "Guesthouse",
+                    ObjectTitle = b.Room!.Guesthouse!.Name + ", " + b.Room.Name,
+                    StartDate = b.CheckIn,
+                    EndDate = b.CheckOut,
+                    Status = b.Status,
+                    Persons = b.GuestsCount,
+                    ClientName = b.Client!.LastName + " " + b.Client.FirstName,
+                    ClientPhone = b.Client.Phone,
+                    TotalAmount = b.TotalAmount,
+                    PaidAmount = b.PaidAmount,
+                    CommissionAmount = b.CommissionAmount,
+                    PartnerAmount = b.PartnerAmount,
+                    CreatedAt = b.CreatedAt
+                })
+                .ToListAsync(ct));
+        }
+        if (kind is null)
+        {
+            IEnumerable<PartnerBookingDto> merged = byDate
+                ? (filter.SortDesc ? items.OrderByDescending(b => b.StartDate) : items.OrderBy(b => b.StartDate))
+                : (filter.SortDesc ? items.OrderBy(b => b.CreatedAt) : items.OrderByDescending(b => b.CreatedAt));
+            items = merged.Skip((filter.Page - 1) * filter.Size).Take(filter.Size).ToList();
+        }
+        items.ForEach(b => b.ClientPhone = phones.Format(b.ClientPhone));
+        return PagedResponse<PartnerBookingDto>.Create(items, total, filter);
+    }
+
+    private static IQueryable<PartnerBookingDto> ToursPage(IOrderedQueryable<Booking> query, int skip, int take) =>
+        query.Skip(skip).Take(take)
             .Select(b => new PartnerBookingDto
             {
                 Id = b.Id,
@@ -204,11 +257,7 @@ public class PartnerService(
                     .OrderBy(t => t.LastName).ThenBy(t => t.FirstName)
                     .Select(t => new PartnerTouristDto { LastName = t.LastName, FirstName = t.FirstName, Category = t.Category })
                     .ToList()
-            })
-            .ToListAsync(ct);
-        items.ForEach(b => b.ClientPhone = phones.Format(b.ClientPhone));
-        return PagedResponse<PartnerBookingDto>.Create(items, total, filter);
-    }
+            });
 
     private async Task<PartnerDto> GetDtoAsync(Guid id, CancellationToken ct)
     {

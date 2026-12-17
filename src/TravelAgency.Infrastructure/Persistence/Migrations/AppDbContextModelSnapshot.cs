@@ -24,6 +24,8 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
 
             modelBuilder.HasSequence("booking_number_seq");
 
+            modelBuilder.HasSequence("guesthouse_booking_number_seq");
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
                     b.Property<Guid>("Id")
@@ -411,7 +413,7 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("BookingId")
+                    b.Property<Guid?>("BookingId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("ChangedAt")
@@ -425,6 +427,9 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<Guid?>("GuesthouseBookingId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("ToStatus")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -437,9 +442,14 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("BookingId");
 
+                    b.HasIndex("GuesthouseBookingId");
+
                     b.HasIndex("UserId");
 
-                    b.ToTable("BookingStatusHistory", (string)null);
+                    b.ToTable("BookingStatusHistory", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_BookingStatusHistory_Target", "num_nonnulls(\"BookingId\", \"GuesthouseBookingId\") = 1");
+                        });
                 });
 
             modelBuilder.Entity("TravelAgency.Domain.Entities.BookingTourist", b =>
@@ -641,6 +651,242 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TravelAgency.Domain.Entities.Guesthouse", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<bool>("BreakfastIncluded")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("DescriptionEn")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("DestinationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ModerationComment")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ModerationStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("NameEn")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<Guid>("PartnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PartnerId");
+
+                    b.HasIndex("DestinationId", "ModerationStatus", "IsActive");
+
+                    b.ToTable("Guesthouses", (string)null);
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Entities.GuesthouseBooking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("CheckIn")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("CheckOut")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<decimal>("CommissionAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<decimal>("CommissionPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<DateTime?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<decimal>("DiscountPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("GuestsCount")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("ManagerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Nights")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<decimal>("PaidAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<decimal>("PartnerAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<decimal>("PenaltyAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<decimal>("PrepaymentAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<decimal>("PricePerNight")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("RoomsCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("ManagerId");
+
+                    b.HasIndex("Number")
+                        .IsUnique();
+
+                    b.HasIndex("RoomId");
+
+                    b.HasIndex("Status", "ExpiresAt");
+
+                    b.ToTable("GuesthouseBookings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_GuesthouseBookings_Commission", "\"CommissionPercent\" BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("CK_GuesthouseBookings_Counts", "\"RoomsCount\" >= 1 AND \"GuestsCount\" >= 1");
+
+                            t.HasCheckConstraint("CK_GuesthouseBookings_Dates", "\"CheckOut\" > \"CheckIn\"");
+
+                            t.HasCheckConstraint("CK_GuesthouseBookings_Paid", "\"PaidAmount\" >= 0 AND \"PaidAmount\" <= \"TotalAmount\"");
+                        });
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Entities.GuesthouseRoom", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("GuesthouseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("NameEn")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal>("PricePerNight")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuesthouseId");
+
+                    b.ToTable("GuesthouseRooms", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_GuesthouseRooms_Capacity", "\"Capacity\" BETWEEN 1 AND 10");
+
+                            t.HasCheckConstraint("CK_GuesthouseRooms_Price", "\"PricePerNight\" > 0");
+
+                            t.HasCheckConstraint("CK_GuesthouseRooms_Quantity", "\"Quantity\" >= 1");
+                        });
+                });
+
             modelBuilder.Entity("TravelAgency.Domain.Entities.Hotel", b =>
                 {
                     b.Property<Guid>("Id")
@@ -781,12 +1027,15 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
 
-                    b.Property<Guid>("BookingId")
+                    b.Property<Guid?>("BookingId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Comment")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
+
+                    b.Property<Guid?>("GuesthouseBookingId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Method")
                         .IsRequired()
@@ -808,11 +1057,44 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("BookingId");
 
+                    b.HasIndex("GuesthouseBookingId");
+
                     b.HasIndex("UserId");
 
                     b.ToTable("Payments", null, t =>
                         {
                             t.HasCheckConstraint("CK_Payments_Amount", "\"Amount\" > 0");
+
+                            t.HasCheckConstraint("CK_Payments_Target", "num_nonnulls(\"BookingId\", \"GuesthouseBookingId\") = 1");
+                        });
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Entities.RoomNight", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("BlockedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("BookedCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoomId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("RoomNights", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_RoomNights_Counts", "\"BookedCount\" >= 0 AND \"BlockedCount\" >= 0");
                         });
                 });
 
@@ -1094,8 +1376,12 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                     b.HasOne("TravelAgency.Domain.Entities.Booking", "Booking")
                         .WithMany("StatusHistory")
                         .HasForeignKey("BookingId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("TravelAgency.Domain.Entities.GuesthouseBooking", "GuesthouseBooking")
+                        .WithMany("History")
+                        .HasForeignKey("GuesthouseBookingId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("TravelAgency.Application.Identity.AppUser", null)
                         .WithMany()
@@ -1103,6 +1389,8 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Booking");
+
+                    b.Navigation("GuesthouseBooking");
                 });
 
             modelBuilder.Entity("TravelAgency.Domain.Entities.BookingTourist", b =>
@@ -1133,6 +1421,60 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Country");
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Entities.Guesthouse", b =>
+                {
+                    b.HasOne("TravelAgency.Domain.Entities.Destination", "Destination")
+                        .WithMany()
+                        .HasForeignKey("DestinationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TravelAgency.Domain.Entities.Partner", "Partner")
+                        .WithMany()
+                        .HasForeignKey("PartnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Destination");
+
+                    b.Navigation("Partner");
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Entities.GuesthouseBooking", b =>
+                {
+                    b.HasOne("TravelAgency.Domain.Entities.Client", "Client")
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TravelAgency.Application.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TravelAgency.Domain.Entities.GuesthouseRoom", "Room")
+                        .WithMany()
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Client");
+
+                    b.Navigation("Room");
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Entities.GuesthouseRoom", b =>
+                {
+                    b.HasOne("TravelAgency.Domain.Entities.Guesthouse", "Guesthouse")
+                        .WithMany("Rooms")
+                        .HasForeignKey("GuesthouseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Guesthouse");
                 });
 
             modelBuilder.Entity("TravelAgency.Domain.Entities.Hotel", b =>
@@ -1167,8 +1509,12 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                     b.HasOne("TravelAgency.Domain.Entities.Booking", "Booking")
                         .WithMany("Payments")
                         .HasForeignKey("BookingId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("TravelAgency.Domain.Entities.GuesthouseBooking", "GuesthouseBooking")
+                        .WithMany("Payments")
+                        .HasForeignKey("GuesthouseBookingId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("TravelAgency.Application.Identity.AppUser", null)
                         .WithMany()
@@ -1176,6 +1522,19 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Booking");
+
+                    b.Navigation("GuesthouseBooking");
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Entities.RoomNight", b =>
+                {
+                    b.HasOne("TravelAgency.Domain.Entities.GuesthouseRoom", "Room")
+                        .WithMany("Nights")
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Room");
                 });
 
             modelBuilder.Entity("TravelAgency.Domain.Entities.Tour", b =>
@@ -1240,6 +1599,23 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                     b.Navigation("Hotels");
 
                     b.Navigation("Tours");
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Entities.Guesthouse", b =>
+                {
+                    b.Navigation("Rooms");
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Entities.GuesthouseBooking", b =>
+                {
+                    b.Navigation("History");
+
+                    b.Navigation("Payments");
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Entities.GuesthouseRoom", b =>
+                {
+                    b.Navigation("Nights");
                 });
 
             modelBuilder.Entity("TravelAgency.Domain.Entities.Hotel", b =>

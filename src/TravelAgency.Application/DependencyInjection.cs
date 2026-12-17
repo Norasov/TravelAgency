@@ -49,6 +49,8 @@ public static class DependencyInjection
         services.Configure<AuthOptions>(configuration.GetSection(AuthOptions.SectionName));
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IPartnerService, PartnerService>();
+        services.AddScoped<IGuesthouseService, Services.Guesthouses.GuesthouseService>();
+        services.AddScoped<IGuesthouseBookingService, Services.Guesthouses.GuesthouseBookingService>();
         services.AddMemoryCache();
         services.Configure<CacheOptions>(configuration.GetSection(CacheOptions.SectionName));
         services.AddSingleton<IAppCache, AppCache>();
