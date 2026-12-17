@@ -14,15 +14,10 @@ public class TourProfile : Profile
             .ForMember(d => d.DestinationName, o => o.MapFrom(s => s.Destination!.Name))
             .ForMember(d => d.CountryName, o => o.MapFrom(s => s.Destination!.Country!.Name))
             .ForMember(d => d.HotelName, o => o.MapFrom(s => s.Hotel!.Name))
-            .ForMember(d => d.HotelStars, o => o.MapFrom(s => s.Hotel!.Stars))
+            .ForMember(d => d.HotelStars, o => o.MapFrom(s => s.Hotel != null ? (int?)s.Hotel.Stars : null))
+            .ForMember(d => d.PartnerName, o => o.MapFrom(s => s.Partner != null ? s.Partner.CompanyName : null))
+            .ForMember(d => d.IsDomestic, o => o.Ignore())
             .ForMember(d => d.PriceFrom, o => o.Ignore())
             .ForMember(d => d.NearestDepartures, o => o.Ignore());
-        CreateMap<Tour, TourListItemDto>()
-            .ForMember(d => d.DestinationName, o => o.MapFrom(s => s.Destination!.Name))
-            .ForMember(d => d.CountryName, o => o.MapFrom(s => s.Destination!.Country!.Name))
-            .ForMember(d => d.HotelName, o => o.MapFrom(s => s.Hotel!.Name))
-            .ForMember(d => d.HotelStars, o => o.MapFrom(s => s.Hotel!.Stars))
-            .ForMember(d => d.PriceFrom, o => o.Ignore())
-            .ForMember(d => d.NearestDeparture, o => o.Ignore());
     }
 }

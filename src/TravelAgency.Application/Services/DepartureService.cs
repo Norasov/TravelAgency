@@ -7,22 +7,27 @@ using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Application.Common;
 using TravelAgency.Application.Common.Responses;
 using TravelAgency.Application.Features.Departures;
+using TravelAgency.Application.Features.Tours;
 using TravelAgency.Domain.Entities;
 using TravelAgency.Domain.Enums;
 
 namespace TravelAgency.Application.Services;
 
-public class DepartureService(IAppDbContext db, IMapper mapper, IDateTimeProvider clock, ILogger<DepartureService> logger)
-    : IDepartureService
+public class DepartureService(IAppDbContext db, IMapper mapper, IDateTimeProvider clock, ICurrentUser currentUser,
+    ILogger<DepartureService> logger) : IDepartureService
 {
-    /// <summary>Выезды тура, начиная с сегодняшнего дня.</summary>
+    /// <summary>Выезды тура, начиная с сегодняшнего дня. Тур на модерации видят только сотрудники и его партнёр.</summary>
     public async Task<GenericResponse<List<DepartureListItemDto>>> GetByTourAsync(Guid tourId, CancellationToken ct)
     {
-        var basePrice = await db.Tours.Where(t => t.Id == tourId).Select(t => (decimal?)t.BasePrice).FirstOrDefaultAsync(ct);
-        if (basePrice is null)
+        var visible = TourRules.PubliclyVisible;
+        var tour = await db.Tours.Where(t => t.Id == tourId)
+            .Select(t => new { t.BasePrice, t.PartnerId, Visible = db.Tours.Where(x => x.Id == t.Id).Any(visible) })
+            .FirstOrDefaultAsync(ct);
+        if (tour is null || (!tour.Visible && !CanManage(tour.PartnerId)))
         {
             return GenericResponse<List<DepartureListItemDto>>.NotFound("Тур не найден");
         }
+        decimal? basePrice = tour.BasePrice;
 
         var today = clock.Today;
         var items = await db.TourDepartures.AsNoTracking()
@@ -39,7 +44,8 @@ public class DepartureService(IAppDbContext db, IMapper mapper, IDateTimeProvide
     public async Task<GenericResponse<DepartureDto>> CreateAsync(Guid tourId, CreateDepartureDto dto, CancellationToken ct)
     {
         var tour = await db.Tours.AsNoTracking().FirstOrDefaultAsync(t => t.Id == tourId, ct);
-        if (tour is null)
+        // Партнёр добавляет выезды только своим турам (ФТ-11.3): чужой тур — 404.
+        if (tour is null || !CanManage(tour.PartnerId))
         {
             return GenericResponse<DepartureDto>.NotFound("Тур не найден");
         }
@@ -67,8 +73,11 @@ public class DepartureService(IAppDbContext db, IMapper mapper, IDateTimeProvide
     /// </summary>
     public async Task<GenericResponse<DepartureDto>> UpdateAsync(Guid id, UpdateDepartureDto dto, CancellationToken ct)
     {
-        var departure = await db.TourDepartures.AsNoTracking().FirstOrDefaultAsync(d => d.Id == id, ct);
-        if (departure is null)
+        var departure = await db.TourDepartures.AsNoTracking()
+            .Where(d => d.Id == id)
+            .Select(d => new { d.Status, d.ReservedSeats, d.Tour!.PartnerId })
+            .FirstOrDefaultAsync(ct);
+        if (departure is null || !CanManage(departure.PartnerId))
         {
             return GenericResponse<DepartureDto>.NotFound("Выезд не найден");
         }
@@ -91,6 +100,9 @@ public class DepartureService(IAppDbContext db, IMapper mapper, IDateTimeProvide
         logger.LogInformation("Выезд {DepartureId} изменён: мест {TotalSeats}, коэффициент {Season}", id, dto.TotalSeats, dto.SeasonCoefficient);
         return GenericResponse<DepartureDto>.Ok(await GetDtoAsync(id, ct), "Выезд изменён");
     }
+
+    private bool CanManage(Guid? tourPartnerId) =>
+        currentUser.IsStaff || (tourPartnerId is not null && tourPartnerId == currentUser.PartnerId);
 
     private async Task<DepartureDto> GetDtoAsync(Guid id, CancellationToken ct)
     {

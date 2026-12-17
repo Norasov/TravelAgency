@@ -136,7 +136,7 @@ public class BookingService(
         logger.LogInformation("Бронь {BookingNumber} создана, сумма {Total}, мест {Seats}", booking.Number, booking.TotalAmount, price.Seats);
         await workflow.SendStatusEmailAsync(booking.Id, ct);
 
-        var details = await BookingQueryService.LoadDetailsAsync(db, db.Bookings.IgnoreQueryFilters(), rules, booking.Id, ct);
+        var details = await BookingQueryService.LoadDetailsAsync(db, db.Bookings.IgnoreQueryFilters(), rules, booking.Id, access.IsStaff, ct);
         return GenericResponse<BookingDto>.Created(details!, "Бронь создана");
     }
 
@@ -197,7 +197,7 @@ public class BookingService(
         await transaction.CommitAsync(ct);
 
         logger.LogInformation("Бронь {BookingNumber} изменена, новая сумма {Total}", booking.Number, booking.TotalAmount);
-        var details = await BookingQueryService.LoadDetailsAsync(db, db.Bookings.IgnoreQueryFilters(), rules, booking.Id, ct);
+        var details = await BookingQueryService.LoadDetailsAsync(db, db.Bookings.IgnoreQueryFilters(), rules, booking.Id, access.IsStaff, ct);
         return GenericResponse<BookingDto>.Ok(details!, "Бронь изменена, стоимость пересчитана");
     }
 

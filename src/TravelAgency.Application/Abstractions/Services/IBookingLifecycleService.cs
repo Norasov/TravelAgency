@@ -8,7 +8,10 @@ public interface IBookingLifecycleService
     /// <summary>Paid с прошедшей EndDate → Completed.</summary>
     Task<int> CompleteFinishedAsync(CancellationToken ct);
     /// <summary>Open за N дней до начала → Closed; после EndDate → Completed.</summary>
-    Task<(int Closed, int Completed)> UpdateDepartureStatusesAsync(CancellationToken ct);
+    Task<DepartureStatusResult> UpdateDepartureStatusesAsync(CancellationToken ct);
     /// <summary>Письма должникам: до выезда меньше 14 дней, оплата не 100%.</summary>
     Task<int> SendDebtorRemindersAsync(CancellationToken ct);
 }
+
+/// <summary>Итог DepartureStatusJob: закрыто, завершено, отменено из-за недобора группы.</summary>
+public record DepartureStatusResult(int Closed, int Completed, int CancelledUnderfilled);

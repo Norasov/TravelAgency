@@ -33,3 +33,19 @@ public static class DemoIds
     /// <summary>Клиент, привязанный к демо-пользователю client@travelagency.tj.</summary>
     public static readonly Guid ClientDemo = Guid.Parse("60000000-0000-0000-0000-000000000001");
 }
+
+/// <summary>Постоянные Id демо-данных раздела 12.9 (Таджикистан, партнёры, туры выходного дня).</summary>
+public static class DomesticDemoIds
+{
+    /// <summary>Партнёр-гид, демо-логин partner@travelagency.tj.</summary>
+    public static readonly Guid PartnerGuide = Guid.Parse("70000000-0000-0000-0000-000000000001");
+    /// <summary>Хозяин гостевого дома в статусе Pending.</summary>
+    public static readonly Guid PartnerPending = Guid.Parse("70000000-0000-0000-0000-000000000006");
+
+    /// <summary>Пример 1 из 12.6: «Искандеркуль, 1 ночь», BasePrice 450 сомони, без отеля и питания.</summary>
+    public static readonly Guid TourIskanderkul = Guid.Parse("80000000-0000-0000-0000-000000000001");
+    /// <summary>Выезд «Искандеркуль» через 10 дней, k_season = 1.00.</summary>
+    public static readonly Guid DepartureIskanderkul10 = Guid.Parse("81000000-0000-0000-0000-000000000001");
+    /// <summary>Тур партнёра на модерации (не виден в каталоге).</summary>
+    public static readonly Guid TourPendingModeration = Guid.Parse("80000000-0000-0000-0000-000000000010");
+}

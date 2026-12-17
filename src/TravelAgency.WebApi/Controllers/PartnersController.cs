@@ -1,0 +1,60 @@
+using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using TravelAgency.Application.Abstractions.Services;
+using TravelAgency.Application.Common.Responses;
+using TravelAgency.Application.Features.Partners;
+using TravelAgency.Application.Features.Tours;
+using TravelAgency.Application.Identity;
+
+namespace TravelAgency.WebApi.Controllers;
+
+/// <summary>Партнёры: анкеты (Admin) и кабинет партнёра (/partners/me). PartnerId — только из токена.</summary>
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/partners")]
+public class PartnersController(IPartnerService partners, ITourService tours) : ApiControllerBase
+{
+    /// <summary>Список партнёров с фильтром по статусу и типу (Admin).</summary>
+    [Authorize(Policy = Policies.ActiveStaffOnly, Roles = Roles.Admin)]
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<PagedResponse<PartnerDto>>> GetList([FromQuery] PartnerFilter filter, CancellationToken ct) =>
+        Reply(await partners.GetListAsync(filter, ct));
+
+    /// <summary>Одобрить или заблокировать партнёра, задать процент комиссии 0–30 (Admin).</summary>
+    [Authorize(Policy = Policies.ActiveStaffOnly, Roles = Roles.Admin)]
+    [HttpPatch("{id:guid}/status")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<GenericResponse<PartnerDto>>> ChangeStatus(Guid id, ChangePartnerStatusDto dto, CancellationToken ct) =>
+        Reply(await partners.ChangeStatusAsync(id, dto, ct));
+
+    /// <summary>Свой профиль (партнёр в любом статусе, кроме заблокированного).</summary>
+    [Authorize(Roles = Roles.Partner)]
+    [HttpGet("me")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<GenericResponse<PartnerDto>>> GetMe(CancellationToken ct) =>
+        Reply(await partners.GetMeAsync(ct));
+
+    /// <summary>Изменить свой профиль: название, телефон, регион, реквизиты для выплат.</summary>
+    [Authorize(Roles = Roles.Partner)]
+    [HttpPut("me")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<GenericResponse<PartnerDto>>> UpdateMe(UpdatePartnerProfileDto dto, CancellationToken ct) =>
+        Reply(await partners.UpdateMeAsync(dto, ct));
+
+    /// <summary>Свои туры со статусом модерации.</summary>
+    [Authorize(Roles = Roles.Partner)]
+    [HttpGet("me/tours")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<GenericResponse<List<PartnerTourDto>>>> GetMyTours(CancellationToken ct) =>
+        Reply(await tours.GetMyToursAsync(ct));
+
+    /// <summary>Брони на свои туры и дома: ФИО туристов и телефон клиента, без паспортных данных.</summary>
+    [Authorize(Policy = Policies.ApprovedPartnerOnly)]
+    [HttpGet("me/bookings")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<PagedResponse<PartnerBookingDto>>> GetMyBookings([FromQuery] PartnerBookingFilter filter, CancellationToken ct) =>
+        Reply(await partners.GetMyBookingsAsync(filter, ct));
+}

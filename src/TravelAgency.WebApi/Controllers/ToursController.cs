@@ -30,16 +30,16 @@ public class ToursController(ITourService tours, IDepartureService departures) :
     public async Task<ActionResult<GenericResponse<TourDto>>> GetById(Guid id, CancellationToken ct) =>
         Reply(await tours.GetByIdAsync(id, ct));
 
-    /// <summary>Создать тур (Manager). Отель должен быть в том же направлении.</summary>
-    [Authorize(Policy = Policies.ActiveStaffOnly)]
+    /// <summary>Создать тур: Manager — тур агентства, одобренный Partner — свой внутренний тур (уходит на модерацию). Отель, если указан, — в том же направлении.</summary>
+    [Authorize(Policy = Policies.StaffOrApprovedPartner)]
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<GenericResponse<TourDto>>> Create(CreateTourDto dto, CancellationToken ct) =>
         Reply(await tours.CreateAsync(dto, ct));
 
-    /// <summary>Изменить тур (Manager). Старые брони не пересчитываются.</summary>
-    [Authorize(Policy = Policies.ActiveStaffOnly)]
+    /// <summary>Изменить тур (Manager или партнёр — только свой). Старые брони не пересчитываются.</summary>
+    [Authorize(Policy = Policies.StaffOrApprovedPartner)]
     [HttpPut("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
@@ -48,14 +48,23 @@ public class ToursController(ITourService tours, IDepartureService departures) :
     public async Task<ActionResult<GenericResponse<TourDto>>> Update(Guid id, UpdateTourDto dto, CancellationToken ct) =>
         Reply(await tours.UpdateAsync(id, dto, ct));
 
-    /// <summary>Удалить тур без выездов (Manager).</summary>
-    [Authorize(Policy = Policies.ActiveStaffOnly)]
+    /// <summary>Удалить тур без выездов (Manager или партнёр — только свой).</summary>
+    [Authorize(Policy = Policies.StaffOrApprovedPartner)]
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<GenericResponse>> Delete(Guid id, CancellationToken ct) =>
         Reply(await tours.DeleteAsync(id, ct));
+
+    /// <summary>Модерация тура партнёра (Admin): Approved — тур появляется в каталоге, Rejected — с причиной.</summary>
+    [Authorize(Policy = Policies.ActiveStaffOnly, Roles = Roles.Admin)]
+    [HttpPatch("{id:guid}/moderation")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<GenericResponse<TourDto>>> Moderate(Guid id, ModerationDto dto, CancellationToken ct) =>
+        Reply(await tours.ModerateAsync(id, dto, ct));
 
     /// <summary>Выезды тура начиная с сегодняшнего дня. Доступно без входа.</summary>
     [HttpGet("{id:guid}/departures")]
@@ -64,8 +73,8 @@ public class ToursController(ITourService tours, IDepartureService departures) :
     public async Task<ActionResult<GenericResponse<List<DepartureListItemDto>>>> GetDepartures(Guid id, CancellationToken ct) =>
         Reply(await departures.GetByTourAsync(id, ct));
 
-    /// <summary>Добавить выезд (Manager): дата начала, места, сезонный коэффициент. Дата окончания считается сама.</summary>
-    [Authorize(Policy = Policies.ActiveStaffOnly)]
+    /// <summary>Добавить выезд (Manager или партнёр — своему туру): дата начала, места, сезонный коэффициент. Дата окончания считается сама.</summary>
+    [Authorize(Policy = Policies.StaffOrApprovedPartner)]
     [HttpPost("{id:guid}/departures")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using TravelAgency.Application.Identity;
+using TravelAgency.Domain.Enums;
 using TravelAgency.Infrastructure.Options;
 using TravelAgency.Infrastructure.Persistence;
 
@@ -79,7 +80,21 @@ public static class AuthenticationSetup
             .AddPolicy(Policies.ActiveStaffOnly, policy => policy
                 .RequireAuthenticatedUser()
                 .RequireRole(Roles.Admin, Roles.Manager)
-                .RequireClaim(AppClaims.IsActive, "true"));
+                .RequireClaim(AppClaims.IsActive, "true"))
+            // ФТ-11.7: второй пример claims-based авторизации — роль Partner + claim PartnerStatus = Approved.
+            .AddPolicy(Policies.ApprovedPartnerOnly, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireRole(Roles.Partner)
+                .RequireClaim(AppClaims.IsActive, "true")
+                .RequireClaim(AppClaims.PartnerStatus, nameof(PartnerStatus.Approved)))
+            // Туры и выезды (12.8, роль «M, P»): активный сотрудник или одобренный партнёр.
+            .AddPolicy(Policies.StaffOrApprovedPartner, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireClaim(AppClaims.IsActive, "true")
+                .RequireAssertion(context =>
+                    context.User.IsInRole(Roles.Admin) || context.User.IsInRole(Roles.Manager) ||
+                    (context.User.IsInRole(Roles.Partner) &&
+                     context.User.HasClaim(AppClaims.PartnerStatus, nameof(PartnerStatus.Approved)))));
 
         return services;
     }

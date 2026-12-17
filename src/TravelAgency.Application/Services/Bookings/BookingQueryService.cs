@@ -48,12 +48,12 @@ public class BookingQueryService(IAppDbContext db, IBookingAccess access, Bookin
 
     public async Task<GenericResponse<BookingDto>> GetByIdAsync(Guid id, CancellationToken ct)
     {
-        var dto = await LoadDetailsAsync(db, await access.VisibleBookingsAsync(ct), rules, id, ct);
+        var dto = await LoadDetailsAsync(db, await access.VisibleBookingsAsync(ct), rules, id, access.IsStaff, ct);
         return dto is null ? GenericResponse<BookingDto>.NotFound("Бронь не найдена") : GenericResponse<BookingDto>.Ok(dto);
     }
 
     /// <summary>Детали брони из источника с уже применёнными правами. Используется и сервисами изменения броней.</summary>
-    public static async Task<BookingDto?> LoadDetailsAsync(IAppDbContext db, IQueryable<Booking> source, BookingRules rules, Guid id, CancellationToken ct)
+    public static async Task<BookingDto?> LoadDetailsAsync(IAppDbContext db, IQueryable<Booking> source, BookingRules rules, Guid id, bool isStaff, CancellationToken ct)
     {
         var dto = await source.AsNoTracking()
             .Where(b => b.Id == id)
@@ -75,6 +75,13 @@ public class BookingQueryService(IAppDbContext db, IBookingAccess access, Bookin
             {
                 dto.Warnings.Add("Для перехода в Paid внесите всех туристов с паспортами, действующими 6 месяцев после поездки");
             }
+        }
+        if (!isStaff)
+        {
+            // Доли агентства и партнёра — внутренняя информация: клиенту не отдаются.
+            dto.CommissionPercent = null;
+            dto.CommissionAmount = null;
+            dto.PartnerAmount = null;
         }
         return dto;
     }
@@ -107,6 +114,9 @@ public class BookingQueryService(IAppDbContext db, IBookingAccess access, Bookin
         PrepaymentAmount = b.PrepaymentAmount,
         PaidAmount = b.PaidAmount,
         PenaltyAmount = b.PenaltyAmount,
+        CommissionPercent = b.CommissionPercent,
+        CommissionAmount = b.CommissionAmount,
+        PartnerAmount = b.PartnerAmount,
         ExpiresAt = b.ExpiresAt,
         CreatedAt = b.CreatedAt,
         ConfirmedAt = b.ConfirmedAt,

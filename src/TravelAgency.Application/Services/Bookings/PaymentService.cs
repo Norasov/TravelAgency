@@ -106,7 +106,7 @@ public class PaymentService(
             await workflow.SendStatusEmailAsync(booking.Id, ct);
         }
 
-        var details = await BookingQueryService.LoadDetailsAsync(db, db.Bookings.IgnoreQueryFilters(), rules, booking.Id, ct);
+        var details = await BookingQueryService.LoadDetailsAsync(db, db.Bookings.IgnoreQueryFilters(), rules, booking.Id, access.IsStaff, ct);
         if (warning is not null && !details!.Warnings.Contains(warning))
         {
             details.Warnings.Insert(0, warning);

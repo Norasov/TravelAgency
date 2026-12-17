@@ -13,15 +13,18 @@ public static class TourProjections
     /// по самому дешёвому открытому выезду со свободными местами, начиная с <paramref name="today"/>.
     /// Округление до целого — после загрузки (<see cref="RoundPrices"/>).
     /// </summary>
-    public static Expression<Func<Tour, TourListItemDto>> ToListItem(DateOnly today) => t => new TourListItemDto
+    public static Expression<Func<Tour, TourListItemDto>> ToListItem(DateOnly today, string homeCountry) => t => new TourListItemDto
     {
         Id = t.Id,
         Title = t.Title,
         DestinationId = t.DestinationId,
         DestinationName = t.Destination!.Name,
         CountryName = t.Destination.Country!.Name,
-        HotelName = t.Hotel!.Name,
-        HotelStars = t.Hotel.Stars,
+        HotelName = t.Hotel != null ? t.Hotel.Name : null,
+        HotelStars = t.Hotel != null ? t.Hotel.Stars : null,
+        IsDomestic = t.Destination.Country.Name == homeCountry,
+        PartnerId = t.PartnerId,
+        GuideLanguages = t.GuideLanguages,
         TourType = t.TourType,
         Nights = t.Nights,
         BasePrice = t.BasePrice,

@@ -19,7 +19,7 @@
 - [x] **10. Фоновые задачи** — `BookingExpirationService`, `EmailSenderService` (Channel), Quartz: `BookingCompletionJob`, `DepartureStatusJob`, `DebtorReminderJob`.
 - [x] **11. Кэш** — `IMemoryCache` для справочников и описаний туров, сброс при изменении.
 - [x] **12. CORS и версии** — политика `Frontend`, Asp.Versioning, `/api/v1`, `ReportApiVersions`.
-- [ ] **12.1. Партнёры и внутренние туры** — роль Partner, `ApprovedPartnerOnly`, модерация, новые поля Tours, фильтры Domestic/Weekend/PartnerId/язык гида, штрафы `Penalties:Domestic`, минимальная группа. *Результат:* пример 1 из 12.6 → 1 215 / 122 / 1 093.
+- [x] **12.1. Партнёры и внутренние туры** — роль Partner, `ApprovedPartnerOnly`, модерация, новые поля Tours, фильтры Domestic/Weekend/PartnerId/язык гида, штрафы `Penalties:Domestic`, минимальная группа. *Результат:* пример 1 из 12.6 → 1 215 / 122 / 1 093.
 - [ ] **12.2. Гостевые дома** — Guesthouses, GuesthouseRooms, RoomNights, GuesthouseBookings; каталог, календарь, атомарный резерв ночей, блокировка дат, оплаты, отмена, фоновые задачи. *Результат:* два запроса на последнюю комнату → 201 и 409.
 - [ ] **12.3. Комиссия, выплаты, английская версия** — Commission/PartnerAmount, `PartnerPayoutJob`, `/payouts`, отчёты ФТ-8.6–8.8, `Localization`, Accept-Language, поля `*En`, Currencies + `approxPrices`, курс в брони, PhoneNumbers. *Результат:* каталог с `Accept-Language: en` → английские названия и цены ≈ USD/RUB/EUR.
 - [ ] **13. Docker** — multi-stage Dockerfile, `.dockerignore`, `docker-compose.yml` (postgres:19, volume `/var/lib/postgresql`, healthcheck), `.env.example`. *Результат:* `docker compose up --build` поднимает весь проект.
@@ -86,7 +86,7 @@ Auth, Users, Clients, Countries, Destinations, Hotels, RoomTypes, MealPlans, Ext
 ## Обязательные тесты
 
 - [x] пример 5.4 → 1 510 227, предоплата 453 068, построчная разбивка
-- [ ] пример 1 из 12.6 → 1 215, комиссия 122, партнёру 1 093
-- [ ] пример 2 из 12.6 → 750 / 75 / 675 (предоплата 225)
+- [x] пример 1 из 12.6 → 1 215, комиссия 122, партнёру 1 093
+- [x] пример 2 из 12.6 → 750 / 75 / 675 (предоплата 225)
 - [x] штрафы на границах 30/15/7 (6.2), 3/1 (ФТ-12.6), 7/2 (ФТ-13.8)
 - [x] телефоны: «+992 90 123-45-67» ≡ «+992901234567»; «901234567» → «+992901234567»; «+79161234567» принимается

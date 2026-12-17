@@ -81,6 +81,21 @@ public static class DbInitializer
             logger);
         var seeder = new DemoDataSeeder(db, clock, logger);
         await seeder.SeedAsync(manager.Id, client.Id, bookings, cancellationToken);
+
+        // 12.9: партнёры и туры выходного дня.
+        var partnerUsers = new Dictionary<string, Guid>();
+        foreach (var p in DomesticDemoSeeder.Partners)
+        {
+            var user = await EnsureUserAsync(userManager, logger, clock, p.Email, p.FullName, options.DemoPassword, Roles.Partner);
+            if (p.Status == Domain.Enums.PartnerStatus.Blocked)
+            {
+                user.IsActive = false;
+                await userManager.UpdateAsync(user);
+            }
+            partnerUsers[p.Email] = user.Id;
+        }
+        var home = provider.GetRequiredService<IOptions<LocalizationOptions>>().Value.HomeCountry;
+        await new DomesticDemoSeeder(db, clock, logger).SeedAsync(home, partnerUsers, cancellationToken);
     }
 
     private static async Task<AppUser> EnsureUserAsync(UserManager<AppUser> userManager, ILogger logger,
@@ -119,4 +134,5 @@ public static class DemoUsers
 {
     public const string ManagerEmail = "manager@travelagency.tj";
     public const string ClientEmail = "client@travelagency.tj";
+    public const string PartnerEmail = "partner@travelagency.tj";
 }

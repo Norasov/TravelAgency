@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Application.Common.Responses;
 using TravelAgency.Application.Features.Auth;
+using TravelAgency.Application.Features.Partners;
 
 namespace TravelAgency.WebApi.Controllers;
 
@@ -18,6 +19,16 @@ public class AuthController(IAuthService auth) : ApiControllerBase
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<GenericResponse<AuthResultDto>>> Register(RegisterDto dto, CancellationToken ct) =>
         Reply(await auth.RegisterAsync(dto, ct));
+
+    /// <summary>
+    /// Регистрация партнёра (гид, турфирма, хозяин гостевого дома): роль Partner и анкета со статусом Pending.
+    /// Admin получает письмо. Туры и дома можно добавлять после одобрения и повторного входа.
+    /// </summary>
+    [HttpPost("register-partner")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<GenericResponse<AuthResultDto>>> RegisterPartner(RegisterPartnerDto dto, CancellationToken ct) =>
+        Reply(await auth.RegisterPartnerAsync(dto, ct));
 
     /// <summary>Вход по email и паролю: JWT на 8 часов и срок его действия. После 5 ошибок — блокировка на 15 минут.</summary>
     [HttpPost("login")]
