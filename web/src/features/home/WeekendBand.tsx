@@ -37,9 +37,9 @@ export function WeekendBand() {
 
   return (
     <section id="weekend" className="bg-lake py-section text-on-lake" aria-labelledby="weekend-title">
-      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-page-margin">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-6 xl:px-12">
         <div className="flex items-end justify-between gap-6">
-          <div className="flex flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-2">
             <h2 id="weekend-title" className="font-headline text-headline-lg uppercase text-on-lake">
               {t('weekend.title')}
             </h2>
@@ -53,7 +53,7 @@ export function WeekendBand() {
         {tours.isError ? (
           <ErrorState error={tours.error} onRetry={() => void tours.refetch()} />
         ) : tours.isPending ? (
-          <div className="grid grid-cols-3 gap-6">
+          <div className="grid grid-cols-3 gap-4 xl:gap-6">
             {[0, 1, 2].map((i) => (
               <CardSkeleton key={i} />
             ))}
@@ -61,9 +61,9 @@ export function WeekendBand() {
         ) : tours.data.length === 0 ? (
           <p className="rounded-lg border border-white/20 bg-white/10 p-6 font-body text-body-md">{t('weekend.empty')}</p>
         ) : (
-          <ul className="grid grid-cols-3 items-stretch gap-6">
+          <ul className="grid grid-cols-3 items-stretch gap-4 xl:gap-6">
             {tours.data.map((tour, i) => (
-              <li key={tour.id}>
+              <li key={tour.id} className="min-w-0">
                 <TourCard
                   id={tour.id!}
                   title={tour.title ?? ''}

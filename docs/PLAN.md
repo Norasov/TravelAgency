@@ -93,7 +93,7 @@ Auth, Users, Clients, Countries, Destinations, Hotels, RoomTypes, MealPlans, Ext
 
 # План фронтенда (web/, ТЗ_Frontend)
 
-Сайт только для компьютера: 1280–1920 px. Эталон — `design-stitch/Home-Desktop.html`.
+Сайт для компьютера: тянется от 1024 до 1920 px без горизонтальной прокрутки. Эталон — `design-stitch/Home-Desktop.html`.
 
 | Этап | Что | Статус |
 |---|---|---|
@@ -110,4 +110,4 @@ Auth, Users, Clients, Countries, Destinations, Hotels, RoomTypes, MealPlans, Ext
 
 Компоненты Ф-1: Header (меню языка и валюты), Footer, Button, Field, PhoneField (+992), SearchPill, DateRange, AltitudeProfile, TourCard, StayCard, StepCard, StatusBadge, Money/ApproxPriceTag, Photo, CardSkeleton, ErrorState.
 
-Проверки Ф-1: `npm run build`, `npx tsc -b`, `npx eslint .`, `npx vitest run` (3 теста), `npx playwright test` (порядок блоков, данные API, язык и валюта, контраст ≥ 4.5, снимки 1280/1440 и эталона).
+Проверки Ф-1: `npm run build`, `npx tsc -b`, `npx eslint .`, `npx vitest run` (3 теста), `npx playwright test` (порядок блоков, данные API, язык и валюта, контраст ≥ 4.5, снимки 1280/1440 и эталона, без горизонтальной прокрутки на 8 ширинах 1024–1920 px).

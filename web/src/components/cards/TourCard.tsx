@@ -39,7 +39,7 @@ export function TourCard({ id, title, meta, imageUrl, altitude, priceFrom, appro
           ) : null}
         </div>
         <header className="p-5 pb-2">
-          <h3 className="font-title text-title-lg text-light-on-surface">
+          <h3 className="break-words font-title text-title-lg text-light-on-surface">
             {/* Вся карточка — одна ссылка, текст ссылки — название тура. */}
             <Link to={`/tours/${id}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none group-has-[:focus-visible]:underline">
               {title}
@@ -47,9 +47,9 @@ export function TourCard({ id, title, meta, imageUrl, altitude, priceFrom, appro
           </h3>
         </header>
         <div className="px-5 py-1">
-          <p className="font-body text-body-md text-light-on-surface-variant">{meta}</p>
+          <p className="break-words font-body text-body-md text-light-on-surface-variant">{meta}</p>
           {guideName ? (
-            <p className="mt-1 flex items-center gap-1.5 font-body text-body-sm text-light-on-surface-variant">
+            <p className="mt-1 flex min-w-0 items-center gap-1.5 break-words font-body text-body-sm text-light-on-surface-variant">
               <UserRound className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
               <span className="sr-only">{t('tour.guideLabel')}: </span>
               {guideName}
@@ -57,7 +57,7 @@ export function TourCard({ id, title, meta, imageUrl, altitude, priceFrom, appro
           ) : null}
         </div>
       </div>
-      <footer className="mt-3 flex items-center justify-between gap-2 border-t border-light-outline-variant p-5 pt-4">
+      <footer className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-light-outline-variant p-5 pt-4">
         <span className="flex flex-col">
           {priceFrom != null ? (
             <span className="font-headline text-title-md text-lake tabular-nums">{t('money.from', { price: money.long(priceFrom) })}</span>
@@ -65,7 +65,7 @@ export function TourCard({ id, title, meta, imageUrl, altitude, priceFrom, appro
           <ApproxPriceTag prices={approxPrices} className="font-body text-body-sm text-light-on-surface-variant" />
         </span>
         {seatsLeft != null ? (
-          <span className="rounded-full bg-sky-light px-3 py-1 font-label text-label-md text-on-sky-light">
+          <span className="whitespace-nowrap rounded-full bg-sky-light px-3 py-1 font-label text-label-md text-on-sky-light">
             {seatsLeft > 0 ? t('tour.seatsLeft', { count: seatsLeft }) : t('tour.noSeats')}
           </span>
         ) : null}

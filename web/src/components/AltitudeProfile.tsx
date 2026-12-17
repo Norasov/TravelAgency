@@ -53,8 +53,8 @@ export function AltitudeProfile({ className, style }: { className?: string; styl
   const progress = useDrawProgress(400);
 
   return (
-    <section aria-labelledby="altitude-title" className={cn('max-w-5xl rounded-pill border border-white/20 bg-white/10 p-6', className)} style={style}>
-      <div className="mb-4 flex items-center justify-between">
+    <section aria-labelledby="altitude-title" className={cn('w-full max-w-5xl rounded-pill border border-white/20 bg-white/10 p-6', className)} style={style}>
+      <div className="mb-4 flex items-center justify-between gap-4">
         <h2 id="altitude-title" className="font-label text-label-md uppercase tracking-wider text-ice-blue">
           {t('profile.title')}
         </h2>
@@ -62,7 +62,7 @@ export function AltitudeProfile({ className, style }: { className?: string; styl
       </div>
       <p className="sr-only">{t('profile.summary')}</p>
       <div className="relative" aria-hidden>
-        <svg viewBox="0 0 900 90" className="h-20 w-full overflow-visible">
+        <svg viewBox="0 0 900 90" className="h-20 w-full max-w-full overflow-visible">
           <path d={`${LINE} L 870 86 L 30 86 Z`} fill="#9FD8FF" fillOpacity={0.16 * progress} />
           <path
             d={LINE}
@@ -95,7 +95,7 @@ export function AltitudeProfile({ className, style }: { className?: string; styl
           {POINTS.map((p, i) => {
             const share = REACH[i] === 0 ? 1 : Math.min(1, progress / REACH[i]);
             return (
-              <div key={p.key} className={cn('flex flex-col', i === POINTS.length - 1 && 'text-right')}>
+              <div key={p.key} className={cn('flex min-w-0 flex-col', i === POINTS.length - 1 && 'text-right')}>
                 <span className="font-title text-title-md text-on-lapis">{t(`profile.${p.key}`)}</span>
                 <span className="font-headline text-headline-sm text-ice-blue tabular-nums">
                   {t('profile.meters', { value: formatNumber(Math.round((p.meters * share) / 5) * 5, language) })}

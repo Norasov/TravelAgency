@@ -29,12 +29,12 @@ export function StayCard({ id, name, meta, imageUrl, hostName, hostAvatarUrl, pr
       <div>
         <Photo src={imageUrl} alt={name} className="h-44 w-full" />
         <header className="p-4 pb-2">
-          <h3 className="font-title text-title-md text-light-on-surface">
+          <h3 className="break-words font-title text-title-md text-light-on-surface">
             <Link to={`/stays/${id}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none group-has-[:focus-visible]:underline">
               {name}
             </Link>
           </h3>
-          <p className="font-body text-body-sm text-light-on-surface-variant">{meta}</p>
+          <p className="break-words font-body text-body-sm text-light-on-surface-variant">{meta}</p>
         </header>
         {hostName ? (
           <div className="flex items-center gap-2.5 px-4 py-2">
@@ -45,7 +45,7 @@ export function StayCard({ id, name, meta, imageUrl, hostName, hostAvatarUrl, pr
                 {initial}
               </span>
             )}
-            <span className="font-body text-body-sm font-medium text-light-on-surface">{t('stays.host', { name: hostName })}</span>
+            <span className="min-w-0 break-words font-body text-body-sm font-medium text-light-on-surface">{t('stays.host', { name: hostName })}</span>
           </div>
         ) : null}
       </div>

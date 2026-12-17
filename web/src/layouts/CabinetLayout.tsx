@@ -30,8 +30,8 @@ function CabinetShell({ title, items }: { title: string; items: MenuItem[] }) {
   return (
     <div className="flex min-h-screen flex-col bg-dark-background text-dark-on-background">
       <Header />
-      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-8 px-page-margin py-8">
-        <nav aria-label={title} className="w-60 shrink-0">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-6 py-8 xl:gap-8 xl:px-12">
+        <nav aria-label={title} className="w-56 shrink-0 xl:w-60">
           <p className="mb-3 px-3 font-label text-label-sm uppercase tracking-wider text-dark-on-surface-variant">{title}</p>
           <ul className="flex flex-col gap-1">
             {items.map((item) => (

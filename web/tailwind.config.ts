@@ -3,7 +3,8 @@ import type { Config } from 'tailwindcss';
 /**
  * Токены перенесены из блока tailwind-config эталона design-stitch/Home-Desktop.html (ТЗ фронтенда, 11.0).
  * Отличия от эталона:
- *  - нет размеров *-mobile: сайт только для компьютера (ТЗ 1.2);
+ *  - нет размеров *-mobile: сайт для компьютера, 1024–1920 px (ТЗ 1.2);
+ *  - display-lg и headline-lg — clamp(): на узких ноутбуках заголовки меньше;
  *  - mono = Golos Text: подпись «M41 · 1 250 км» набирается Golos Text с tabular-nums (ТЗ 11.2);
  *  - у Unbounded запасной шрифт Golos Text: в Unbounded нет таджикских букв Ғ Ӣ Қ Ӯ Ҳ Ҷ (проверка Ф-1).
  */
@@ -128,8 +129,9 @@ export default {
         mono: ['"Golos Text"', 'sans-serif'],
       },
       fontSize: {
-        'display-lg': ['80px', { lineHeight: '86px', letterSpacing: '-1px', fontWeight: '700' }],
-        'headline-lg': ['42px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        // Заголовки тянутся вместе с окном: 80 и 42 px на 1440 px и шире, меньше на узких ноутбуках.
+        'display-lg': ['clamp(44px, 5.5vw, 80px)', { lineHeight: '1.075', letterSpacing: '-1px', fontWeight: '700' }],
+        'headline-lg': ['clamp(28px, 3vw, 42px)', { lineHeight: '1.19', letterSpacing: '-0.5px', fontWeight: '700' }],
         'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
         'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
         'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],

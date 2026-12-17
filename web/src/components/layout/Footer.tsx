@@ -12,7 +12,7 @@ export function Footer() {
   const otherLanguages = (['tg', 'ru', 'en'] as Language[]).filter((l) => l !== language);
   return (
     <footer className="border-t border-white/15 bg-lapis py-10 text-on-lapis">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-page-margin">
+      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-6 px-6 xl:px-12">
         <div className="flex items-center gap-4">
           <Mountain className="size-6 text-sky-accent" strokeWidth={2} aria-hidden />
           <div className="flex flex-col">

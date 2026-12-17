@@ -12,7 +12,7 @@ import { usePrefs } from '@/lib/prefs';
 import { cn } from '@/lib/cn';
 
 const segment = cn(
-  'relative flex h-14 items-center gap-3 rounded-field px-4 text-left',
+  'relative flex h-14 min-w-0 items-center gap-2.5 rounded-field px-3 text-left xl:gap-3 xl:px-4',
   'transition-[box-shadow] duration-state-change ease-state-change',
   'focus-within:shadow-[0_0_0_2px_#38C6D9,0_0_16px_rgba(56,198,217,0.35)]',
 );
@@ -108,9 +108,9 @@ export function SearchPill({ className }: { className?: string }) {
       role="search"
       aria-label={t('search.label')}
       onSubmit={submit}
-      className={cn('flex max-w-5xl items-center rounded-pill border border-white/25 bg-white/10 p-2 shadow-lg backdrop-blur-xs', className)}
+      className={cn('flex w-full max-w-5xl items-center rounded-pill border border-white/25 bg-white/10 p-2 shadow-lg backdrop-blur-xs', className)}
     >
-      <div className="grid flex-1 grid-cols-12 items-center divide-x divide-white/20">
+      <div className="grid min-w-0 flex-1 grid-cols-12 items-center divide-x divide-white/20">
         <label className={cn(segment, 'col-span-5')}>
           <SegmentLabel icon={<MapPin strokeWidth={1.75} />} label={t('search.where')}>
             <input
@@ -134,7 +134,7 @@ export function SearchPill({ className }: { className?: string }) {
             </button>
           </Popover.Trigger>
           <Popover.Portal>
-            <Popover.Content className={popoverClass} sideOffset={12} align="start">
+            <Popover.Content className={popoverClass} sideOffset={12} align="start" collisionPadding={16}>
               <Suspense fallback={<div className="h-[360px] w-[584px]" />}>
                 <DateRange value={range} onChange={setRange} onDone={() => setDatesOpen(false)} />
               </Suspense>
@@ -151,7 +151,7 @@ export function SearchPill({ className }: { className?: string }) {
             </button>
           </Popover.Trigger>
           <Popover.Portal>
-            <Popover.Content className={cn(popoverClass, 'w-[340px]')} sideOffset={12} align="end">
+            <Popover.Content className={cn(popoverClass, 'w-[340px] max-w-[calc(100vw-32px)]')} sideOffset={12} align="end" collisionPadding={16}>
               <Stepper title={t('search.adultsTitle')} hint={t('search.adultsHint')} value={adults} min={1} max={20} onChange={setAdults} />
               <Stepper title={t('search.childrenTitle')} hint={t('search.childrenHint')} value={children} min={0} max={10} onChange={setChildren} />
               <div className="mt-3 flex justify-end border-t border-white/15 pt-3">
@@ -169,7 +169,7 @@ export function SearchPill({ className }: { className?: string }) {
       </div>
       <button
         type="submit"
-        className="ml-2 flex h-14 shrink-0 items-center justify-center whitespace-nowrap rounded-field bg-sky-accent px-7 text-on-sky-accent transition-opacity duration-state-change ease-state-change hover:opacity-90"
+        className="ml-2 flex h-14 shrink-0 items-center justify-center whitespace-nowrap rounded-field bg-sky-accent px-5 text-on-sky-accent xl:px-7 transition-opacity duration-state-change ease-state-change hover:opacity-90"
       >
         <span className="font-label text-label-lg">{t('search.submit')}</span>
       </button>

@@ -9,7 +9,7 @@ export function Logo({ size = 28 }: { size?: number }) {
   return (
     <>
       <Mountain className="shrink-0 text-sky-accent" style={{ width: size, height: size }} strokeWidth={2} aria-hidden />
-      <span className="font-headline text-headline-sm tracking-tight text-on-lapis">TravelAgency</span>
+      <span className="whitespace-nowrap font-headline text-title-lg tracking-tight text-on-lapis xl:text-headline-sm">TravelAgency</span>
     </>
   );
 }
@@ -21,7 +21,10 @@ const NAV = [
   { to: '/partners/join', key: 'nav.becomePartner' },
 ] as const;
 
-/** Липкая шапка 80 px (ТЗ 3.1, 11.3): логотип, меню из 4 пунктов, кнопки языка и валюты, «Войти». */
+/**
+ * Липкая шапка 80 px (ТЗ 3.1, 11.3): логотип, меню из 4 пунктов, кнопки языка и валюты, «Войти».
+ * До 1280 px промежутки меньше, а язык показан кодом (RU), чтобы на 1024 px всё стояло в одну строку.
+ */
 export function Header() {
   const { t } = useTranslation();
   return (
@@ -32,19 +35,19 @@ export function Header() {
       >
         {t('nav.skipToContent')}
       </a>
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-page-margin">
-        <div className="flex items-center gap-10">
+      <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between gap-3 px-6 xl:gap-6 xl:px-12">
+        <div className="flex min-w-0 items-center gap-4 xl:gap-10">
           <Link to="/" className="flex min-h-[44px] items-center gap-2.5 rounded-field">
             <Logo />
           </Link>
-          <nav aria-label={t('nav.main')} className="flex items-center gap-1">
+          <nav aria-label={t('nav.main')} className="flex items-center xl:gap-1">
             {NAV.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-[44px] items-center rounded-field px-3.5 font-label text-label-lg',
+                    'flex min-h-[44px] items-center whitespace-nowrap rounded-field px-2 font-label text-label-md xl:px-3.5 xl:text-label-lg',
                     'transition-colors duration-state-change ease-state-change hover:bg-white/10',
                     isActive && 'bg-white/10',
                   )
@@ -55,10 +58,12 @@ export function Header() {
             ))}
           </nav>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 xl:gap-3">
           <LanguageMenu />
           <CurrencyMenu />
-          <ButtonLink to="/login">{t('nav.login')}</ButtonLink>
+          <ButtonLink to="/login" className="whitespace-nowrap px-4 xl:px-5">
+            {t('nav.login')}
+          </ButtonLink>
         </div>
       </div>
     </header>

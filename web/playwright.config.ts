@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Сайт только для компьютера: проверяем на 1280 и 1440 px (ТЗ 10.2). Chrome — установленный в системе.
+// Сайт для компьютера, от 1024 до 1920 px (ТЗ 1.2, 10.2). Chrome — установленный в системе.
 export default defineConfig({
   testDir: './e2e',
   outputDir: './e2e/.results',
@@ -12,7 +12,9 @@ export default defineConfig({
     timezoneId: 'Asia/Dushanbe',
   },
   projects: [
-    { name: 'chrome-1440', use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1440, height: 900 } } },
-    { name: 'chrome-1280', use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1280, height: 720 } } },
+    { name: 'chrome-1440', testIgnore: /widths\.spec/, use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1440, height: 900 } } },
+    { name: 'chrome-1280', testIgnore: /widths\.spec/, use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1280, height: 720 } } },
+    // Ширины 1024–1920 px со всеми страницами; размер окна задаёт сам тест.
+    { name: 'widths', testMatch: /widths\.spec/, use: { ...devices['Desktop Chrome'], channel: 'chrome' } },
   ],
 });

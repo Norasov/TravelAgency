@@ -20,8 +20,8 @@ function Hero() {
     <section className="relative overflow-hidden bg-lapis text-on-lapis">
       <img src={HERO_IMAGE} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" fetchPriority="high" />
       <div className="absolute inset-0 bg-gradient-to-r from-lapis via-lapis/85 to-lapis/35" />
-      <div className="relative mx-auto flex max-w-7xl flex-col gap-10 px-page-margin py-16">
-        <div className="flex max-w-5xl flex-col gap-5">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-10 px-6 xl:px-12 py-16">
+        <div className="flex min-w-0 max-w-5xl flex-col gap-5">
           <h1 {...rise(0)} className="rise-in text-balance font-headline text-display-lg uppercase tracking-tight text-on-lapis">
             {t('hero.title')}
           </h1>
@@ -44,11 +44,11 @@ function StepsBand() {
   const { t } = useTranslation();
   return (
     <section className="bg-lapis py-section text-on-lapis" aria-labelledby="steps-title">
-      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-page-margin">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-6 xl:px-12">
         <h2 id="steps-title" className="font-headline text-headline-lg uppercase text-on-lapis">
           {t('steps.title')}
         </h2>
-        <ol className="grid grid-cols-3 gap-6">
+        <ol className="grid grid-cols-3 gap-4 xl:gap-6">
           {[1, 2, 3].map((n) => (
             <StepCard key={n} number={n} title={t(`steps.s${n}Title`)} text={t(`steps.s${n}Text`)} />
           ))}
@@ -62,15 +62,15 @@ function CustomRouteBand() {
   const { t } = useTranslation();
   return (
     <section id="custom-route" className="bg-gradient-to-r from-lake to-lapis py-section text-on-lake" aria-labelledby="custom-route-title">
-      <div className="mx-auto grid max-w-7xl grid-cols-12 items-center gap-8 px-page-margin">
-        <div className="col-span-6 flex flex-col gap-3">
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-12 items-center gap-6 px-6 xl:gap-8 xl:px-12">
+        <div className="col-span-5 flex min-w-0 flex-col gap-3 xl:col-span-6">
           <h2 id="custom-route-title" className="font-headline text-headline-lg uppercase text-on-lake">
             {t('customRoute.title')}
           </h2>
           <p className="max-w-prose font-body text-body-lg text-sky-light">{t('customRoute.text')}</p>
         </div>
-        <Suspense fallback={<div className="col-span-6 h-[184px] rounded-pill border border-white/20 bg-white/10" />}>
-          <CustomRouteForm className="col-span-6" />
+        <Suspense fallback={<div className="col-span-7 h-[184px] rounded-pill border border-white/20 bg-white/10 xl:col-span-6" />}>
+          <CustomRouteForm className="col-span-7 min-w-0 xl:col-span-6" />
         </Suspense>
       </div>
     </section>

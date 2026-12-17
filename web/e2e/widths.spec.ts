@@ -1,0 +1,132 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Сайт тянется от 1024 до 1920 px без горизонтальной прокрутки (ТЗ фронтенда 1.2, 10.2).
+ * Полосы прокрутки видимые, как на Windows (Playwright по умолчанию прячет их ключом --hide-scrollbars):
+ * так ловится и классическая ошибка с 100vw, которое на ~17 px шире окна с полосой.
+ */
+test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } });
+
+export const WIDTHS = [1024, 1093, 1152, 1280, 1366, 1440, 1536, 1920];
+
+// Все адреса из карты экранов (раздел 4): общедоступные, кабинеты и несуществующая страница.
+const PAGES = [
+  '/',
+  '/tours',
+  '/tours/00000000-0000-0000-0000-000000000001',
+  '/weekend',
+  '/destinations/00000000-0000-0000-0000-000000000001',
+  '/stays',
+  '/stays/00000000-0000-0000-0000-000000000001',
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/partners/join',
+  '/about',
+  '/terms',
+  '/no-such-page',
+  '/account/bookings',
+  '/account/profile',
+  '/staff',
+  '/staff/clients',
+  '/staff/bookings',
+  '/admin/users',
+  '/partner',
+  '/partner/payouts',
+];
+
+const SHOTS = path.join(import.meta.dirname, '.results', 'widths');
+const DOCS = path.join(import.meta.dirname, '..', '..', 'docs', 'screenshots');
+
+async function open(page: Page, url: string) {
+  await page.goto(url);
+  await page.locator('main').first().waitFor();
+  if (url === '/') await expect(page.locator('#guesthouses article')).toHaveCount(3);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/** Ширина документа и элементы, которые выходят за правый край окна. */
+function overflow(page: Page) {
+  return page.evaluate(() => {
+    const doc = document.documentElement;
+    const offenders: string[] = [];
+    for (const el of document.body.querySelectorAll<HTMLElement>('*')) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.right > doc.clientWidth + 0.5) {
+        // Элемент внутри обрезающего или прокручиваемого блока страницу не расширяет.
+        let clipped = false;
+        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+          if (getComputedStyle(p).overflowX !== 'visible') {
+            clipped = true;
+            break;
+          }
+        }
+        if (!clipped) offenders.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)} → ${Math.round(r.right)}`);
+      }
+    }
+    return { scrollWidth: doc.scrollWidth, clientWidth: doc.clientWidth, offenders: offenders.slice(0, 5) };
+  });
+}
+
+for (const width of WIDTHS) {
+  test(`без горизонтальной прокрутки на ${width} px`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width, height: 900 });
+    fs.mkdirSync(SHOTS, { recursive: true });
+
+    for (const url of PAGES) {
+      await open(page, url);
+      const o = await overflow(page);
+      expect.soft(o.scrollWidth, `${url} на ${width} px: ${o.offenders.join('; ')}`).toBeLessThanOrEqual(o.clientWidth);
+
+      const name = url === '/' ? 'home' : url.slice(1).replace(/[/]/g, '_').replace(/0{8}-[0-9-]+/, 'id');
+      const file = path.join(SHOTS, `${name}-${width}.png`);
+      await page.screenshot({ path: file, fullPage: true });
+      if (url === '/' && [1024, 1280, 1920].includes(width)) fs.copyFileSync(file, path.join(DOCS, `home-${width}.png`));
+    }
+  });
+}
+
+/** Шапка в одну строку и «Найти поездку» внутри строки поиска — на всех языках и на самых узких ширинах. */
+for (const language of ['ru', 'tg', 'en'] as const) {
+  for (const width of [1024, 1093]) {
+    test(`шапка и поиск помещаются: ${language}, ${width} px`, async ({ page }) => {
+      await page.addInitScript((lang) => {
+        const currency = lang === 'en' ? 'USD' : 'TJS';
+        localStorage.setItem('ta.prefs', JSON.stringify({ state: { language: lang, currency, currencyManual: false }, version: 1 }));
+      }, language);
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, '/');
+      await expect(page.locator('html')).toHaveAttribute('lang', language);
+
+      const layout = await page.evaluate(() => {
+        const header = document.querySelector('header')!;
+        // Число строк у каждого видимого текста шапки: перенесённый текст даёт больше одного прямоугольника.
+        const lines: Array<{ text: string; lines: number }> = [];
+        const walker = document.createTreeWalker(header, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          if (!n.textContent?.trim() || !n.parentElement?.offsetWidth) continue;
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          lines.push({ text: n.textContent.trim(), lines: range.getClientRects().length });
+        }
+        const form = document.querySelector('form[role="search"]')!.getBoundingClientRect();
+        const submit = document.querySelector('form[role="search"] button[type="submit"]')!.getBoundingClientRect();
+        return {
+          headerHeight: header.getBoundingClientRect().height,
+          wrapped: lines.filter((l) => l.lines > 1),
+          submitInside: submit.right <= form.right + 0.5 && submit.left >= form.left,
+          scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+      });
+      expect(layout.wrapped).toEqual([]);
+      expect(layout.headerHeight).toBeLessThanOrEqual(81);
+      expect(layout.submitInside).toBe(true);
+      expect(layout.scroll).toBeLessThanOrEqual(0);
+    });
+  }
+}

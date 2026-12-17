@@ -5,7 +5,7 @@ import { CURRENCIES, LANGUAGES, usePrefs, type Currency, type Language } from '@
 import { cn } from '@/lib/cn';
 
 const triggerClass = cn(
-  'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-field',
+  'inline-flex items-center justify-center gap-2 min-h-[44px] px-3 py-2 rounded-field whitespace-nowrap xl:px-4',
   'border border-white/20 bg-white/10 text-on-lapis hover:bg-white/15',
   'transition-colors duration-state-change ease-state-change data-[state=open]:bg-white/15',
 );
@@ -22,7 +22,7 @@ const itemClass = cn(
   'data-[highlighted]:bg-white/10 focus-visible:outline-2 focus-visible:outline-sky-accent',
 );
 
-/** Кнопка языка: глобус и полное название (ТЗ 6.1, 11.3). Названия языков пишутся на самих языках. */
+/** Кнопка языка: глобус и название (ТЗ 6.1, 11.3), до 1280 px — код. Названия языков пишутся на самих языках. */
 export function LanguageMenu() {
   const { t } = useTranslation();
   const { language, setLanguage } = usePrefs();
@@ -30,7 +30,9 @@ export function LanguageMenu() {
     <Dropdown.Root modal={false}>
       <Dropdown.Trigger className={triggerClass} aria-label={`${t('language.label')}: ${t(`language.${language}`)}`}>
         <Globe className="size-[18px] text-ice-blue" strokeWidth={1.75} aria-hidden />
-        <span className="font-label text-label-md">{t(`language.${language}`)}</span>
+        {/* До 1280 px — код языка (RU), шире — полное название. */}
+        <span className="font-label text-label-md xl:hidden">{language.toUpperCase()}</span>
+        <span className="hidden font-label text-label-md xl:inline">{t(`language.${language}`)}</span>
       </Dropdown.Trigger>
       <Dropdown.Portal>
         <Dropdown.Content className={contentClass} sideOffset={8} align="end">
