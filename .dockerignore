@@ -1,0 +1,16 @@
+# Секреты и локальные файлы не попадают в образ.
+.env
+.env.*
+!.env.example
+.git
+.vs
+.vscode
+.idea
+**/bin
+**/obj
+**/*.user
+docs
+deploy
+tz_1.pdf
+docker-compose*.yml
+**/Dockerfile

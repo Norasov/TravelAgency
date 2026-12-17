@@ -1,4 +1,4 @@
-# Только для локальной разработки: открывает порты базы и smtp4dev для `dotnet run`.
+# Только для локальной разработки (`dotnet run` вне контейнера): открывает порты базы и SMTP.
 # docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d database smtp4dev
 # На сервере этот файл не используется — порт PostgreSQL наружу не открывается (9.1).
 services:
@@ -8,4 +8,3 @@ services:
   smtp4dev:
     ports:
       - "2525:25"
-      - "3000:80"
