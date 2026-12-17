@@ -24,7 +24,7 @@
 - [x] **12.3. Комиссия, выплаты, английская версия** — Commission/PartnerAmount, `PartnerPayoutJob`, `/payouts`, отчёты ФТ-8.6–8.8, `Localization`, Accept-Language, поля `*En`, Currencies + `approxPrices`, курс в брони, PhoneNumbers. *Результат:* каталог с `Accept-Language: en` → английские названия и цены ≈ USD/RUB/EUR.
 - [x] **13. Docker** — multi-stage Dockerfile, `.dockerignore`, `docker-compose.yml` (postgres:19, volume `/var/lib/postgresql`, healthcheck), `.env.example`. *Результат:* `docker compose up --build` поднимает весь проект.
 - [x] **14. Подготовка к деплою** — `deploy/nginx.conf`, README (запуск, логины, бэкап `pg_dump`, деплой по 11.3). Сам деплой не выполняется.
-- [ ] **Финал** — прогон чек-листов 10.2 и 12.9 (кроме пунктов про сервер/домен), отчёт.
+- [x] **Финал** — прогон чек-листов 10.2 и 12.9 (кроме пунктов про сервер/домен), отчёт.
 
 ## Структура решения
 
