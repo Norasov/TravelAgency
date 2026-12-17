@@ -1,0 +1,31 @@
+import { Compass } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { ButtonLink } from '@/components/ui/Button';
+
+/** Экран, который появится на одном из следующих этапов Ф-2…Ф-8. */
+export function SoonPage({ dark }: { dark?: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <div className={dark ? '' : 'mx-auto max-w-7xl px-page-margin py-section'}>
+      <div className={`flex max-w-3xl flex-col items-start gap-4 rounded-pill border p-8 ${dark ? 'border-dark-outline-variant bg-dark-surface-container-low' : 'border-white/20 bg-white/10'}`}>
+        <Compass className="size-8 text-ice-blue" strokeWidth={1.75} aria-hidden />
+        <h1 className="font-headline text-headline-md uppercase">{t('pages.soon')}</h1>
+        <p className="font-body text-body-lg text-sky-light">{t('pages.soonText')}</p>
+        <ButtonLink to="/">{t('pages.toHome')}</ButtonLink>
+      </div>
+    </div>
+  );
+}
+
+export function NotFoundPage() {
+  const { t } = useTranslation();
+  return (
+    <div className="mx-auto max-w-7xl px-page-margin py-section">
+      <h1 className="font-headline text-headline-lg uppercase">{t('errors.notFound')}</h1>
+      <p className="mt-3 max-w-prose font-body text-body-lg text-sky-light">{t('pages.notFoundText')}</p>
+      <ButtonLink to="/" className="mt-6">
+        {t('pages.toHome')}
+      </ButtonLink>
+    </div>
+  );
+}

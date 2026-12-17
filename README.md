@@ -200,3 +200,15 @@ deploy/nginx.conf                 reverse proxy для сервера
 | Выплаты партнёрам за прошлый месяц | 1-го числа в 03:00 |
 
 Cron и бизнес-даты считаются по часовому поясу агентства (`Localization:TimeZone`, Asia/Dushanbe); в базе время хранится в UTC.
+
+## Фронтенд (web/)
+
+Сайт для компьютера на React + TypeScript + Vite. Нужен Node.js 22+ и запущенный backend на http://localhost:5000.
+
+```
+cd web
+npm install
+npm run dev        # http://localhost:5173, /api проксируется в backend
+npm run api:types  # обновить типы из Swagger
+npx playwright test
+```

@@ -1,0 +1,121 @@
+@import 'tailwindcss';
+@config '../tailwind.config.ts';
+
+/* Шрифты из проекта (ТЗ 7.2, 11.2): только нужные начертания и наборы cyrillic, cyrillic-ext, latin; font-display: swap. */
+@import '@fontsource/unbounded/cyrillic-600.css';
+@import '@fontsource/unbounded/cyrillic-ext-600.css';
+@import '@fontsource/unbounded/latin-600.css';
+@import '@fontsource/unbounded/cyrillic-700.css';
+@import '@fontsource/unbounded/cyrillic-ext-700.css';
+@import '@fontsource/unbounded/latin-700.css';
+@import '@fontsource/golos-text/cyrillic-400.css';
+@import '@fontsource/golos-text/cyrillic-ext-400.css';
+@import '@fontsource/golos-text/latin-400.css';
+@import '@fontsource/golos-text/cyrillic-500.css';
+@import '@fontsource/golos-text/cyrillic-ext-500.css';
+@import '@fontsource/golos-text/latin-500.css';
+@import '@fontsource/golos-text/cyrillic-600.css';
+@import '@fontsource/golos-text/cyrillic-ext-600.css';
+@import '@fontsource/golos-text/latin-600.css';
+
+@layer base {
+  html {
+    /* Только компьютерная вёрстка: уже 1280 px — горизонтальная прокрутка, ничего не налезает (ТЗ 1.2). */
+    min-width: 1280px;
+    background-color: #102c54;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-lapis text-on-lapis font-body text-body-md;
+  }
+
+  /* Видимый фокус с клавиатуры — кольцо sky-accent (ТЗ 3.2, 11.3). */
+  :focus-visible {
+    outline: 2px solid #38c6d9;
+    outline-offset: 2px;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Появление элементов первого экрана: снизу на 20 px за 0,4 с с шагом 0,1 с (ТЗ 11.6). */
+  .rise-in {
+    animation: rise-in 400ms cubic-bezier(0.2, 0, 0, 1) both;
+    animation-delay: calc(var(--rise-step, 0) * 100ms);
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, #dce7f0 0%, #e5eef5 50%, #dce7f0 100%);
+    background-size: 200% 100%;
+    animation: skeleton 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes skeleton {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* «Уменьшение движения»: всё сразу в готовом виде (ТЗ 6.5, 11.6). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Появление меню и окон — 240 мс, исчезновение — 160 мс (ТЗ 11.6). */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes menu-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}

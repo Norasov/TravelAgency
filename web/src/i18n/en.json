@@ -1,0 +1,177 @@
+{
+  "meta": {
+    "title": "TravelAgency — From Dushanbe to the Roof of the World"
+  },
+  "brand": {
+    "name": "TravelAgency",
+    "country": "TravelAgency · Tajikistan",
+    "address": "48 Rudaki Ave, Dushanbe"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "tours": "Tours",
+    "weekend": "Weekend trips",
+    "stays": "Guesthouses",
+    "becomePartner": "Become a partner",
+    "login": "Sign in",
+    "skipToContent": "Skip to content"
+  },
+  "language": {
+    "label": "Site language",
+    "tg": "Тоҷикӣ",
+    "ru": "Русский",
+    "en": "English"
+  },
+  "currency": {
+    "label": "Price currency",
+    "TJS": "Tajik somoni",
+    "USD": "US dollar",
+    "RUB": "Russian ruble",
+    "EUR": "Euro",
+    "short": {
+      "TJS": "TJS",
+      "USD": "$ USD",
+      "RUB": "₽ RUB",
+      "EUR": "€ EUR"
+    },
+    "note": "You always pay in somoni. Other currencies are shown for reference at the National Bank rate",
+    "approxHint": "Paid in somoni at the rate on the booking day"
+  },
+  "money": {
+    "somoniLong": "TJS {{amount}}",
+    "from": "from {{price}}",
+    "perNight": "{{price}} per night"
+  },
+  "hero": {
+    "title": "From Dushanbe to the Roof of the World",
+    "subtitle": "Weekend lakes, the Pamir Highway and guesthouses with local families.",
+    "imageAlt": "The Pamir Highway among the snowy mountains of Tajikistan"
+  },
+  "search": {
+    "label": "Trip search",
+    "where": "Where",
+    "wherePlaceholder": "Iskanderkul, Khorog, Pamirs",
+    "when": "When",
+    "whenPlaceholder": "Any dates",
+    "who": "Travellers",
+    "submit": "Find a trip",
+    "adults_one": "{{count}} adult",
+    "adults_other": "{{count}} adults",
+    "children_one": "{{count}} child",
+    "children_other": "{{count}} children",
+    "adultsTitle": "Adults",
+    "adultsHint": "12 and older",
+    "childrenTitle": "Children",
+    "childrenHint": "under 12",
+    "decrease": "Fewer: {{what}}",
+    "increase": "More: {{what}}",
+    "done": "Done"
+  },
+  "dateRange": {
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "clear": "Clear",
+    "done": "Done",
+    "pickEnd": "Pick the return date"
+  },
+  "profile": {
+    "title": "Pamir Highway elevation profile",
+    "route": "M41 · 1,250 km",
+    "meters": "{{value}} m",
+    "dushanbe": "Dushanbe",
+    "khorog": "Khorog",
+    "murghab": "Murghab",
+    "akBaital": "Ak-Baital",
+    "summary": "Elevations along the Pamir Highway: Dushanbe 800 m, Khorog 2,200 m, Murghab 3,650 m, Ak-Baital Pass 4,655 m."
+  },
+  "weekend": {
+    "title": "Weekend trips from Dushanbe",
+    "subtitle": "Leave on Saturday morning by 4×4, back on Sunday evening.",
+    "all": "All routes",
+    "empty": "No trips for the coming weekend yet — see all tours in Tajikistan."
+  },
+  "stays": {
+    "title": "Stay with a Pamiri family",
+    "subtitle": "Verified homes with a warm takhta, home-cooked dinner and direct contact with hosts in Khorog, Langar and Murghab.",
+    "choose": "Choose a home",
+    "host": "Host — {{name}}",
+    "breakfast": "Breakfast included",
+    "noBreakfast": "No breakfast",
+    "empty": "No homes available yet — check back later."
+  },
+  "tour": {
+    "seatsLeft_one": "{{count}} seat left",
+    "seatsLeft_other": "{{count}} seats left",
+    "noSeats": "Sold out",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "altitude": "Elevation {{value}} m",
+    "guideLabel": "Guide or organiser"
+  },
+  "steps": {
+    "title": "Book in three steps",
+    "s1Title": "Pick a trip or a home",
+    "s1Text": "See the exact number of free seats in the car or rooms with the family.",
+    "s2Title": "Book online",
+    "s2Text": "A clear price in somoni for adults and children, with no hidden fees.",
+    "s3Title": "Travel with your phone",
+    "s3Text": "The Dushanbe meeting point, your voucher and the driver's WhatsApp arrive at once."
+  },
+  "customRoute": {
+    "title": "Your own Pamir route",
+    "text": "Travelling with friends, family from abroad or colleagues? We will match a 4×4, a guide and stays to your dates.",
+    "name": "Name",
+    "phone": "Phone or WhatsApp",
+    "phonePlaceholder": "93 000 00 00",
+    "submit": "Send request",
+    "sending": "Sending…",
+    "sent": "Request sent. A manager will call or message you on WhatsApp within one working day.",
+    "nameRequired": "Tell us how to address you",
+    "phoneRequired": "Add a phone number so we can reach you",
+    "phoneInvalid": "Check the number: Tajikistan needs 9 digits after +992",
+    "country": "Phone country"
+  },
+  "footer": {
+    "cancellation": "Cancellation policy",
+    "contacts": "Contacts"
+  },
+  "errors": {
+    "generic": "Something went wrong, please try again",
+    "retry": "Retry",
+    "network": "No connection to the server",
+    "session": "Your session has ended, please sign in again",
+    "forbidden": "No access",
+    "notFound": "Not found",
+    "otherDates": "Show other dates"
+  },
+  "status": {
+    "New": "Awaiting deposit",
+    "Confirmed": "Confirmed",
+    "Paid": "Paid",
+    "Completed": "Completed",
+    "Cancelled": "Cancelled",
+    "Expired": "Expired"
+  },
+  "pages": {
+    "soon": "This section arrives in the next stage",
+    "soonText": "For now, go back to the home page and look at weekend trips.",
+    "toHome": "Home page",
+    "notFoundText": "There is no such page. Check the address or start from the home page."
+  },
+  "layout": {
+    "account": "My account",
+    "staff": "Staff panel",
+    "partner": "Partner account",
+    "bookings": "My bookings",
+    "profile": "Profile",
+    "desk": "Desk",
+    "clients": "Clients",
+    "tours": "Tours and departures",
+    "staffBookings": "Bookings",
+    "debtors": "Debtors",
+    "partnerHome": "Home",
+    "partnerStays": "Guesthouses",
+    "payouts": "Payouts",
+    "admin": "Administration"
+  }
+}
