@@ -20,6 +20,7 @@ public class BookingLifecycleService(
     IBookingWorkflow workflow,
     INotificationService notifications,
     IBookingCancellationService cancellation,
+    IGuesthouseBookingService guesthouseBookings,
     IOptions<BookingOptions> bookingOptions,
     IOptions<LocalizationOptions> localization,
     ILogger<BookingLifecycleService> logger) : IBookingLifecycleService
@@ -57,7 +58,8 @@ public class BookingLifecycleService(
             logger.LogInformation("Бронь {BookingNumber} аннулирована: срок предоплаты истёк", booking.Number);
             count++;
         }
-        return count;
+        // ФТ-13.7: брони гостевых домов истекают через 24 часа тем же фоновым процессом.
+        return count + await guesthouseBookings.ExpireOverdueAsync(ct);
     }
 
     public async Task<int> CompleteFinishedAsync(CancellationToken ct)
@@ -86,7 +88,8 @@ public class BookingLifecycleService(
             await transaction.CommitAsync(ct);
             count++;
         }
-        return count;
+        // ФТ-13.9: запрос BookingCompletionJob расширен на GuesthouseBookings.
+        return count + await guesthouseBookings.CompleteFinishedAsync(ct);
     }
 
     public async Task<DepartureStatusResult> UpdateDepartureStatusesAsync(CancellationToken ct)

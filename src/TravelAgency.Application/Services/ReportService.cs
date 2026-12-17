@@ -41,7 +41,7 @@ public class ReportService(IAppDbContext db, IDateTimeProvider clock, IOptions<B
             .ToListAsync(ct);
 
         var payments = await db.Payments.AsNoTracking()
-            .Where(p => p.PaidAt >= fromUtc && p.PaidAt < toUtc)
+            .Where(p => p.BookingId != null && p.PaidAt >= fromUtc && p.PaidAt < toUtc)
             .GroupBy(p => p.Type)
             .Select(g => new { Type = g.Key, Sum = g.Sum(p => p.Amount) })
             .ToListAsync(ct);

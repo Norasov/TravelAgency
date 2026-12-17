@@ -96,6 +96,8 @@ public static class DbInitializer
         }
         var home = provider.GetRequiredService<IOptions<LocalizationOptions>>().Value.HomeCountry;
         await new DomesticDemoSeeder(db, clock, logger).SeedAsync(home, partnerUsers, cancellationToken);
+        await new GuesthouseDemoSeeder(db, clock, provider.GetRequiredService<IOptions<PenaltyOptions>>().Value, logger)
+            .SeedAsync(cancellationToken);
     }
 
     private static async Task<AppUser> EnsureUserAsync(UserManager<AppUser> userManager, ILogger logger,

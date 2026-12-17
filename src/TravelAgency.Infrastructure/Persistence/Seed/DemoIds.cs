@@ -49,3 +49,18 @@ public static class DomesticDemoIds
     /// <summary>Тур партнёра на модерации (не виден в каталоге).</summary>
     public static readonly Guid TourPendingModeration = Guid.Parse("80000000-0000-0000-0000-000000000010");
 }
+
+/// <summary>Постоянные Id гостевых домов (12.9) для TravelAgency.http.</summary>
+public static class GuesthouseDemoIds
+{
+    /// <summary>«Искандер Гест», Искандеркуль — пример 2 из 12.6.</summary>
+    public static readonly Guid Iskander = Guid.Parse("90000000-0000-0000-0000-000000000008");
+    /// <summary>Двухместная комната «Искандер Гест»: 250 сомони за ночь, 3 комнаты.</summary>
+    public static readonly Guid IskanderDouble = Guid.Parse("91000000-0000-0000-0000-000000000081");
+    /// <summary>«Чорбог», Хорог.</summary>
+    public static readonly Guid Chorbog = Guid.Parse("90000000-0000-0000-0000-000000000003");
+    /// <summary>«Люкс» в «Чорбог» — единственная комната: проверка «последняя комната — 201 и 409».</summary>
+    public static readonly Guid ChorbogLux = Guid.Parse("91000000-0000-0000-0000-000000000032");
+    /// <summary>Дом партнёра в статусе Pending — не виден в каталоге.</summary>
+    public static readonly Guid PendingHouse = Guid.Parse("90000000-0000-0000-0000-000000000005");
+}

@@ -15,7 +15,7 @@ public class NotificationService(IEmailQueue queue, ILogger<NotificationService>
             $"""
              Здравствуйте, {i.ClientName}!
 
-             Бронь {i.Number} на тур «{i.TourTitle}» ({D(i.StartDate)} — {D(i.EndDate)}) создана.
+             Бронь {i.Number} на {i.ObjectKind} «{i.TourTitle}» ({D(i.StartDate)} — {D(i.EndDate)}) создана.
              Стоимость: {M(i.Total)} {Currency}.
              Предоплата {M(i.Prepayment)} {Currency} — внесите её до {i.ExpiresAt.ToString("dd.MM.yyyy HH:mm", Ru)} (UTC), иначе бронь будет аннулирована.
              """, ct);
@@ -34,7 +34,7 @@ public class NotificationService(IEmailQueue queue, ILogger<NotificationService>
             $"""
              Здравствуйте, {i.ClientName}!
 
-             Бронь {i.Number} на тур «{i.TourTitle}» оплачена полностью: {M(i.Total)} {Currency}. Хорошей поездки!
+             Бронь {i.Number} на {i.ObjectKind} «{i.TourTitle}» оплачена полностью: {M(i.Total)} {Currency}. Хорошей поездки!
              {extra}
              """, ct);
 
@@ -43,7 +43,7 @@ public class NotificationService(IEmailQueue queue, ILogger<NotificationService>
             $"""
              Здравствуйте, {i.ClientName}!
 
-             Бронь {i.Number} на тур «{i.TourTitle}» отменена. Причина: {reason}.
+             Бронь {i.Number} на {i.ObjectKind} «{i.TourTitle}» отменена. Причина: {reason}.
              Штраф: {M(penalty)} {Currency}. К возврату: {M(refund)} {Currency}.
              """, ct);
 

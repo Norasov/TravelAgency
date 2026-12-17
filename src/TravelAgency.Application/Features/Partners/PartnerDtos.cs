@@ -103,6 +103,8 @@ public class PartnerBookingDto
 
 public class PartnerBookingFilter : PagedFilter
 {
+    /// <summary>Tour или Guesthouse; пусто — оба вида.</summary>
+    [RegularExpression("(?i)^(tour|guesthouse)$", ErrorMessage = "Kind — Tour или Guesthouse")] public string? Kind { get; set; }
     public BookingStatus? Status { get; set; }
     public DateOnly? DateFrom { get; set; }
     public DateOnly? DateTo { get; set; }

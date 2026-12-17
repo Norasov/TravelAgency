@@ -11,4 +11,5 @@ public record BookingEmailInfo(
     decimal Total,
     decimal Paid,
     decimal Prepayment,
-    DateTime ExpiresAt);
+    DateTime ExpiresAt,
+    string ObjectKind = "тур");
