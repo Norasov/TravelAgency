@@ -14,4 +14,10 @@ public interface ICurrentUser
 
     /// <summary>Карточка клиента из claim ClientId (роль Client), иначе null.</summary>
     Guid? ClientId { get; }
+
+    /// <summary>Id партнёра из claim PartnerId (роль Partner), иначе null.</summary>
+    Guid? PartnerId { get; }
+
+    /// <summary>Партнёр со статусом Approved в токене.</summary>
+    bool IsApprovedPartner { get; }
 }

@@ -141,6 +141,10 @@ public class BookingDto
     public decimal PaidAmount { get; set; }
     public decimal DebtAmount { get; set; }
     public decimal PenaltyAmount { get; set; }
+    /// <summary>Процент комиссии агентства на момент брони; 100 — тур агентства (12.6).</summary>
+    public decimal? CommissionPercent { get; set; }
+    public decimal? CommissionAmount { get; set; }
+    public decimal? PartnerAmount { get; set; }
     public DateTime ExpiresAt { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? ConfirmedAt { get; set; }

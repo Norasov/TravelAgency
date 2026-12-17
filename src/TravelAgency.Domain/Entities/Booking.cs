@@ -30,6 +30,12 @@ public class Booking
     public decimal PrepaymentAmount { get; set; }
     public decimal PaidAmount { get; set; }
     public decimal PenaltyAmount { get; set; }
+    /// <summary>Процент комиссии агентства на момент брони (DECISIONS п. 9): 100% для тура агентства.</summary>
+    public decimal CommissionPercent { get; set; }
+    /// <summary>Доля агентства: round(Total × %) или round(Penalty × %) после отмены.</summary>
+    public decimal CommissionAmount { get; set; }
+    /// <summary>Доля партнёра: Total − Commission (Penalty − Commission после отмены).</summary>
+    public decimal PartnerAmount { get; set; }
 
     public DateTime ExpiresAt { get; set; }
     public DateTime CreatedAt { get; set; }

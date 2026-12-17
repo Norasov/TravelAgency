@@ -56,6 +56,9 @@ public class CurrentUserDto
     public List<string> Roles { get; set; } = [];
     /// <summary>Карточка клиента (для роли Client).</summary>
     public Guid? ClientId { get; set; }
+    /// <summary>Анкета партнёра (для роли Partner).</summary>
+    public Guid? PartnerId { get; set; }
+    public Domain.Enums.PartnerStatus? PartnerStatus { get; set; }
 }
 
 public class AuthResultDto

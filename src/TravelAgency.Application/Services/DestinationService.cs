@@ -12,7 +12,8 @@ using TravelAgency.Domain.Entities;
 
 namespace TravelAgency.Application.Services;
 
-public class DestinationService(IAppDbContext db, IMapper mapper, IAppCache cache, IDateTimeProvider clock, ILogger<DestinationService> logger)
+public class DestinationService(IAppDbContext db, IMapper mapper, IAppCache cache, IDateTimeProvider clock,
+    Microsoft.Extensions.Options.IOptions<Options.LocalizationOptions> home, ILogger<DestinationService> logger)
     : IDestinationService
 {
     public async Task<GenericResponse<List<DestinationListItemDto>>> GetAllAsync(CancellationToken ct)
@@ -43,9 +44,10 @@ public class DestinationService(IAppDbContext db, IMapper mapper, IAppCache cach
             .ToListAsync(ct);
 
         dto.Tours = (await db.Tours.AsNoTracking()
-                .Where(t => t.DestinationId == id && t.IsActive)
+                .Where(t => t.DestinationId == id)
+                .Where(TourRules.PubliclyVisible)
                 .OrderBy(t => t.BasePrice)
-                .Select(TourProjections.ToListItem(clock.Today))
+                .Select(TourProjections.ToListItem(clock.Today, home.Value.HomeCountry))
                 .ToListAsync(ct))
             .RoundPrices();
 

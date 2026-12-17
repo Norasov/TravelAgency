@@ -7,6 +7,7 @@ using TravelAgency.Application.Common;
 using TravelAgency.Application.Common.Responses;
 using TravelAgency.Application.Features.Bookings;
 using TravelAgency.Application.Features.Departures;
+using TravelAgency.Application.Features.Tours;
 using TravelAgency.Application.Options;
 using TravelAgency.Domain.Entities;
 using TravelAgency.Domain.Enums;
@@ -22,10 +23,14 @@ public class BookingCancellationService(
     IBookingAccess access,
     BookingRules rules,
     IBookingWorkflow workflow,
+    ICurrentUser currentUser,
+    INotificationService notifications,
     IOptions<PenaltyOptions> penaltyOptions,
+    IOptions<LocalizationOptions> localization,
     ILogger<BookingCancellationService> logger) : IBookingCancellationService
 {
     private readonly PenaltyPolicy _policy = new(penaltyOptions.Value);
+    private readonly string _home = localization.Value.HomeCountry;
 
     public async Task<GenericResponse<CancelBookingResultDto>> CancelBookingAsync(Guid bookingId, CancelBookingDto dto, CancellationToken ct)
     {
@@ -43,8 +48,10 @@ public class BookingCancellationService(
         }
 
         var daysBefore = rules.DaysBefore(booking.TourDeparture!.StartDate);
+        // Таблица штрафов: внутренний тур — Penalties:Domestic (ФТ-12.6), иначе Foreign (6.2).
+        var isDomestic = await db.Tours.Where(t => t.Id == booking.TourDeparture.TourId).AnyAsync(TourRules.Domestic(_home), ct);
         // Бронь в статусе New отменяется без штрафа (6.2).
-        var result = _policy.Calculate(PenaltyKind.Foreign, daysBefore, booking.TotalAmount, booking.PaidAmount,
+        var result = _policy.Calculate(isDomestic ? PenaltyKind.Domestic : PenaltyKind.Foreign, daysBefore, booking.TotalAmount, booking.PaidAmount,
             noPenalty: booking.Status == BookingStatus.New);
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -74,8 +81,12 @@ public class BookingCancellationService(
 
     public async Task<GenericResponse<DepartureDto>> CancelDepartureAsync(Guid departureId, CancelDepartureDto dto, CancellationToken ct)
     {
-        var departure = await db.TourDepartures.AsNoTracking().FirstOrDefaultAsync(d => d.Id == departureId, ct);
-        if (departure is null)
+        var departure = await db.TourDepartures.AsNoTracking()
+            .Where(d => d.Id == departureId)
+            .Select(d => new { d.Status, d.Tour!.PartnerId })
+            .FirstOrDefaultAsync(ct);
+        // Партнёр отменяет только свой выезд (DECISIONS п. 23); чужой — 404.
+        if (departure is null || (!currentUser.IsStaff && (departure.PartnerId is null || departure.PartnerId != currentUser.PartnerId)))
         {
             return GenericResponse<DepartureDto>.NotFound("Выезд не найден");
         }
@@ -84,7 +95,8 @@ public class BookingCancellationService(
             return GenericResponse<DepartureDto>.Conflict($"Выезд в статусе {departure.Status} отменить нельзя");
         }
 
-        var cancelled = await CancelDepartureCoreAsync(departureId, dto.Reason, access.UserId, ct);
+        var who = currentUser.IsStaff ? "агентством" : "партнёром";
+        var cancelled = await CancelDepartureCoreAsync(departureId, dto.Reason, who, access.UserId, ct);
 
         var result = await db.TourDepartures.AsNoTracking()
             .Where(d => d.Id == departureId)
@@ -100,10 +112,13 @@ public class BookingCancellationService(
     }
 
     public Task<int> CancelDepartureBySystemAsync(Guid departureId, string reason, CancellationToken ct) =>
-        CancelDepartureCoreAsync(departureId, reason, null, ct);
+        CancelDepartureCoreAsync(departureId, reason, "агентством", null, ct);
 
-    /// <summary>Все активные брони → Cancelled без штрафа, возврат всего оплаченного, выезд → Cancelled.</summary>
-    private async Task<int> CancelDepartureCoreAsync(Guid departureId, string reason, Guid? userId, CancellationToken ct)
+    /// <summary>
+    /// Все активные брони → Cancelled без штрафа, возврат всего оплаченного, выезд → Cancelled (ФТ-4.6).
+    /// Доли агентства и партнёра — 0: штрафа нет (12.6). Письма клиентам и партнёру (ФТ-12.5).
+    /// </summary>
+    private async Task<int> CancelDepartureCoreAsync(Guid departureId, string reason, string who, Guid? userId, CancellationToken ct)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
 
@@ -115,8 +130,8 @@ public class BookingCancellationService(
         foreach (var booking in bookings)
         {
             var result = new PenaltyResult(0m, 0m, booking.PaidAmount);
-            ApplyCancellation(booking, result, $"Выезд отменён агентством: {reason}",
-                $"Отмена выезда агентством: без штрафа, возврат {result.Refund}", userId);
+            ApplyCancellation(booking, result, $"Выезд отменён {who}: {reason}",
+                $"Отмена выезда {who}: без штрафа, возврат {result.Refund}", userId);
         }
 
         await db.TourDepartures
@@ -133,6 +148,21 @@ public class BookingCancellationService(
         {
             await workflow.SendStatusEmailAsync(booking.Id, ct);
         }
+
+        var partner = await db.TourDepartures.AsNoTracking()
+            .Where(d => d.Id == departureId && d.Tour!.PartnerId != null)
+            .Select(d => new
+            {
+                Email = db.Users.Where(u => u.Id == d.Tour!.Partner!.UserId).Select(u => u.Email).FirstOrDefault(),
+                d.Tour!.Title, d.StartDate
+            })
+            .FirstOrDefaultAsync(ct);
+        if (partner is not null)
+        {
+            await notifications.SendAsync(partner.Email, $"Выезд «{partner.Title}» {partner.StartDate:dd.MM.yyyy} отменён",
+                $"Выезд тура «{partner.Title}» на {partner.StartDate:dd.MM.yyyy} отменён {who}. Причина: {reason}.\n" +
+                $"Отменено броней: {bookings.Count}. Клиентам возвращена вся оплата.", ct);
+        }
         return bookings.Count;
     }
 
@@ -140,6 +170,8 @@ public class BookingCancellationService(
     {
         workflow.ChangeStatus(booking, BookingStatus.Cancelled, historyComment, userId ?? access.UserId);
         booking.PenaltyAmount = result.Penalty;
+        // Доли от штрафа (12.6); при отмене агентством или партнёром штраф 0 — обе доли 0.
+        (booking.CommissionAmount, booking.PartnerAmount) = Commission.Split(result.Penalty, booking.CommissionPercent);
         booking.CancelReason = reason;
 
         if (result.Refund > 0)

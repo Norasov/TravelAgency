@@ -10,13 +10,16 @@ public class BookingCompletionJob(IBookingLifecycleService lifecycle, ILogger<Bo
         $"завершено броней: {await lifecycle.CompleteFinishedAsync(ct)}";
 }
 
-/// <summary>Каждый день в 02:10: выезд за 3 дня до начала → Closed, после EndDate → Completed.</summary>
+/// <summary>
+/// Каждый день в 02:10: выезд за 3 дня до начала (внутренний — за 1 день) → Closed, после EndDate → Completed;
+/// недобор до MinParticipants за 2 дня → отмена выезда (ФТ-12.5).
+/// </summary>
 public class DepartureStatusJob(IBookingLifecycleService lifecycle, ILogger<DepartureStatusJob> logger) : JobBase(logger)
 {
     protected override async Task<string> RunAsync(CancellationToken ct)
     {
-        var (closed, completed) = await lifecycle.UpdateDepartureStatusesAsync(ct);
-        return $"закрыто выездов: {closed}, завершено: {completed}";
+        var r = await lifecycle.UpdateDepartureStatusesAsync(ct);
+        return $"закрыто выездов: {r.Closed}, завершено: {r.Completed}, отменено из-за недобора группы: {r.CancelledUnderfilled}";
     }
 }
 

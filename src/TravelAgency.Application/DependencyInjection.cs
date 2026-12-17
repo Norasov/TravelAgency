@@ -48,6 +48,7 @@ public static class DependencyInjection
         services.AddScoped<IReportService, ReportService>();
         services.Configure<AuthOptions>(configuration.GetSection(AuthOptions.SectionName));
         services.AddScoped<IUserService, UserService>();
+        services.AddScoped<IPartnerService, PartnerService>();
         services.AddMemoryCache();
         services.Configure<CacheOptions>(configuration.GetSection(CacheOptions.SectionName));
         services.AddSingleton<IAppCache, AppCache>();

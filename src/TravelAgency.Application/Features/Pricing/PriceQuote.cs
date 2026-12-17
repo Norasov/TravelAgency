@@ -24,7 +24,10 @@ public record DepartureSnapshot(
     bool IsDomestic,
     decimal BasePriceOriginal,
     string BasePriceCurrency,
-    decimal ExchangeRate);
+    decimal ExchangeRate,
+    Guid? PartnerId = null,
+    decimal CommissionPercent = 100m,
+    string? MeetingPoint = null);
 
 /// <summary>Результат расчёта: либо ошибка с кодом, либо разбивка и снимок выезда.</summary>
 public record PriceQuote(PriceBreakdown? Breakdown, DepartureSnapshot? Departure, string? Error, int ErrorCode)

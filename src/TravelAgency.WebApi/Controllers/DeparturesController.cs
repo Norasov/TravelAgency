@@ -9,12 +9,12 @@ using TravelAgency.Application.Features.Departures;
 namespace TravelAgency.WebApi.Controllers;
 
 /// <summary>Выезды туров.</summary>
-[Authorize(Policy = Policies.ActiveStaffOnly)]
+[Authorize(Policy = Policies.StaffOrApprovedPartner)]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/departures")]
 public class DeparturesController(IDepartureService departures, IBookingCancellationService cancellation) : ApiControllerBase
 {
-    /// <summary>Отмена выезда (Manager): все активные брони → Cancelled без штрафа, полный возврат, письма клиентам.</summary>
+    /// <summary>Отмена выезда (Manager или партнёр — свой выезд): все активные брони → Cancelled без штрафа, полный возврат, письма клиентам и партнёру.</summary>
     [HttpPost("{id:guid}/cancel")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status404NotFound)]
@@ -22,7 +22,7 @@ public class DeparturesController(IDepartureService departures, IBookingCancella
     public async Task<ActionResult<GenericResponse<DepartureDto>>> Cancel(Guid id, CancelDepartureDto dto, CancellationToken ct) =>
         Reply(await cancellation.CancelDepartureAsync(id, dto, ct));
 
-    /// <summary>Изменить число мест и сезонный коэффициент (Manager). Места нельзя уменьшить ниже забронированных — 409.</summary>
+    /// <summary>Изменить число мест и сезонный коэффициент (Manager или партнёр — свой выезд). Места нельзя уменьшить ниже забронированных — 409.</summary>
     [HttpPut("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status404NotFound)]

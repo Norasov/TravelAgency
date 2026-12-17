@@ -10,6 +10,7 @@ using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Application.Common.Responses;
 using TravelAgency.Application.Features.Auth;
 using TravelAgency.Application.Features.Clients;
+using TravelAgency.Application.Features.Partners;
 using TravelAgency.Application.Identity;
 using TravelAgency.Application.Options;
 
@@ -25,6 +26,7 @@ public class AuthService(
     SignInManager<AppUser> signInManager,
     IJwtTokenService tokens,
     IClientService clients,
+    IPartnerService partners,
     INotificationService notifications,
     ICurrentUser currentUser,
     IDateTimeProvider clock,
@@ -85,6 +87,66 @@ public class AuthService(
 
         logger.LogInformation("Зарегистрирован клиент {UserId}, карточка {ClientId}", user.Id, client.Id);
         return GenericResponse<AuthResultDto>.Created(await IssueAsync(user, ct), "Регистрация прошла успешно");
+    }
+
+    /// <summary>
+    /// ФТ-11.1: пользователь с ролью Partner + анкета Partners со статусом Pending в одной транзакции.
+    /// Admin получает письмо о новой заявке. Возвращает JWT: Pending-партнёр может заполнять профиль.
+    /// </summary>
+    public async Task<GenericResponse<AuthResultDto>> RegisterPartnerAsync(RegisterPartnerDto dto, CancellationToken ct)
+    {
+        var email = dto.Email.Trim().ToLowerInvariant();
+        var (partner, errors) = await partners.PrepareNewAsync(dto, ct);
+        if (await userManager.FindByEmailAsync(email) is not null)
+        {
+            errors.Add("Пользователь с таким email уже зарегистрирован");
+            partner = null;
+        }
+        if (partner is null)
+        {
+            return GenericResponse<AuthResultDto>.Fail("Ошибка регистрации", 400, errors.Distinct());
+        }
+
+        var user = new AppUser
+        {
+            Id = Guid.NewGuid(),
+            UserName = email,
+            Email = email,
+            FullName = dto.FullName.Trim(),
+            PhoneNumber = partner.Phone,
+            IsActive = true,
+            CreatedAt = clock.UtcNow
+        };
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var created = await userManager.CreateAsync(user, dto.Password);
+        if (!created.Succeeded)
+        {
+            return GenericResponse<AuthResultDto>.Fail("Ошибка регистрации", 400, IdentityErrors.Translate(created.Errors));
+        }
+        var role = await userManager.AddToRoleAsync(user, Roles.Partner);
+        if (!role.Succeeded)
+        {
+            return GenericResponse<AuthResultDto>.Fail("Ошибка регистрации", 400, IdentityErrors.Translate(role.Errors));
+        }
+
+        partner.UserId = user.Id;
+        db.Partners.Add(partner);
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        logger.LogInformation("Зарегистрирован партнёр {PartnerId} ({Type}), пользователь {UserId}", partner.Id, partner.Type, user.Id);
+        var admins = await (from ur in db.UserRoles
+                            join r in db.Roles on ur.RoleId equals r.Id
+                            join u in db.Users on ur.UserId equals u.Id
+                            where r.Name == Roles.Admin && u.IsActive
+                            select u.Email).ToListAsync(ct);
+        foreach (var adminEmail in admins)
+        {
+            await notifications.SendAsync(adminEmail, "Новая заявка партнёра",
+                $"Зарегистрирован партнёр «{partner.CompanyName}» ({partner.Type}). Анкета ждёт одобрения: PATCH /api/v1/partners/{partner.Id}/status.", ct);
+        }
+        return GenericResponse<AuthResultDto>.Created(await IssueAsync(user, ct), "Заявка партнёра принята и ждёт одобрения");
     }
 
     public async Task<GenericResponse<AuthResultDto>> LoginAsync(LoginDto dto, CancellationToken ct)
@@ -185,6 +247,11 @@ public class AuthService(
         {
             extra.Add(new Claim(AppClaims.ClientId, clientId.ToString()));
         }
+        if (dto.PartnerId is { } partnerId)
+        {
+            extra.Add(new Claim(AppClaims.PartnerId, partnerId.ToString()));
+            extra.Add(new Claim(AppClaims.PartnerStatus, dto.PartnerStatus.ToString()!));
+        }
         var token = tokens.CreateToken(user, roles, extra);
         return new AuthResultDto { Token = token.Token, ExpiresAt = token.ExpiresAt, User = dto };
     }
@@ -195,6 +262,9 @@ public class AuthService(
         Guid? clientId = list.Contains(Roles.Client)
             ? await db.Clients.AsNoTracking().Where(c => c.UserId == user.Id).Select(c => (Guid?)c.Id).FirstOrDefaultAsync(ct)
             : null;
+        var partner = list.Contains(Roles.Partner)
+            ? await db.Partners.AsNoTracking().Where(p => p.UserId == user.Id).Select(p => new { p.Id, p.Status }).FirstOrDefaultAsync(ct)
+            : null;
         return new CurrentUserDto
         {
             Id = user.Id,
@@ -202,7 +272,9 @@ public class AuthService(
             FullName = user.FullName,
             IsActive = user.IsActive,
             Roles = list,
-            ClientId = clientId
+            ClientId = clientId,
+            PartnerId = partner?.Id,
+            PartnerStatus = partner?.Status
         };
     }
 }

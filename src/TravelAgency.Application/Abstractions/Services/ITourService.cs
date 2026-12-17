@@ -11,6 +11,8 @@ public interface ITourService
     Task<GenericResponse<TourDto>> CreateAsync(CreateTourDto dto, CancellationToken ct);
     Task<GenericResponse<TourDto>> UpdateAsync(Guid id, UpdateTourDto dto, CancellationToken ct);
     Task<GenericResponse> DeleteAsync(Guid id, CancellationToken ct);
+    Task<GenericResponse<TourDto>> ModerateAsync(Guid id, ModerationDto dto, CancellationToken ct);
+    Task<GenericResponse<List<PartnerTourDto>>> GetMyToursAsync(CancellationToken ct);
 }
 
 public interface IDepartureService

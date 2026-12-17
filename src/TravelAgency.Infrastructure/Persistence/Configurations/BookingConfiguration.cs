@@ -14,6 +14,7 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
             t.HasCheckConstraint("CK_Bookings_Adults", "\"AdultsCount\" >= 1");
             t.HasCheckConstraint("CK_Bookings_Children", "\"ChildrenCount\" >= 0 AND \"InfantsCount\" >= 0");
             t.HasCheckConstraint("CK_Bookings_Paid", "\"PaidAmount\" >= 0 AND \"PaidAmount\" <= \"TotalAmount\"");
+            t.HasCheckConstraint("CK_Bookings_Commission", "\"CommissionPercent\" BETWEEN 0 AND 100");
         });
         builder.HasKey(b => b.Id);
         builder.Property(b => b.Number).HasMaxLength(20).IsRequired();
@@ -25,12 +26,13 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
                  {
                      nameof(Booking.BaseAmount), nameof(Booking.MealAmount), nameof(Booking.ServicesAmount),
                      nameof(Booking.DiscountAmount), nameof(Booking.TotalAmount), nameof(Booking.PrepaymentAmount),
-                     nameof(Booking.PaidAmount), nameof(Booking.PenaltyAmount)
+                     nameof(Booking.PaidAmount), nameof(Booking.PenaltyAmount), nameof(Booking.CommissionAmount), nameof(Booking.PartnerAmount)
                  })
         {
             builder.Property(money).HasPrecision(12, 2);
         }
         builder.Property(b => b.DiscountPercent).HasPrecision(5, 2);
+        builder.Property(b => b.CommissionPercent).HasPrecision(5, 2);
         builder.Property(b => b.CancelReason).HasMaxLength(1000);
         builder.Property(b => b.Comment).HasMaxLength(1000);
         builder.Ignore(b => b.SeatsCount);

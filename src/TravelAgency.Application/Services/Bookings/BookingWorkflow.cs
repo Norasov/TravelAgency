@@ -13,6 +13,7 @@ public class BookingWorkflow(
     IAppDbContext db,
     IDateTimeProvider clock,
     INotificationService notifications,
+    IPhoneNumberService phones,
     ILogger<BookingWorkflow> logger) : IBookingWorkflow
 {
     public async Task<bool> ReserveSeatsAsync(Guid departureId, int seats, CancellationToken ct)
@@ -84,7 +85,9 @@ public class BookingWorkflow(
             {
                 x.Status, x.Number, x.TotalAmount, x.PaidAmount, x.PrepaymentAmount, x.PenaltyAmount, x.ExpiresAt, x.CancelReason,
                 x.Client!.Email, ClientName = x.Client.FirstName + " " + x.Client.LastName,
-                x.TourDeparture!.Tour!.Title, x.TourDeparture.StartDate, x.TourDeparture.EndDate
+                x.TourDeparture!.Tour!.Title, x.TourDeparture.StartDate, x.TourDeparture.EndDate,
+                x.TourDeparture.Tour.MeetingPoint,
+                GuidePhone = x.TourDeparture.Tour.Partner != null ? x.TourDeparture.Tour.Partner.Phone : null
             })
             .FirstOrDefaultAsync(ct);
         if (b is null)
@@ -103,7 +106,13 @@ public class BookingWorkflow(
                 await notifications.BookingConfirmedAsync(info, ct);
                 break;
             case BookingStatus.Paid:
-                await notifications.BookingPaidAsync(info, null, ct);
+                // ФТ-12.7: место сбора и телефон гида — только после полной оплаты.
+                var extra = string.Join("\n", new[]
+                {
+                    b.MeetingPoint is null ? null : $"Место сбора: {b.MeetingPoint}.",
+                    b.GuidePhone is null ? null : $"Телефон гида: {phones.Format(b.GuidePhone)}."
+                }.Where(s => s is not null));
+                await notifications.BookingPaidAsync(info, extra.Length == 0 ? null : extra, ct);
                 break;
             case BookingStatus.Cancelled:
                 await notifications.BookingCancelledAsync(info, b.PenaltyAmount,

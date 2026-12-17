@@ -10,4 +10,7 @@ public class LocalizationOptions
 
     /// <summary>Регион номера без кода страны (TJ → +992), ФТ-14.8.</summary>
     public string DefaultPhoneRegion { get; set; } = "TJ";
+
+    /// <summary>Домашняя страна (название в Countries): тур или гостевой дом в ней — внутренний (12.1).</summary>
+    public string HomeCountry { get; set; } = "Таджикистан";
 }

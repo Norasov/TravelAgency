@@ -19,10 +19,13 @@ public class BookingLifecycleService(
     IDateTimeProvider clock,
     IBookingWorkflow workflow,
     INotificationService notifications,
+    IBookingCancellationService cancellation,
     IOptions<BookingOptions> bookingOptions,
+    IOptions<LocalizationOptions> localization,
     ILogger<BookingLifecycleService> logger) : IBookingLifecycleService
 {
     private readonly BookingOptions _options = bookingOptions.Value;
+    private readonly string _home = localization.Value.HomeCountry;
 
     public async Task<int> ExpireOverdueAsync(CancellationToken ct)
     {
@@ -86,21 +89,39 @@ public class BookingLifecycleService(
         return count;
     }
 
-    public async Task<(int Closed, int Completed)> UpdateDepartureStatusesAsync(CancellationToken ct)
+    public async Task<DepartureStatusResult> UpdateDepartureStatusesAsync(CancellationToken ct)
     {
         var today = clock.Today;
-        // «За 3 дня до начала» бронь уже невозможна (DECISIONS п. 20): выезд закрывается, когда дней меньше MinDaysBeforeStart.
+        // «За 3 дня до начала» бронь уже невозможна (DECISIONS п. 20): выезд закрывается, когда дней меньше минимума.
+        // Для внутренних туров минимум — Booking:DomesticMinDaysBeforeStart (ФТ-12.4).
         var closeBefore = today.AddDays(_options.MinDaysBeforeStart);
+        var closeBeforeDomestic = today.AddDays(_options.DomesticMinDaysBeforeStart);
+        var home = _home;
 
         var completed = await db.TourDepartures
             .Where(d => (d.Status == DepartureStatus.Open || d.Status == DepartureStatus.Closed) && d.EndDate < today)
             .ExecuteUpdateAsync(s => s.SetProperty(d => d.Status, DepartureStatus.Completed), ct);
 
+        // ФТ-12.5: недобор до MinParticipants за 2 дня до выезда — отмена по сценарию ФТ-4.6.
+        var groupCheckLimit = today.AddDays(_options.MinGroupCheckDays);
+        var underfilled = await db.TourDepartures.AsNoTracking()
+            .Where(d => (d.Status == DepartureStatus.Open || d.Status == DepartureStatus.Closed) &&
+                        d.StartDate >= today && d.StartDate <= groupCheckLimit &&
+                        d.Tour!.MinParticipants > 0 && d.ReservedSeats < d.Tour.MinParticipants)
+            .Select(d => new { d.Id, d.ReservedSeats, d.Tour!.MinParticipants })
+            .ToListAsync(ct);
+        foreach (var departure in underfilled)
+        {
+            await cancellation.CancelDepartureBySystemAsync(departure.Id,
+                $"не набрана минимальная группа: {departure.ReservedSeats} из {departure.MinParticipants}", ct);
+        }
+
         var closed = await db.TourDepartures
-            .Where(d => d.Status == DepartureStatus.Open && d.StartDate < closeBefore)
+            .Where(d => d.Status == DepartureStatus.Open &&
+                        (d.Tour!.Destination!.Country!.Name == home ? d.StartDate < closeBeforeDomestic : d.StartDate < closeBefore))
             .ExecuteUpdateAsync(s => s.SetProperty(d => d.Status, DepartureStatus.Closed), ct);
 
-        return (closed, completed);
+        return new DepartureStatusResult(closed, completed, underfilled.Count);
     }
 
     public async Task<int> SendDebtorRemindersAsync(CancellationToken ct)

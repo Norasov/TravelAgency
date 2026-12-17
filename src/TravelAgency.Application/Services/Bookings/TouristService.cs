@@ -65,7 +65,7 @@ public class TouristService(
             await workflow.SendStatusEmailAsync(booking.Id, ct);
         }
 
-        var details = await BookingQueryService.LoadDetailsAsync(db, db.Bookings.IgnoreQueryFilters(), rules, booking.Id, ct);
+        var details = await BookingQueryService.LoadDetailsAsync(db, db.Bookings.IgnoreQueryFilters(), rules, booking.Id, access.IsStaff, ct);
         return GenericResponse<BookingDto>.Ok(details!, "Список туристов сохранён");
     }
 }

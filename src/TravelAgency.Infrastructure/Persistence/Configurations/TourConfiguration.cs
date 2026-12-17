@@ -11,7 +11,9 @@ public class TourConfiguration : IEntityTypeConfiguration<Tour>
         builder.ToTable("Tours", t =>
         {
             t.HasCheckConstraint("CK_Tours_BasePrice", "\"BasePrice\" > 0");
-            t.HasCheckConstraint("CK_Tours_Nights", "\"Nights\" BETWEEN 1 AND 30");
+            // 0 ночей — однодневная поездка (12.3).
+            t.HasCheckConstraint("CK_Tours_Nights", "\"Nights\" BETWEEN 0 AND 30");
+            t.HasCheckConstraint("CK_Tours_MinParticipants", "\"MinParticipants\" >= 0");
         });
         builder.HasKey(t => t.Id);
         builder.Property(t => t.Title).HasMaxLength(150).IsRequired();
@@ -20,6 +22,11 @@ public class TourConfiguration : IEntityTypeConfiguration<Tour>
         builder.Property(t => t.Description).HasColumnType("text");
         builder.Property(t => t.Included).HasColumnType("text");
         builder.Property(t => t.ImageUrl).HasMaxLength(500);
+        builder.Property(t => t.MeetingPoint).HasMaxLength(300);
+        builder.Property(t => t.GuideLanguages).HasMaxLength(50);
+        builder.Property(t => t.ModerationStatus).HasConversion<string>().HasMaxLength(20);
+        builder.Property(t => t.ModerationComment).HasMaxLength(500);
+        builder.HasIndex(t => new { t.ModerationStatus, t.IsActive });
 
         builder.HasOne(t => t.Destination)
             .WithMany(d => d.Tours)
@@ -29,6 +36,13 @@ public class TourConfiguration : IEntityTypeConfiguration<Tour>
         builder.HasOne(t => t.Hotel)
             .WithMany(h => h.Tours)
             .HasForeignKey(t => t.HotelId)
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(t => t.Partner)
+            .WithMany(p => p.Tours)
+            .HasForeignKey(t => t.PartnerId)
+            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

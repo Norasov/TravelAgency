@@ -19,4 +19,6 @@ public class BookingOptions
     public decimal ConfirmPaidPercent { get; set; } = 30m;
     /// <summary>Отчёт «Должники» и напоминания: до выезда меньше N дней, оплата не 100% (ФТ-8.5).</summary>
     public int DebtorDaysBeforeStart { get; set; } = 14;
+    /// <summary>ФТ-12.5: за сколько дней до выезда проверяется минимальная группа.</summary>
+    public int MinGroupCheckDays { get; set; } = 2;
 }

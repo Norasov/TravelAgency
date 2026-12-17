@@ -9,9 +9,11 @@ public class CreateTourDto
     [Required(ErrorMessage = "Укажите название тура"), MaxLength(150)]
     public string Title { get; set; } = string.Empty;
     [Required] public Guid DestinationId { get; set; }
-    [Required] public Guid HotelId { get; set; }
+    /// <summary>Отель; у внутреннего тура выходного дня может не быть (12.3). Для зарубежного тура обязателен.</summary>
+    public Guid? HotelId { get; set; }
     [EnumDataType(typeof(TourType))] public TourType TourType { get; set; }
-    [Range(1, 30, ErrorMessage = "Число ночей — от 1 до 30")]
+    /// <summary>0 — однодневная поездка (EndDate = StartDate).</summary>
+    [Range(0, 30, ErrorMessage = "Число ночей — от 0 до 30")]
     public int Nights { get; set; }
     /// <summary>Цена за 1 взрослого: перелёт + номер Standard, без питания.</summary>
     [Range(typeof(decimal), "0.01", "9999999999", ParseLimitsInInvariantCulture = true, ErrorMessage = "Базовая цена должна быть больше 0")]
@@ -20,9 +22,41 @@ public class CreateTourDto
     public string? Included { get; set; }
     [MaxLength(500), Url] public string? ImageUrl { get; set; }
     public bool IsActive { get; set; } = true;
+    /// <summary>Место сбора: клиент получает его в письме после оплаты (ФТ-12.7).</summary>
+    [MaxLength(300)] public string? MeetingPoint { get; set; }
+    /// <summary>Минимальная группа (ФТ-12.5); 0 — без ограничения.</summary>
+    [Range(0, 100, ErrorMessage = "Минимальная группа — от 0 до 100")]
+    public int MinParticipants { get; set; }
+    /// <summary>Языки гида — коды через запятую: ru,en,tg.</summary>
+    [MaxLength(50), RegularExpression("^[a-z]{2}(,[a-z]{2})*$", ErrorMessage = "Языки гида — коды через запятую, например ru,en,tg")]
+    public string? GuideLanguages { get; set; }
 }
 
 public class UpdateTourDto : CreateTourDto;
+
+/// <summary>Решение модерации (ФТ-11.4): Approved или Rejected с причиной.</summary>
+public class ModerationDto
+{
+    [EnumDataType(typeof(ModerationStatus))] public ModerationStatus Status { get; set; }
+    [MaxLength(500)] public string? Comment { get; set; }
+}
+
+/// <summary>Тур партнёра в его кабинете (GET /partners/me/tours): со статусом модерации и местом сбора.</summary>
+public class PartnerTourDto
+{
+    public Guid Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string DestinationName { get; set; } = string.Empty;
+    public TourType TourType { get; set; }
+    public int Nights { get; set; }
+    public decimal BasePrice { get; set; }
+    public string? MeetingPoint { get; set; }
+    public int MinParticipants { get; set; }
+    public bool IsActive { get; set; }
+    public ModerationStatus ModerationStatus { get; set; }
+    public string? ModerationComment { get; set; }
+    public int DeparturesCount { get; set; }
+}
 
 /// <summary>Карточка тура (ФТ-4.4): описание, отель, ближайшие выезды со свободными местами и ценой «от».</summary>
 public class TourDto
@@ -35,9 +69,9 @@ public class TourDto
     public Guid DestinationId { get; set; }
     public string DestinationName { get; set; } = string.Empty;
     public string CountryName { get; set; } = string.Empty;
-    public Guid HotelId { get; set; }
-    public string HotelName { get; set; } = string.Empty;
-    public int HotelStars { get; set; }
+    public Guid? HotelId { get; set; }
+    public string? HotelName { get; set; }
+    public int? HotelStars { get; set; }
     public TourType TourType { get; set; }
     public int Nights { get; set; }
     public decimal BasePrice { get; set; }
@@ -45,6 +79,14 @@ public class TourDto
     public string? Included { get; set; }
     public string? ImageUrl { get; set; }
     public bool IsActive { get; set; }
+    /// <summary>Направление в домашней стране (Localization:HomeCountry).</summary>
+    public bool IsDomestic { get; set; }
+    /// <summary>Пусто — тур агентства.</summary>
+    public Guid? PartnerId { get; set; }
+    public string? PartnerName { get; set; }
+    public int MinParticipants { get; set; }
+    public string? GuideLanguages { get; set; }
+    public ModerationStatus ModerationStatus { get; set; }
     public decimal? PriceFrom { get; set; }
     public List<DepartureListItemDto> NearestDepartures { get; set; } = [];
 }
@@ -56,8 +98,11 @@ public class TourListItemDto
     public Guid DestinationId { get; set; }
     public string DestinationName { get; set; } = string.Empty;
     public string CountryName { get; set; } = string.Empty;
-    public string HotelName { get; set; } = string.Empty;
-    public int HotelStars { get; set; }
+    public string? HotelName { get; set; }
+    public int? HotelStars { get; set; }
+    public bool IsDomestic { get; set; }
+    public Guid? PartnerId { get; set; }
+    public string? GuideLanguages { get; set; }
     public TourType TourType { get; set; }
     public int Nights { get; set; }
     public decimal BasePrice { get; set; }
@@ -84,4 +129,11 @@ public class TourFilter : Common.Filters.PagedFilter
     public int? HotelStars { get; set; }
     /// <summary>Только выезды со свободными местами.</summary>
     public bool? OnlyAvailable { get; set; }
+    /// <summary>true — только внутренние туры, false — только зарубежные (ФТ-12.2).</summary>
+    public bool? Domestic { get; set; }
+    /// <summary>Выезды на ближайшие выходные (пятница–воскресенье по Asia/Dushanbe).</summary>
+    public bool? Weekend { get; set; }
+    public Guid? PartnerId { get; set; }
+    /// <summary>Язык гида: ru, en, tg.</summary>
+    [MaxLength(2)] public string? GuideLanguage { get; set; }
 }
