@@ -139,7 +139,7 @@ public class PayoutService(
                 : GenericResponse<PartnerPayoutDto>.NotFound(NotFound);
         }
 
-        var payout = (await PageAsync(db.PartnerPayouts.AsNoTracking().Where(p => p.Id == id), new PagedFilter(), true, ct)).Data.First();
+        var payout = (await PageAsync(db.PartnerPayouts.AsNoTracking().Where(p => p.Id == id), new PagedFilter(), true, ct)).Data!.First();
         logger.LogInformation("Выплата {PayoutId} партнёру {PartnerId} отмечена выполненной: {Amount}", id, payout.PartnerId, payout.PayoutAmount);
         var email = await db.Partners.Where(p => p.Id == payout.PartnerId)
             .Select(p => db.Users.Where(u => u.Id == p.UserId).Select(u => u.Email).FirstOrDefault())
