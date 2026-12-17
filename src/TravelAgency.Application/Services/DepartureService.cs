@@ -14,14 +14,14 @@ using TravelAgency.Domain.Enums;
 namespace TravelAgency.Application.Services;
 
 public class DepartureService(IAppDbContext db, IMapper mapper, IDateTimeProvider clock, ICurrentUser currentUser,
-    ILogger<DepartureService> logger) : IDepartureService
+    ICurrencyService currencies, ILogger<DepartureService> logger) : IDepartureService
 {
     /// <summary>Выезды тура, начиная с сегодняшнего дня. Тур на модерации видят только сотрудники и его партнёр.</summary>
     public async Task<GenericResponse<List<DepartureListItemDto>>> GetByTourAsync(Guid tourId, CancellationToken ct)
     {
         var visible = TourRules.PubliclyVisible;
         var tour = await db.Tours.Where(t => t.Id == tourId)
-            .Select(t => new { t.BasePrice, t.PartnerId, Visible = db.Tours.Where(x => x.Id == t.Id).Any(visible) })
+            .Select(t => new { BasePrice = t.BasePrice * t.Currency!.RateToTjs, t.PartnerId, Visible = db.Tours.Where(x => x.Id == t.Id).Any(visible) })
             .FirstOrDefaultAsync(ct);
         if (tour is null || (!tour.Visible && !CanManage(tour.PartnerId)))
         {
@@ -35,7 +35,13 @@ public class DepartureService(IAppDbContext db, IMapper mapper, IDateTimeProvide
             .OrderBy(d => d.StartDate)
             .ProjectTo<DepartureListItemDto>(mapper.ConfigurationProvider)
             .ToListAsync(ct);
-        items.ForEach(d => d.PriceFrom = Money.Round(basePrice.Value * d.SeasonCoefficient));
+        // Цена в сомони: BasePrice × курс валюты тура × k_season (ФТ-14.6); рядом — ориентировочные цены (ФТ-14.5).
+        var pricer = await currencies.GetPricerAsync(ct);
+        items.ForEach(d =>
+        {
+            d.PriceFrom = Money.Round(basePrice.Value * d.SeasonCoefficient);
+            d.ApproxPrices = pricer.For(d.PriceFrom);
+        });
 
         return GenericResponse<List<DepartureListItemDto>>.Ok(items);
     }
@@ -110,7 +116,7 @@ public class DepartureService(IAppDbContext db, IMapper mapper, IDateTimeProvide
             .Where(d => d.Id == id)
             .ProjectTo<DepartureDto>(mapper.ConfigurationProvider)
             .FirstAsync(ct);
-        var basePrice = await db.TourDepartures.Where(d => d.Id == id).Select(d => d.Tour!.BasePrice).FirstAsync(ct);
+        var basePrice = await db.TourDepartures.Where(d => d.Id == id).Select(d => d.Tour!.BasePrice * d.Tour.Currency!.RateToTjs).FirstAsync(ct);
         dto.PriceFrom = Money.Round(basePrice * dto.SeasonCoefficient);
         return dto;
     }

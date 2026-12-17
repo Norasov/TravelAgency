@@ -49,4 +49,25 @@ public class ReportsController(IReportService reports) : ApiControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<GenericResponse<List<DebtorDto>>>> Debtors(CancellationToken ct) =>
         Reply(await reports.GetDebtorsAsync(ct));
+
+    /// <summary>ФТ-8.6. Партнёры за период: брони, выручка, комиссия агентства, к выплате (партнёр без продаж — с нулями).</summary>
+    [Authorize(Roles = Roles.Admin)]
+    [HttpGet("partners")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<GenericResponse<List<PartnerReportItemDto>>>> Partners([FromQuery] ReportPeriod period, CancellationToken ct) =>
+        Reply(await reports.GetPartnersAsync(period, ct));
+
+    /// <summary>ФТ-8.7. Загрузка гостевых домов: доля занятых комнато-ночей по домам и направлениям (по умолчанию 30 дней вперёд).</summary>
+    [HttpGet("guesthouse-occupancy")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<GenericResponse<GuesthouseOccupancyReportDto>>> GuesthouseOccupancy([FromQuery] ReportPeriod period,
+        CancellationToken ct) =>
+        Reply(await reports.GetGuesthouseOccupancyAsync(period, ct));
+
+    /// <summary>ФТ-8.8. Внутренний и выездной туризм по месяцам и доля иностранных клиентов (PreferredLanguage = en).</summary>
+    [Authorize(Roles = Roles.Admin)]
+    [HttpGet("domestic")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<GenericResponse<DomesticReportDto>>> Domestic([FromQuery] ReportPeriod period, CancellationToken ct) =>
+        Reply(await reports.GetDomesticAsync(period, ct));
 }

@@ -46,28 +46,38 @@ public class DemoDataSeeder(AppDbContext db, IDateTimeProvider clock, ILogger lo
             new ExtraService { Id = DemoIds.ServiceVisa, Name = "Визовая поддержка", PriceType = ExtraServicePriceType.PerPerson, Price = 30_000m });
 
         // Страны и направления.
-        var countries = new (string Name, bool Visa, string[] Destinations)[]
+        var countries = new (string Name, string NameEn, bool Visa, string[] Destinations)[]
         {
-            ("Турция", false, ["Анталья", "Аланья", "Стамбул"]),
-            ("ОАЭ", true, ["Дубай", "Абу-Даби"]),
-            ("Египет", true, ["Шарм-эль-Шейх", "Хургада"]),
-            ("Таиланд", false, ["Пхукет", "Паттайя"]),
-            ("Грузия", false, ["Батуми"])
+            ("Турция", "Turkey", false, ["Анталья", "Аланья", "Стамбул"]),
+            ("ОАЭ", "UAE", true, ["Дубай", "Абу-Даби"]),
+            ("Египет", "Egypt", true, ["Шарм-эль-Шейх", "Хургада"]),
+            ("Таиланд", "Thailand", false, ["Пхукет", "Паттайя"]),
+            ("Грузия", "Georgia", false, ["Батуми"])
+        };
+        // ФТ-14.2: английские названия. Для «Хургады» перевода нет — проверка, что отдаётся русский текст.
+        var destinationsEn = new Dictionary<string, string>
+        {
+            ["Анталья"] = "Antalya", ["Аланья"] = "Alanya", ["Стамбул"] = "Istanbul", ["Дубай"] = "Dubai",
+            ["Абу-Даби"] = "Abu Dhabi", ["Шарм-эль-Шейх"] = "Sharm El Sheikh", ["Пхукет"] = "Phuket",
+            ["Паттайя"] = "Pattaya", ["Батуми"] = "Batumi"
         };
 
         var destinations = new Dictionary<string, Destination>();
-        foreach (var (name, visa, destNames) in countries)
+        foreach (var (name, nameEn, visa, destNames) in countries)
         {
-            var country = new Country { Id = Guid.NewGuid(), Name = name, VisaRequired = visa };
+            var country = new Country { Id = Guid.NewGuid(), Name = name, NameEn = nameEn, VisaRequired = visa };
             db.Countries.Add(country);
             foreach (var destName in destNames)
             {
+                var en = destinationsEn.GetValueOrDefault(destName);
                 var destination = new Destination
                 {
                     Id = Guid.NewGuid(),
                     CountryId = country.Id,
                     Name = destName,
+                    NameEn = en,
                     Description = $"{destName} ({name}) — популярное направление у наших туристов.",
+                    DescriptionEn = en is null ? null : $"{en} ({nameEn}) is a popular destination among our travellers.",
                     ImageUrl = $"https://images.travelagency.tj/destinations/{Slug(destName)}.jpg",
                     IsActive = true
                 };
@@ -101,6 +111,7 @@ public class DemoDataSeeder(AppDbContext db, IDateTimeProvider clock, ILogger lo
                 Stars = stars,
                 Address = $"{destName}, туристическая зона",
                 Description = $"Отель {stars}* в направлении {destName}.",
+                DescriptionEn = destinationsEn.TryGetValue(destName, out var hotelEn) ? $"{stars}-star hotel in {hotelEn}." : null,
                 IsActive = true
             };
             hotels.Add(hotel);
@@ -132,20 +143,35 @@ public class DemoDataSeeder(AppDbContext db, IDateTimeProvider clock, ILogger lo
             ("Батуми: оздоровление", "Батуми", 14, TourType.Health, 8, 220_000m)
         };
 
+        var titlesEn = new[]
+        {
+            "Antalya, 7 nights", "Antalya: sea and canyons", "Alanya, 7 nights", "Alanya budget", "Istanbul: city of two continents",
+            "Istanbul weekend", "Dubai Marina", "Dubai: shopping and desert", "Abu Dhabi: Louvre and Ferrari World", "Abu Dhabi beach holiday",
+            "Sharm El Sheikh diving", "Sharm El Sheikh budget", null, null, "Phuket, Patong",
+            "Phuket: spa and relax", "Pattaya, 9 nights", "Pattaya + Bangkok", "Batumi: sea and mountains", "Batumi wellness"
+        };
+        // ФТ-14.6: туры ОАЭ — в долларах туроператора (цена в сомони ≈ прежняя по демо-курсу 10.9).
+        const decimal demoUsdRate = 10.9m;
+
         for (var i = 0; i < tourData.Length; i++)
         {
             var (title, destName, hotelIndex, type, nights, price) = tourData[i];
+            var inUsd = destName is "Дубай" or "Абу-Даби";
             var tour = new Tour
             {
                 Id = i == 0 ? DemoIds.TourAntalya : Guid.NewGuid(),
                 Title = title,
+                TitleEn = titlesEn[i],
                 DestinationId = destinations[destName].Id,
                 HotelId = hotels[hotelIndex].Id,
                 TourType = type,
                 Nights = nights,
-                BasePrice = price,
+                BasePrice = inUsd ? Math.Round(price / demoUsdRate, 0) : price,
+                BasePriceCurrency = inUsd ? "USD" : "TJS",
                 Description = $"{title}: перелёт, проживание в отеле {hotels[hotelIndex].Name}.",
+                DescriptionEn = titlesEn[i] is null ? null : $"{titlesEn[i]}: flights and accommodation at {hotels[hotelIndex].Name}.",
                 Included = "Перелёт туда и обратно, проживание в номере Standard, сопровождение представителя.",
+                IncludedEn = titlesEn[i] is null ? null : "Return flights, Standard room, local representative.",
                 ImageUrl = $"https://images.travelagency.tj/tours/{i + 1}.jpg",
                 IsActive = true,
                 CreatedAt = now
@@ -213,6 +239,8 @@ public class DemoDataSeeder(AppDbContext db, IDateTimeProvider clock, ILogger lo
                 PassportNumber = $"{(i % 2 == 0 ? "A" : "B")}{4_000_000 + i * 1_337:D7}",
                 PassportExpiry = new DateOnly(2030, 1 + i % 12, 15),
                 Notes = i % 5 == 0 ? "Постоянный клиент, предпочитает Турцию" : null,
+                // ФТ-8.8: иностранные клиенты (письма на английском) — номера России и Узбекистана.
+                PreferredLanguage = i % 10 is 7 or 9 ? "en" : "ru",
                 UserId = i == 0 ? clientUserId : null,
                 CreatedAt = now.AddDays(-_random.Next(30, 400)),
                 IsDeleted = false

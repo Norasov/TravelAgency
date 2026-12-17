@@ -11,6 +11,7 @@ public class CountryConfiguration : IEntityTypeConfiguration<Country>
         builder.ToTable("Countries");
         builder.HasKey(c => c.Id);
         builder.Property(c => c.Name).HasMaxLength(100).IsRequired();
+        builder.Property(c => c.NameEn).HasMaxLength(100);
         builder.HasIndex(c => c.Name).IsUnique();
     }
 }

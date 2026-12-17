@@ -15,4 +15,5 @@ public interface IClientService
     Task<GenericResponse<ClientDto>> CreateAsync(CreateClientDto dto, CancellationToken ct);
     Task<GenericResponse<ClientDto>> UpdateAsync(Guid id, UpdateClientDto dto, CancellationToken ct);
     Task<GenericResponse> DeleteAsync(Guid id, CancellationToken ct);
+    Task<GenericResponse<ClientPreferencesDto>> UpdatePreferencesAsync(ClientPreferencesDto dto, CancellationToken ct);
 }

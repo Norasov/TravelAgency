@@ -9,12 +9,17 @@ public class ClientProfile : Profile
     public ClientProfile()
     {
         // Телефон нормализуется сервисом отдельно, поэтому из DTO не копируется.
+        // Язык и валюта показа копируются, только если заданы: пустое поле не сбрасывает выбор клиента.
         CreateMap<CreateClientDto, Client>(MemberList.Source)
             .ForMember(d => d.Phone, o => o.Ignore())
-            .ForSourceMember(s => s.Phone, o => o.DoNotValidate());
+            .ForSourceMember(s => s.Phone, o => o.DoNotValidate())
+            .ForMember(d => d.PreferredLanguage, o => o.Condition(s => s.PreferredLanguage != null))
+            .ForMember(d => d.DisplayCurrency, o => o.Condition(s => s.DisplayCurrency != null));
         CreateMap<UpdateClientDto, Client>(MemberList.Source)
             .ForMember(d => d.Phone, o => o.Ignore())
-            .ForSourceMember(s => s.Phone, o => o.DoNotValidate());
+            .ForSourceMember(s => s.Phone, o => o.DoNotValidate())
+            .ForMember(d => d.PreferredLanguage, o => o.Condition(s => s.PreferredLanguage != null))
+            .ForMember(d => d.DisplayCurrency, o => o.Condition(s => s.DisplayCurrency != null));
         CreateMap<Client, ClientListItemDto>()
             .ForMember(d => d.FullName, o => o.MapFrom(s =>
                 s.LastName + " " + s.FirstName + (s.MiddleName != null ? " " + s.MiddleName : "")));

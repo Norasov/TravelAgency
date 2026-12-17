@@ -52,7 +52,7 @@ public class DomesticDemoSeeder(AppDbContext db, IDateTimeProvider clock, ILogge
         var country = await db.Countries.FirstOrDefaultAsync(c => c.Name == homeCountry, ct);
         if (country is null)
         {
-            country = new Country { Id = Guid.NewGuid(), Name = homeCountry, VisaRequired = false };
+            country = new Country { Id = Guid.NewGuid(), Name = homeCountry, NameEn = "Tajikistan", VisaRequired = false };
             db.Countries.Add(country);
         }
 
@@ -64,7 +64,9 @@ public class DomesticDemoSeeder(AppDbContext db, IDateTimeProvider clock, ILogge
                 Id = Guid.NewGuid(),
                 CountryId = country.Id,
                 Name = name,
+                NameEn = nameEn,
                 Description = $"{name} — одно из самых красивых мест Таджикистана.",
+                DescriptionEn = $"{nameEn} is one of the most beautiful places in Tajikistan.",
                 ImageUrl = $"https://images.travelagency.tj/destinations/{nameEn.ToLowerInvariant().Replace(' ', '-')}.jpg",
                 IsActive = true
             };
@@ -109,6 +111,14 @@ public class DomesticDemoSeeder(AppDbContext db, IDateTimeProvider clock, ILogge
                 "ru,tg", "Душанбе, площадь Дружбы, 08:00")
         };
 
+        // Английская версия (ФТ-14.2): туры выходного дня — главное, что ищут иностранцы.
+        string[] titlesEn =
+        [
+            "Iskanderkul, 1 night", "Varzob day trip", "Seven Lakes of Marguzor", "Trek to the Alauddin Lakes", "Ancient Panjakent",
+            "Pamir Highway by jeep", "Murghab and Lake Karakul", "Khujand and the Kairakkum Sea", "Dushanbe in one day",
+            "Night at Iskanderkul with a bathhouse"
+        ];
+
         var (friday, _) = TourRules.NextWeekend(today);
         var saturday = friday.AddDays(1);
         for (var i = 0; i < tours.Length; i++)
@@ -119,6 +129,7 @@ public class DomesticDemoSeeder(AppDbContext db, IDateTimeProvider clock, ILogge
                 Id = t.Id ?? Guid.NewGuid(),
                 PartnerId = t.Partner,
                 Title = t.Title,
+                TitleEn = titlesEn[i],
                 DestinationId = destinations[t.Dest].Id,
                 HotelId = null,
                 TourType = t.Type,
@@ -126,6 +137,8 @@ public class DomesticDemoSeeder(AppDbContext db, IDateTimeProvider clock, ILogge
                 BasePrice = t.Price,
                 Description = $"{t.Title}: транспорт, гид, ночлег и питание по программе.",
                 Included = "Транспорт из Душанбе и обратно, гид, ночлег, питание по программе.",
+                DescriptionEn = $"{titlesEn[i]}: transport, guide, overnight stay and meals as per the programme.",
+                IncludedEn = "Return transport from Dushanbe, guide, overnight stay, meals as per the programme.",
                 ImageUrl = $"https://images.travelagency.tj/domestic/{i + 1}.jpg",
                 MeetingPoint = t.Meeting,
                 MinParticipants = t.Min,

@@ -6,7 +6,9 @@ public class Destination
     public Guid Id { get; set; }
     public Guid CountryId { get; set; }
     public string Name { get; set; } = string.Empty;
+    public string? NameEn { get; set; }
     public string? Description { get; set; }
+    public string? DescriptionEn { get; set; }
     public string? ImageUrl { get; set; }
     public bool IsActive { get; set; } = true;
 

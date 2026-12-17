@@ -34,6 +34,7 @@ public class DepartureDto
     public decimal SeasonCoefficient { get; set; }
     public DepartureStatus Status { get; set; }
     public decimal PriceFrom { get; set; }
+    public List<Currencies.ApproxPriceDto> ApproxPrices { get; set; } = [];
 }
 
 public class DepartureListItemDto
@@ -45,6 +46,7 @@ public class DepartureListItemDto
     public decimal SeasonCoefficient { get; set; }
     public DepartureStatus Status { get; set; }
     public decimal PriceFrom { get; set; }
+    public List<Currencies.ApproxPriceDto> ApproxPrices { get; set; } = [];
 }
 
 public class CancelDepartureDto

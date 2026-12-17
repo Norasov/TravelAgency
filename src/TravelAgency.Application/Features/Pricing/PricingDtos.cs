@@ -27,6 +27,12 @@ public class PriceCalculationDto
 {
     public Guid DepartureId { get; set; }
     public string TourTitle { get; set; } = string.Empty;
+    /// <summary>BasePrice тура в его валюте и курс к сомони, по которым идёт расчёт (ФТ-14.6).</summary>
+    public decimal BasePriceOriginal { get; set; }
+    public string BasePriceCurrency { get; set; } = "TJS";
+    public decimal ExchangeRate { get; set; }
+    /// <summary>Ориентировочный итог в USD, RUB, EUR (ФТ-14.5).</summary>
+    public List<Features.Currencies.ApproxPriceDto> ApproxPrices { get; set; } = [];
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
     public int Nights { get; set; }

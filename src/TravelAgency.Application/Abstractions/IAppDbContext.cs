@@ -27,6 +27,8 @@ public interface IAppDbContext
     DbSet<Guesthouse> Guesthouses { get; }
     DbSet<GuesthouseRoom> GuesthouseRooms { get; }
     DbSet<RoomNight> RoomNights { get; }
+    DbSet<Currency> Currencies { get; }
+    DbSet<PartnerPayout> PartnerPayouts { get; }
     DbSet<GuesthouseBooking> GuesthouseBookings { get; }
     DbSet<AppUser> Users { get; }
     DbSet<IdentityRole<Guid>> Roles { get; }

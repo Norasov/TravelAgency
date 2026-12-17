@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TravelAgency.Application.Abstractions;
 using TravelAgency.Application.Abstractions.Services;
+using TravelAgency.Application.Common;
 using TravelAgency.Application.Common.Filters;
 using TravelAgency.Application.Common.Responses;
 using TravelAgency.Application.Features.Bookings;
@@ -18,6 +19,7 @@ public class ClientService(
     IMapper mapper,
     IPhoneNumberService phones,
     IDateTimeProvider clock,
+    ICurrentUser currentUser,
     ILogger<ClientService> logger) : IClientService
 {
     private static readonly BookingStatus[] ActiveStatuses = [BookingStatus.New, BookingStatus.Confirmed, BookingStatus.Paid];
@@ -205,6 +207,11 @@ public class ClientService(
             errors.Add("Срок действия паспорта истёк");
         }
 
+        if (dto.DisplayCurrency is { } currency && !await db.Currencies.AnyAsync(c => c.Code == currency, ct))
+        {
+            errors.Add($"Валюта {currency} не найдена: доступны валюты из GET /currencies");
+        }
+
         if (phone.IsValid && await db.Clients.IgnoreQueryFilters()
                 .AnyAsync(c => c.Phone == phone.E164 && c.Id != exceptId, ct))
         {
@@ -219,6 +226,37 @@ public class ClientService(
         }
 
         return (phone.E164, errors);
+    }
+
+    /// <summary>Клиент меняет язык писем и валюту показа у своей карточки: ClientId — только из токена.</summary>
+    public async Task<GenericResponse<ClientPreferencesDto>> UpdatePreferencesAsync(ClientPreferencesDto dto, CancellationToken ct)
+    {
+        if (currentUser.ClientId is not { } clientId)
+        {
+            return GenericResponse<ClientPreferencesDto>.Fail("Настройки есть только у клиента", 403);
+        }
+        var client = await db.Clients.FirstOrDefaultAsync(c => c.Id == clientId && c.UserId == currentUser.UserId, ct);
+        if (client is null)
+        {
+            return GenericResponse<ClientPreferencesDto>.NotFound("Клиент не найден");
+        }
+        if (dto.DisplayCurrency is { } currency && !await db.Currencies.AnyAsync(c => c.Code == currency, ct))
+        {
+            return GenericResponse<ClientPreferencesDto>.Fail($"Валюта {currency} не найдена: доступны валюты из GET /currencies");
+        }
+        if (dto.PreferredLanguage is not null)
+        {
+            client.PreferredLanguage = AppLanguage.Normalize(dto.PreferredLanguage);
+        }
+        if (dto.DisplayCurrency is not null)
+        {
+            client.DisplayCurrency = dto.DisplayCurrency;
+        }
+        await db.SaveChangesAsync(ct);
+        logger.LogInformation("Клиент {ClientId}: язык {Language}, валюта показа {Currency}", clientId, client.PreferredLanguage,
+            client.DisplayCurrency ?? "по языку");
+        return GenericResponse<ClientPreferencesDto>.Ok(
+            new ClientPreferencesDto { PreferredLanguage = client.PreferredLanguage, DisplayCurrency = client.DisplayCurrency }, "Настройки сохранены");
     }
 
     private static string? NormalizeEmail(string? email) =>

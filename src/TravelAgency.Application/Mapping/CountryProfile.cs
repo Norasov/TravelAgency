@@ -8,10 +8,15 @@ public class CountryProfile : Profile
 {
     public CountryProfile()
     {
+        // Параметр проекции en (ФТ-14.2).
+        var en = false;
+
         CreateMap<CreateCountryDto, Country>(MemberList.Source);
         CreateMap<UpdateCountryDto, Country>(MemberList.Source);
-        CreateMap<Country, CountryListItemDto>();
+        CreateMap<Country, CountryListItemDto>()
+            .ForMember(d => d.Name, o => o.MapFrom(s => en && s.NameEn != null ? s.NameEn : s.Name));
         CreateMap<Country, CountryDto>()
+            .ForMember(d => d.Name, o => o.MapFrom(s => en && s.NameEn != null ? s.NameEn : s.Name))
             .ForMember(d => d.DestinationsCount, o => o.MapFrom(s => s.Destinations.Count));
     }
 }

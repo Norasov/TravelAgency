@@ -2,68 +2,117 @@ using System.Globalization;
 using Microsoft.Extensions.Logging;
 using TravelAgency.Application.Abstractions;
 using TravelAgency.Application.Abstractions.Services;
+using TravelAgency.Application.Common;
 
 namespace TravelAgency.Application.Notifications;
 
+/// <summary>
+/// Письма клиенту — на языке его аккаунта (ФТ-14.7): шаблоны на русском и английском.
+/// Суммы — только в сомони (ФТ-14.4). Письма сотрудникам и партнёрам — на русском.
+/// </summary>
 public class NotificationService(IEmailQueue queue, ILogger<NotificationService> logger) : INotificationService
 {
     private static readonly CultureInfo Ru = CultureInfo.GetCultureInfo("ru-RU");
-    private const string Currency = "сомони";
+    private static readonly CultureInfo En = CultureInfo.GetCultureInfo("en-GB");
 
-    public Task BookingCreatedAsync(BookingEmailInfo i, CancellationToken ct) =>
-        SendAsync(i.Email, $"Бронь {i.Number} создана",
+    public Task BookingCreatedAsync(BookingEmailInfo i, CancellationToken ct) => i.IsEnglish
+        ? SendAsync(i.Email, $"Booking {i.Number} created",
+            $"""
+             Dear {i.ClientName},
+
+             Your booking {i.Number} for the {Kind(i)} "{i.TourTitle}" ({D(i)}) has been created.
+             Total: {M(i, i.Total)}.
+             Please pay the deposit of {M(i, i.Prepayment)} by {i.ExpiresAt.ToString("dd.MM.yyyy HH:mm", En)} (UTC), otherwise the booking will be cancelled.
+             """, ct)
+        : SendAsync(i.Email, $"Бронь {i.Number} создана",
             $"""
              Здравствуйте, {i.ClientName}!
 
-             Бронь {i.Number} на {i.ObjectKind} «{i.TourTitle}» ({D(i.StartDate)} — {D(i.EndDate)}) создана.
-             Стоимость: {M(i.Total)} {Currency}.
-             Предоплата {M(i.Prepayment)} {Currency} — внесите её до {i.ExpiresAt.ToString("dd.MM.yyyy HH:mm", Ru)} (UTC), иначе бронь будет аннулирована.
+             Бронь {i.Number} на {Kind(i)} «{i.TourTitle}» ({D(i)}) создана.
+             Стоимость: {M(i, i.Total)}.
+             Предоплата {M(i, i.Prepayment)} — внесите её до {i.ExpiresAt.ToString("dd.MM.yyyy HH:mm", Ru)} (UTC), иначе бронь будет аннулирована.
              """, ct);
 
-    public Task BookingConfirmedAsync(BookingEmailInfo i, CancellationToken ct) =>
-        SendAsync(i.Email, $"Бронь {i.Number} подтверждена",
+    public Task BookingConfirmedAsync(BookingEmailInfo i, CancellationToken ct) => i.IsEnglish
+        ? SendAsync(i.Email, $"Booking {i.Number} confirmed",
+            $"""
+             Dear {i.ClientName},
+
+             We have received the deposit for booking {i.Number}; the booking is confirmed.
+             Paid {M(i, i.Paid)} of {M(i, i.Total)}. The balance is due no later than 14 days before the start date.
+             """, ct)
+        : SendAsync(i.Email, $"Бронь {i.Number} подтверждена",
             $"""
              Здравствуйте, {i.ClientName}!
 
              Предоплата по брони {i.Number} получена, бронь подтверждена.
-             Оплачено {M(i.Paid)} из {M(i.Total)} {Currency}. Оставшуюся сумму нужно внести не позднее чем за 14 дней до выезда.
+             Оплачено {M(i, i.Paid)} из {M(i, i.Total)}. Оставшуюся сумму нужно внести не позднее чем за 14 дней до начала.
              """, ct);
 
-    public Task BookingPaidAsync(BookingEmailInfo i, string? extra, CancellationToken ct) =>
-        SendAsync(i.Email, $"Бронь {i.Number} оплачена",
+    public Task BookingPaidAsync(BookingEmailInfo i, string? extra, CancellationToken ct) => i.IsEnglish
+        ? SendAsync(i.Email, $"Booking {i.Number} paid",
+            $"""
+             Dear {i.ClientName},
+
+             Booking {i.Number} for the {Kind(i)} "{i.TourTitle}" is fully paid: {M(i, i.Total)}. Have a great trip!
+             {extra}
+             """, ct)
+        : SendAsync(i.Email, $"Бронь {i.Number} оплачена",
             $"""
              Здравствуйте, {i.ClientName}!
 
-             Бронь {i.Number} на {i.ObjectKind} «{i.TourTitle}» оплачена полностью: {M(i.Total)} {Currency}. Хорошей поездки!
+             Бронь {i.Number} на {Kind(i)} «{i.TourTitle}» оплачена полностью: {M(i, i.Total)}. Хорошей поездки!
              {extra}
              """, ct);
 
-    public Task BookingCancelledAsync(BookingEmailInfo i, decimal penalty, decimal refund, string reason, CancellationToken ct) =>
-        SendAsync(i.Email, $"Бронь {i.Number} отменена",
+    public Task BookingCancelledAsync(BookingEmailInfo i, decimal penalty, decimal refund, string reason, CancellationToken ct) => i.IsEnglish
+        ? SendAsync(i.Email, $"Booking {i.Number} cancelled",
+            $"""
+             Dear {i.ClientName},
+
+             Booking {i.Number} for the {Kind(i)} "{i.TourTitle}" has been cancelled. Reason: {reason}.
+             Penalty: {M(i, penalty)}. Refund: {M(i, refund)}.
+             """, ct)
+        : SendAsync(i.Email, $"Бронь {i.Number} отменена",
             $"""
              Здравствуйте, {i.ClientName}!
 
-             Бронь {i.Number} на {i.ObjectKind} «{i.TourTitle}» отменена. Причина: {reason}.
-             Штраф: {M(penalty)} {Currency}. К возврату: {M(refund)} {Currency}.
+             Бронь {i.Number} на {Kind(i)} «{i.TourTitle}» отменена. Причина: {reason}.
+             Штраф: {M(i, penalty)}. К возврату: {M(i, refund)}.
              """, ct);
 
-    public Task PaymentReminderAsync(BookingEmailInfo i, CancellationToken ct) =>
-        SendAsync(i.Email, $"Напоминание об оплате брони {i.Number}",
+    public Task PaymentReminderAsync(BookingEmailInfo i, CancellationToken ct) => i.IsEnglish
+        ? SendAsync(i.Email, $"Payment reminder for booking {i.Number}",
+            $"""
+             Dear {i.ClientName},
+
+             Less than 14 days remain before the start of booking {i.Number} ({i.StartDate.ToString("dd.MM.yyyy", En)}), and {M(i, i.Paid)} of {M(i, i.Total)} has been paid.
+             Please pay the remaining {M(i, i.Total - i.Paid)}.
+             """, ct)
+        : SendAsync(i.Email, $"Напоминание об оплате брони {i.Number}",
             $"""
              Здравствуйте, {i.ClientName}!
 
-             До выезда по брони {i.Number} ({D(i.StartDate)}) осталось меньше 14 дней, а оплачено {M(i.Paid)} из {M(i.Total)} {Currency}.
-             Пожалуйста, внесите оставшиеся {M(i.Total - i.Paid)} {Currency}.
+             До начала по брони {i.Number} ({i.StartDate.ToString("dd.MM.yyyy", Ru)}) осталось меньше 14 дней, а оплачено {M(i, i.Paid)} из {M(i, i.Total)}.
+             Пожалуйста, внесите оставшиеся {M(i, i.Total - i.Paid)}.
              """, ct);
 
-    public Task PasswordResetAsync(string email, string resetLink, CancellationToken ct) =>
-        SendAsync(email, "Сброс пароля TravelAgency",
-            $"""
-             Вы запросили сброс пароля. Перейдите по ссылке, чтобы задать новый пароль:
-             {resetLink}
+    public Task PasswordResetAsync(string email, string resetLink, CancellationToken ct, string language = AppLanguage.Russian) =>
+        language == AppLanguage.English
+            ? SendAsync(email, "TravelAgency password reset",
+                $"""
+                 You requested a password reset. Follow the link to set a new password:
+                 {resetLink}
 
-             Если вы не запрашивали сброс, просто проигнорируйте это письмо.
-             """, ct);
+                 If you did not request it, just ignore this email.
+                 """, ct)
+            : SendAsync(email, "Сброс пароля TravelAgency",
+                $"""
+                 Вы запросили сброс пароля. Перейдите по ссылке, чтобы задать новый пароль:
+                 {resetLink}
+
+                 Если вы не запрашивали сброс, просто проигнорируйте это письмо.
+                 """, ct);
 
     public async Task SendAsync(string? email, string subject, string body, CancellationToken ct)
     {
@@ -76,6 +125,21 @@ public class NotificationService(IEmailQueue queue, ILogger<NotificationService>
         logger.LogInformation("Письмо «{Subject}» поставлено в очередь", subject);
     }
 
-    private static string M(decimal value) => value.ToString("#,0", Ru);
-    private static string D(DateOnly date) => date.ToString("dd.MM.yyyy", Ru);
+    private static string Kind(BookingEmailInfo i) => (i.IsGuesthouse, i.IsEnglish) switch
+    {
+        (true, true) => "guesthouse",
+        (true, false) => "гостевой дом",
+        (false, true) => "tour",
+        _ => "тур"
+    };
+
+    private static string M(BookingEmailInfo i, decimal value) => i.IsEnglish
+        ? $"{value.ToString("#,0", En)} somoni (TJS)"
+        : $"{value.ToString("#,0", Ru)} сомони";
+
+    private static string D(BookingEmailInfo i)
+    {
+        var culture = i.IsEnglish ? En : Ru;
+        return $"{i.StartDate.ToString("dd.MM.yyyy", culture)} — {i.EndDate.ToString("dd.MM.yyyy", culture)}";
+    }
 }

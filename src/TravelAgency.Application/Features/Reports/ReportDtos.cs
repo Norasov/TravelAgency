@@ -98,3 +98,78 @@ public class DebtorDto
     public decimal PaidAmount { get; set; }
     public decimal Debt { get; set; }
 }
+
+/// <summary>ФТ-8.6. Партнёр за период: брони, выручка, комиссия агентства и доля партнёра (к выплате).</summary>
+public class PartnerReportItemDto
+{
+    public Guid PartnerId { get; set; }
+    public string CompanyName { get; set; } = string.Empty;
+    public PartnerType Type { get; set; }
+    public PartnerStatus Status { get; set; }
+    public decimal CommissionPercent { get; set; }
+    public int BookingsCount { get; set; }
+    public decimal Revenue { get; set; }
+    public decimal CommissionAmount { get; set; }
+    public decimal PartnerAmount { get; set; }
+}
+
+/// <summary>ФТ-8.7. Загрузка гостевого дома: доля занятых комнато-ночей за период.</summary>
+public class GuesthouseOccupancyDto
+{
+    public Guid GuesthouseId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public Guid DestinationId { get; set; }
+    public string DestinationName { get; set; } = string.Empty;
+    /// <summary>Комнато-ночей всего: Σ Quantity активных комнат × число дней.</summary>
+    public int RoomNights { get; set; }
+    public int BookedNights { get; set; }
+    public int BlockedNights { get; set; }
+    /// <summary>BookedNights / RoomNights × 100, до десятых.</summary>
+    public decimal OccupancyPercent { get; set; }
+}
+
+public class DestinationOccupancyDto
+{
+    public Guid DestinationId { get; set; }
+    public string DestinationName { get; set; } = string.Empty;
+    public int Guesthouses { get; set; }
+    public int RoomNights { get; set; }
+    public int BookedNights { get; set; }
+    public decimal OccupancyPercent { get; set; }
+}
+
+public class GuesthouseOccupancyReportDto
+{
+    public DateOnly From { get; set; }
+    public DateOnly To { get; set; }
+    public List<GuesthouseOccupancyDto> Guesthouses { get; set; } = [];
+    public List<DestinationOccupancyDto> Destinations { get; set; } = [];
+}
+
+/// <summary>ФТ-8.8. Внутренний и выездной туризм по месяцам.</summary>
+public class TourismMonthDto
+{
+    public int Year { get; set; }
+    public int Month { get; set; }
+    public decimal DomesticRevenue { get; set; }
+    public int DomesticTourists { get; set; }
+    public decimal AbroadRevenue { get; set; }
+    public int AbroadTourists { get; set; }
+}
+
+public class DomesticReportDto
+{
+    public DateOnly From { get; set; }
+    public DateOnly To { get; set; }
+    public List<TourismMonthDto> Months { get; set; } = [];
+    public decimal DomesticRevenue { get; set; }
+    public int DomesticTourists { get; set; }
+    public decimal AbroadRevenue { get; set; }
+    public int AbroadTourists { get; set; }
+    /// <summary>Клиенты с проданными бронями за период.</summary>
+    public int ClientsCount { get; set; }
+    /// <summary>Из них иностранные — PreferredLanguage = en.</summary>
+    public int ForeignClientsCount { get; set; }
+    /// <summary>Доля иностранных клиентов, % до десятых.</summary>
+    public decimal ForeignClientsShare { get; set; }
+}

@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TravelAgency.Application.Abstractions;
 using TravelAgency.Application.Common;
@@ -35,6 +36,8 @@ public class DemoBookingSeeder(
         var now = clock.UtcNow;
 
         var tours = db.Tours.Local.ToDictionary(t => t.Id);
+        // ФТ-14.6: цена тура в валюте туроператора переводится по курсу из Currencies, курс фиксируется в брони.
+        var rates = await db.Currencies.AsNoTracking().ToDictionaryAsync(c => c.Code, c => c.RateToTjs, ct);
         var clients = db.Clients.Local.ToList();
         var roomTypes = db.RoomTypes.Local.ToList();
         var meals = db.MealPlans.Local.ToList();
@@ -90,9 +93,10 @@ public class DemoBookingSeeder(
                 var meal = _random.Next(0, 5) == 0 ? null : meals[_random.Next(meals.Count)];
                 var chosen = services.OrderBy(_ => _random.Next()).Take(_random.Next(0, 3)).ToList();
 
+                var rate = rates[tour.BasePriceCurrency];
                 var price = _formula.Calculate(new PriceInput
                 {
-                    BasePrice = tour.BasePrice,
+                    BasePrice = tour.BasePrice * rate,
                     Nights = tour.Nights,
                     SeasonCoefficient = departure.SeasonCoefficient,
                     RoomCoefficient = room.PriceCoefficient,
@@ -125,6 +129,12 @@ public class DemoBookingSeeder(
                     DiscountAmount = price.DiscountAmount,
                     TotalAmount = price.Total,
                     PrepaymentAmount = price.Prepayment,
+                    // Туры агентства (12.6): вся сумма — агентству.
+                    CommissionPercent = Commission.AgencyPercent,
+                    CommissionAmount = price.Total,
+                    BasePriceOriginal = tour.BasePrice,
+                    BasePriceCurrency = tour.BasePriceCurrency,
+                    ExchangeRate = rate,
                     CreatedAt = createdAt,
                     ExpiresAt = createdAt.AddHours(bookingOptions.ExpirationHours),
                     Comment = i % 4 == 0 ? "Демо-бронь" : null
@@ -177,6 +187,7 @@ public class DemoBookingSeeder(
                 History(booking, BookingStatus.New, BookingStatus.Expired, booking.ExpiresAt, null, "Не оплачено за 72 часа");
                 booking.Status = BookingStatus.Expired;
                 booking.CancelledAt = booking.ExpiresAt;
+                booking.CommissionAmount = 0;
                 return;
 
             case BookingStatus.Confirmed:
@@ -225,6 +236,7 @@ public class DemoBookingSeeder(
                 var result = _penalty.Calculate(PenaltyKind.Foreign, start.DayNumber - cancelDay.DayNumber,
                     booking.TotalAmount, booking.PaidAmount, noPenalty: false);
                 booking.PenaltyAmount = result.Penalty;
+                booking.CommissionAmount = result.Penalty;
                 booking.CancelReason = "Изменились планы клиента";
                 booking.CancelledAt = cancelAt;
                 booking.Status = BookingStatus.Cancelled;

@@ -27,6 +27,7 @@ public class TourService(
     IDateTimeProvider clock,
     ICurrentUser currentUser,
     IOptions<LocalizationOptions> localization,
+    ICurrencyService currencies,
     ILogger<TourService> logger) : ITourService
 {
     private const int NearestDeparturesCount = 5;
@@ -77,28 +78,31 @@ public class TourService(
                 d.Status == DepartureStatus.Open && d.StartDate >= today &&
                 (!dateFrom.HasValue || d.StartDate >= dateFrom) &&
                 (!dateTo.HasValue || d.StartDate <= dateTo) &&
-                (!filter.PriceFrom.HasValue || t.BasePrice * d.SeasonCoefficient >= filter.PriceFrom) &&
-                (!filter.PriceTo.HasValue || t.BasePrice * d.SeasonCoefficient <= filter.PriceTo) &&
+                // Фильтр цены — в сомони: BasePrice переводится по курсу валюты тура (ФТ-14.6).
+                (!filter.PriceFrom.HasValue || t.BasePrice * t.Currency!.RateToTjs * d.SeasonCoefficient >= filter.PriceFrom) &&
+                (!filter.PriceTo.HasValue || t.BasePrice * t.Currency!.RateToTjs * d.SeasonCoefficient <= filter.PriceTo) &&
                 (!onlyAvailable || d.ReservedSeats < d.TotalSeats)));
         }
 
         var total = await query.CountAsync(ct);
 
+        var en = AppLanguage.IsEnglish;
         var ordered = filter.SortBy?.ToLowerInvariant() switch
         {
-            "title" => query.OrderByDir(t => t.Title, filter.SortDesc),
+            "title" => query.OrderByDir(t => en && t.TitleEn != null ? t.TitleEn : t.Title, filter.SortDesc),
             "nights" => query.OrderByDir(t => t.Nights, filter.SortDesc),
             "date" => query.OrderByDir(t => t.Departures
                 .Where(d => d.Status == DepartureStatus.Open && d.StartDate > today)
                 .Min(d => (DateOnly?)d.StartDate), filter.SortDesc),
-            _ => query.OrderByDir(t => t.BasePrice, filter.SortDesc)
+            _ => query.OrderByDir(t => t.BasePrice * t.Currency!.RateToTjs, filter.SortDesc)
         };
 
+        var pricer = await currencies.GetPricerAsync(ct);
         var items = (await ordered.ThenBy(t => t.Id)
                 .Page(filter)
-                .Select(TourProjections.ToListItem(today, home))
+                .Select(TourProjections.ToListItem(today, home, en))
                 .ToListAsync(ct))
-            .RoundPrices();
+            .RoundPrices(pricer);
 
         return PagedResponse<TourListItemDto>.Create(items, total, filter);
     }
@@ -107,9 +111,12 @@ public class TourService(
     public async Task<GenericResponse<TourDto>> GetByIdAsync(Guid id, CancellationToken ct)
     {
         // Описание тура — из кэша (9.3); видимость, выезды, места и цена всегда читаются из БД.
+        // Ключ кэша — с суффиксом языка (tour:{id}:ru / tour:{id}:en, ФТ-14.3); перевод выбирается в SQL.
+        var en = AppLanguage.IsEnglish;
+        var home = _home;
         var cached = await cache.GetOrCreateTourAsync(id, token => db.Tours.AsNoTracking()
             .Where(t => t.Id == id)
-            .ProjectTo<TourDto>(mapper.ConfigurationProvider)
+            .ProjectTo<TourDto>(mapper.ConfigurationProvider, new { en, home })
             .FirstOrDefaultAsync(token), ct);
         if (cached is null)
         {
@@ -122,9 +129,11 @@ public class TourService(
             return GenericResponse<TourDto>.NotFound(NotFound);
         }
         var dto = cached.Copy();
-        dto.IsDomestic = dto.CountryName == _home;
 
         var today = clock.Today;
+        // Курс не кэшируется вместе с туром: цена «от» в сомони всегда по текущему курсу.
+        var rate = await db.Currencies.Where(c => c.Code == dto.BasePriceCurrency).Select(c => c.RateToTjs).FirstAsync(ct);
+        var pricer = await currencies.GetPricerAsync(ct);
         dto.NearestDepartures = await db.TourDepartures.AsNoTracking()
             .Where(d => d.TourId == id && d.Status == DepartureStatus.Open && d.StartDate > today && d.ReservedSeats < d.TotalSeats)
             .OrderBy(d => d.StartDate)
@@ -133,9 +142,11 @@ public class TourService(
             .ToListAsync(ct);
         foreach (var departure in dto.NearestDepartures)
         {
-            departure.PriceFrom = Money.Round(dto.BasePrice * departure.SeasonCoefficient);
+            departure.PriceFrom = Money.Round(dto.BasePrice * rate * departure.SeasonCoefficient);
+            departure.ApproxPrices = pricer.For(departure.PriceFrom);
         }
         dto.PriceFrom = dto.NearestDepartures.Count > 0 ? dto.NearestDepartures.Min(d => d.PriceFrom) : null;
+        dto.ApproxPrices = pricer.For(dto.PriceFrom);
 
         return GenericResponse<TourDto>.Ok(dto);
     }
@@ -289,6 +300,11 @@ public class TourService(
         if (destination is null)
         {
             return "Направление не найдено";
+        }
+        var currency = dto.BasePriceCurrency.ToUpperInvariant();
+        if (!await db.Currencies.AnyAsync(c => c.Code == currency, ct))
+        {
+            return $"Валюта {currency} не найдена: доступны валюты из GET /currencies";
         }
         var isDomestic = destination.CountryName == _home;
         if (partnerId is not null && !isDomestic)

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using TravelAgency.Application.Common;
 using TravelAgency.Application.Abstractions;
 using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Application.Notifications;
@@ -136,8 +137,11 @@ public class BookingLifecycleService(
                         b.PaidAmount < b.TotalAmount &&
                         b.TourDeparture!.StartDate >= today && b.TourDeparture.StartDate < limit)
             .Select(b => new BookingEmailInfo(
-                b.Client!.Email, b.Client.FirstName + " " + b.Client.LastName, b.Number, b.TourDeparture!.Tour!.Title,
-                b.TourDeparture.StartDate, b.TourDeparture.EndDate, b.TotalAmount, b.PaidAmount, b.PrepaymentAmount, b.ExpiresAt))
+                b.Client!.Email, b.Client.FirstName + " " + b.Client.LastName, b.Number,
+                b.Client.PreferredLanguage == AppLanguage.English && b.TourDeparture!.Tour!.TitleEn != null
+                    ? b.TourDeparture.Tour.TitleEn : b.TourDeparture!.Tour!.Title,
+                b.TourDeparture.StartDate, b.TourDeparture.EndDate, b.TotalAmount, b.PaidAmount, b.PrepaymentAmount, b.ExpiresAt,
+                false, b.Client.PreferredLanguage))
             .ToListAsync(ct);
 
         foreach (var info in debtors)

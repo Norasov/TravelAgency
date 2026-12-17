@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using TravelAgency.Application.Abstractions;
 using TravelAgency.Application.Abstractions.Services;
+using TravelAgency.Application.Common;
 using TravelAgency.Application.Common.Responses;
 using TravelAgency.Application.Features.Reports;
 using TravelAgency.Application.Identity;
@@ -14,9 +15,193 @@ namespace TravelAgency.Application.Services;
 /// Отчёты 4.8. Всё считается в БД: GroupBy + Sum/Count, Join, GroupJoin (left join для менеджеров без продаж).
 /// Период — даты по часовому поясу агентства, переводятся в UTC-границы.
 /// </summary>
-public class ReportService(IAppDbContext db, IDateTimeProvider clock, IOptions<BookingOptions> bookingOptions) : IReportService
+public class ReportService(IAppDbContext db, IDateTimeProvider clock, IOptions<BookingOptions> bookingOptions,
+    IOptions<LocalizationOptions> localization) : IReportService
 {
     private static readonly BookingStatus[] Sold = [BookingStatus.Confirmed, BookingStatus.Paid, BookingStatus.Completed];
+    private readonly string _home = localization.Value.HomeCountry;
+
+    /// <summary>
+    /// ФТ-8.6. Партнёры за период — по правилу выручки отчёта продаж (DECISIONS п. 37): брони туров и гостевых домов,
+    /// созданные в периоде, в статусах Confirmed/Paid/Completed (Total) и отменённые со штрафом (Penalty).
+    /// Доли — зафиксированные в бронях CommissionAmount / PartnerAmount. Коррелированные подзапросы дают left join:
+    /// партнёр без продаж тоже в отчёте с нулями.
+    /// </summary>
+    public async Task<GenericResponse<List<PartnerReportItemDto>>> GetPartnersAsync(ReportPeriod period, CancellationToken ct)
+    {
+        var (from, to, fromUtc, toUtc) = Resolve(period);
+        if (from > to)
+        {
+            return GenericResponse<List<PartnerReportItemDto>>.Fail("Дата «с» позже даты «по»");
+        }
+        var tours = db.Bookings.IgnoreQueryFilters()
+            .Where(b => b.CreatedAt >= fromUtc && b.CreatedAt < toUtc &&
+                        (Sold.Contains(b.Status) || (b.Status == BookingStatus.Cancelled && b.PenaltyAmount > 0)));
+        var houses = db.GuesthouseBookings
+            .Where(b => b.CreatedAt >= fromUtc && b.CreatedAt < toUtc &&
+                        (Sold.Contains(b.Status) || (b.Status == BookingStatus.Cancelled && b.PenaltyAmount > 0)));
+
+        var items = await db.Partners.AsNoTracking()
+            .OrderBy(p => p.CompanyName)
+            .Select(p => new PartnerReportItemDto
+            {
+                PartnerId = p.Id,
+                CompanyName = p.CompanyName,
+                Type = p.Type,
+                Status = p.Status,
+                CommissionPercent = p.CommissionPercent,
+                BookingsCount = tours.Count(b => b.TourDeparture!.Tour!.PartnerId == p.Id) +
+                                houses.Count(b => b.Room!.Guesthouse!.PartnerId == p.Id),
+                Revenue = tours.Where(b => b.TourDeparture!.Tour!.PartnerId == p.Id)
+                              .Sum(b => b.Status == BookingStatus.Cancelled ? b.PenaltyAmount : b.TotalAmount) +
+                          houses.Where(b => b.Room!.Guesthouse!.PartnerId == p.Id)
+                              .Sum(b => b.Status == BookingStatus.Cancelled ? b.PenaltyAmount : b.TotalAmount),
+                CommissionAmount = tours.Where(b => b.TourDeparture!.Tour!.PartnerId == p.Id).Sum(b => b.CommissionAmount) +
+                                   houses.Where(b => b.Room!.Guesthouse!.PartnerId == p.Id).Sum(b => b.CommissionAmount),
+                PartnerAmount = tours.Where(b => b.TourDeparture!.Tour!.PartnerId == p.Id).Sum(b => b.PartnerAmount) +
+                                houses.Where(b => b.Room!.Guesthouse!.PartnerId == p.Id).Sum(b => b.PartnerAmount)
+            })
+            .ToListAsync(ct);
+        return GenericResponse<List<PartnerReportItemDto>>.Ok(items);
+    }
+
+    /// <summary>
+    /// ФТ-8.7. Загрузка гостевых домов: занятые комнато-ночи (Σ BookedCount за даты периода) к общему числу
+    /// (Σ Quantity активных комнат × дней). Закрытые даты показаны отдельно. Период по умолчанию — 30 дней вперёд.
+    /// </summary>
+    public async Task<GenericResponse<GuesthouseOccupancyReportDto>> GetGuesthouseOccupancyAsync(ReportPeriod period, CancellationToken ct)
+    {
+        var from = period.From ?? clock.Today;
+        var to = period.To ?? from.AddDays(29);
+        if (from > to)
+        {
+            return GenericResponse<GuesthouseOccupancyReportDto>.Fail("Дата «с» позже даты «по»");
+        }
+        if (to.DayNumber - from.DayNumber > 365)
+        {
+            return GenericResponse<GuesthouseOccupancyReportDto>.Fail("Период отчёта — не больше года");
+        }
+        var days = to.DayNumber - from.DayNumber + 1;
+
+        var houses = await db.Guesthouses.AsNoTracking()
+            .Where(g => g.IsActive && g.ModerationStatus == ModerationStatus.Approved)
+            .OrderBy(g => g.Destination!.Name).ThenBy(g => g.Name)
+            .Select(g => new GuesthouseOccupancyDto
+            {
+                GuesthouseId = g.Id,
+                Name = g.Name,
+                DestinationId = g.DestinationId,
+                DestinationName = g.Destination!.Name,
+                RoomNights = g.Rooms.Where(r => r.IsActive).Sum(r => r.Quantity) * days,
+                BookedNights = g.Rooms.SelectMany(r => r.Nights).Where(n => n.Date >= from && n.Date <= to).Sum(n => n.BookedCount),
+                BlockedNights = g.Rooms.SelectMany(r => r.Nights).Where(n => n.Date >= from && n.Date <= to).Sum(n => n.BlockedCount)
+            })
+            .ToListAsync(ct);
+        houses.ForEach(h => h.OccupancyPercent = Share(h.BookedNights, h.RoomNights));
+
+        // По направлениям — сумма уже посчитанных в БД строк по домам (их единицы, не брони).
+        var destinations = houses
+            .GroupBy(h => new { h.DestinationId, h.DestinationName })
+            .Select(g => new DestinationOccupancyDto
+            {
+                DestinationId = g.Key.DestinationId,
+                DestinationName = g.Key.DestinationName,
+                Guesthouses = g.Count(),
+                RoomNights = g.Sum(h => h.RoomNights),
+                BookedNights = g.Sum(h => h.BookedNights),
+                OccupancyPercent = Share(g.Sum(h => h.BookedNights), g.Sum(h => h.RoomNights))
+            })
+            .OrderByDescending(d => d.OccupancyPercent)
+            .ToList();
+        return GenericResponse<GuesthouseOccupancyReportDto>.Ok(new GuesthouseOccupancyReportDto
+        {
+            From = from, To = to, Guesthouses = houses, Destinations = destinations
+        });
+    }
+
+    /// <summary>
+    /// ФТ-8.8. Внутренний и выездной туризм по месяцам создания брони (часовой пояс агентства): выручка по правилу п. 37
+    /// и число туристов (A + C + I по проданным турам, GuestsCount по гостевым домам — они всегда внутренние).
+    /// Доля иностранных клиентов — PreferredLanguage = en среди клиентов с проданными бронями.
+    /// </summary>
+    public async Task<GenericResponse<DomesticReportDto>> GetDomesticAsync(ReportPeriod period, CancellationToken ct)
+    {
+        var (from, to, fromUtc, toUtc) = Resolve(period);
+        if (from > to)
+        {
+            return GenericResponse<DomesticReportDto>.Fail("Дата «с» позже даты «по»");
+        }
+        var home = _home;
+        var offset = (from.ToDateTime(TimeOnly.MinValue) - clock.ToUtc(from)).TotalHours;
+
+        var tourBookings = db.Bookings.IgnoreQueryFilters()
+            .Where(b => b.CreatedAt >= fromUtc && b.CreatedAt < toUtc &&
+                        (Sold.Contains(b.Status) || (b.Status == BookingStatus.Cancelled && b.PenaltyAmount > 0)));
+        var houseBookings = db.GuesthouseBookings
+            .Where(b => b.CreatedAt >= fromUtc && b.CreatedAt < toUtc &&
+                        (Sold.Contains(b.Status) || (b.Status == BookingStatus.Cancelled && b.PenaltyAmount > 0)));
+
+        var tours = await tourBookings
+            .Select(b => new
+            {
+                Local = b.CreatedAt.AddHours(offset),
+                Domestic = b.TourDeparture!.Tour!.Destination!.Country!.Name == home,
+                Revenue = b.Status == BookingStatus.Cancelled ? b.PenaltyAmount : b.TotalAmount,
+                Tourists = b.Status == BookingStatus.Cancelled ? 0 : b.AdultsCount + b.ChildrenCount + b.InfantsCount
+            })
+            .GroupBy(x => new { x.Local.Year, x.Local.Month, x.Domestic })
+            .Select(g => new { g.Key.Year, g.Key.Month, g.Key.Domestic, Revenue = g.Sum(x => x.Revenue), Tourists = g.Sum(x => x.Tourists) })
+            .ToListAsync(ct);
+        var houses = await houseBookings
+            .Select(b => new
+            {
+                Local = b.CreatedAt.AddHours(offset),
+                Revenue = b.Status == BookingStatus.Cancelled ? b.PenaltyAmount : b.TotalAmount,
+                Tourists = b.Status == BookingStatus.Cancelled ? 0 : b.GuestsCount
+            })
+            .GroupBy(x => new { x.Local.Year, x.Local.Month })
+            .Select(g => new { g.Key.Year, g.Key.Month, Domestic = true, Revenue = g.Sum(x => x.Revenue), Tourists = g.Sum(x => x.Tourists) })
+            .ToListAsync(ct);
+
+        var months = tours.Concat(houses)
+            .GroupBy(x => new { x.Year, x.Month })
+            .OrderBy(g => g.Key.Year).ThenBy(g => g.Key.Month)
+            .Select(g => new TourismMonthDto
+            {
+                Year = g.Key.Year,
+                Month = g.Key.Month,
+                DomesticRevenue = g.Where(x => x.Domestic).Sum(x => x.Revenue),
+                DomesticTourists = g.Where(x => x.Domestic).Sum(x => x.Tourists),
+                AbroadRevenue = g.Where(x => !x.Domestic).Sum(x => x.Revenue),
+                AbroadTourists = g.Where(x => !x.Domestic).Sum(x => x.Tourists)
+            })
+            .ToList();
+
+        var clientIds = tourBookings.Where(b => Sold.Contains(b.Status)).Select(b => b.ClientId)
+            .Union(houseBookings.Where(b => Sold.Contains(b.Status)).Select(b => b.ClientId));
+        var clients = await db.Clients.IgnoreQueryFilters()
+            .Where(c => clientIds.Contains(c.Id))
+            .GroupBy(_ => 1)
+            .Select(g => new { All = g.Count(), Foreign = g.Count(c => c.PreferredLanguage == AppLanguage.English) })
+            .FirstOrDefaultAsync(ct);
+
+        return GenericResponse<DomesticReportDto>.Ok(new DomesticReportDto
+        {
+            From = from,
+            To = to,
+            Months = months,
+            DomesticRevenue = months.Sum(m => m.DomesticRevenue),
+            DomesticTourists = months.Sum(m => m.DomesticTourists),
+            AbroadRevenue = months.Sum(m => m.AbroadRevenue),
+            AbroadTourists = months.Sum(m => m.AbroadTourists),
+            ClientsCount = clients?.All ?? 0,
+            ForeignClientsCount = clients?.Foreign ?? 0,
+            ForeignClientsShare = Share(clients?.Foreign ?? 0, clients?.All ?? 0)
+        });
+    }
+
+    private static decimal Share(int part, int total) =>
+        total == 0 ? 0 : Math.Round(part * 100m / total, 1, MidpointRounding.AwayFromZero);
 
     public async Task<GenericResponse<SalesReportDto>> GetSalesAsync(ReportPeriod period, CancellationToken ct)
     {

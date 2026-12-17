@@ -13,14 +13,14 @@ using TravelAgency.Domain.Entities;
 namespace TravelAgency.Application.Services;
 
 public class DestinationService(IAppDbContext db, IMapper mapper, IAppCache cache, IDateTimeProvider clock,
-    Microsoft.Extensions.Options.IOptions<Options.LocalizationOptions> home, ILogger<DestinationService> logger)
+    Microsoft.Extensions.Options.IOptions<Options.LocalizationOptions> home, ICurrencyService currencies, ILogger<DestinationService> logger)
     : IDestinationService
 {
     public async Task<GenericResponse<List<DestinationListItemDto>>> GetAllAsync(CancellationToken ct)
     {
         var items = await cache.GetOrCreateAsync(CacheKeys.Destinations, token => db.Destinations.AsNoTracking()
             .OrderBy(d => d.Country!.Name).ThenBy(d => d.Name)
-            .ProjectTo<DestinationListItemDto>(mapper.ConfigurationProvider)
+            .ProjectTo<DestinationListItemDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish })
             .ToListAsync(token), ct);
         return GenericResponse<List<DestinationListItemDto>>.Ok(items);
     }
@@ -30,7 +30,7 @@ public class DestinationService(IAppDbContext db, IMapper mapper, IAppCache cach
     {
         var dto = await db.Destinations.AsNoTracking()
             .Where(d => d.Id == id)
-            .ProjectTo<DestinationDto>(mapper.ConfigurationProvider)
+            .ProjectTo<DestinationDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish })
             .FirstOrDefaultAsync(ct);
         if (dto is null)
         {
@@ -40,16 +40,17 @@ public class DestinationService(IAppDbContext db, IMapper mapper, IAppCache cach
         dto.Hotels = await db.Hotels.AsNoTracking()
             .Where(h => h.DestinationId == id && h.IsActive)
             .OrderByDescending(h => h.Stars).ThenBy(h => h.Name)
-            .ProjectTo<HotelListItemDto>(mapper.ConfigurationProvider)
+            .ProjectTo<HotelListItemDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish })
             .ToListAsync(ct);
 
+        var pricer = await currencies.GetPricerAsync(ct);
         dto.Tours = (await db.Tours.AsNoTracking()
                 .Where(t => t.DestinationId == id)
                 .Where(TourRules.PubliclyVisible)
-                .OrderBy(t => t.BasePrice)
-                .Select(TourProjections.ToListItem(clock.Today, home.Value.HomeCountry))
+                .OrderBy(t => t.BasePrice * t.Currency!.RateToTjs)
+                .Select(TourProjections.ToListItem(clock.Today, home.Value.HomeCountry, Common.AppLanguage.IsEnglish))
                 .ToListAsync(ct))
-            .RoundPrices();
+            .RoundPrices(pricer);
 
         return GenericResponse<DestinationDto>.Ok(dto);
     }

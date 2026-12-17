@@ -110,7 +110,11 @@ public class BookingService(
             ExpiresAt = rules.ExpiresAt(now),
             Comment = dto.Comment,
             // Процент комиссии копируется в бронь в момент оформления (12.6).
-            CommissionPercent = departure.CommissionPercent
+            CommissionPercent = departure.CommissionPercent,
+            // ФТ-14.6: исходная цена и курс фиксируются в брони; все суммы брони — в сомони.
+            BasePriceOriginal = departure.BasePriceOriginal,
+            BasePriceCurrency = departure.BasePriceCurrency,
+            ExchangeRate = departure.ExchangeRate
         };
         ApplyPrice(booking, price);
         booking.Services = ToServiceLines(price, booking.Id);
@@ -157,7 +161,9 @@ public class BookingService(
         }
 
         var quote = await calculator.QuoteAsync(new PriceRequest(booking.TourDepartureId, dto.RoomTypeId, dto.MealPlanId,
-            dto.Adults, dto.Children, dto.Infants, dto.ExtraServiceIds, booking.ClientId, dto.ManualDiscountPercent), ct);
+            dto.Adults, dto.Children, dto.Infants, dto.ExtraServiceIds, booking.ClientId, dto.ManualDiscountPercent,
+            // Правило 3.6 и ФТ-14.6: цена тура и курс из брони не меняются при пересчёте состава.
+            new FrozenBasePrice(booking.BasePriceOriginal, booking.BasePriceCurrency, booking.ExchangeRate)), ct);
         if (!quote.IsSuccess)
         {
             return GenericResponse<BookingDto>.Fail(quote.Error!, quote.ErrorCode);

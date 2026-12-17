@@ -29,3 +29,10 @@ public class DebtorReminderJob(IBookingLifecycleService lifecycle, ILogger<Debto
     protected override async Task<string> RunAsync(CancellationToken ct) =>
         $"отправлено напоминаний: {await lifecycle.SendDebtorRemindersAsync(ct)}";
 }
+
+/// <summary>1-го числа в 03:00: выплаты партнёрам за прошлый месяц (12.6) — Completed-брони и штрафы, статус Pending.</summary>
+public class PartnerPayoutJob(IPayoutService payouts, ILogger<PartnerPayoutJob> logger) : JobBase(logger)
+{
+    protected override async Task<string> RunAsync(CancellationToken ct) =>
+        $"создано выплат партнёрам: {await payouts.CreateForPreviousMonthAsync(ct)}";
+}

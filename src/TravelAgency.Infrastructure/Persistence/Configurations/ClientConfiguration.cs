@@ -18,6 +18,8 @@ public class ClientConfiguration : IEntityTypeConfiguration<Client>
         builder.Property(c => c.Email).HasMaxLength(150);
         builder.Property(c => c.PassportNumber).HasMaxLength(20);
         builder.Property(c => c.Notes).HasMaxLength(1000);
+        builder.Property(c => c.PreferredLanguage).HasMaxLength(2).IsRequired().HasDefaultValue("ru");
+        builder.Property(c => c.DisplayCurrency).HasMaxLength(3);
 
         builder.HasIndex(c => c.Phone).IsUnique();
         builder.HasIndex(c => c.Email).IsUnique().HasFilter("\"Email\" IS NOT NULL");

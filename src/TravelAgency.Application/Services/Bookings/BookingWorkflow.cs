@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using TravelAgency.Application.Common;
 using TravelAgency.Application.Abstractions;
 using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Application.Features.Bookings;
@@ -84,8 +85,11 @@ public class BookingWorkflow(
             .Select(x => new
             {
                 x.Status, x.Number, x.TotalAmount, x.PaidAmount, x.PrepaymentAmount, x.PenaltyAmount, x.ExpiresAt, x.CancelReason,
-                x.Client!.Email, ClientName = x.Client.FirstName + " " + x.Client.LastName,
-                x.TourDeparture!.Tour!.Title, x.TourDeparture.StartDate, x.TourDeparture.EndDate,
+                x.Client!.Email, ClientName = x.Client.FirstName + " " + x.Client.LastName, x.Client.PreferredLanguage,
+                // ФТ-14.7: письмо на языке аккаунта клиента; без перевода — русское название.
+                Title = x.Client.PreferredLanguage == AppLanguage.English && x.TourDeparture!.Tour!.TitleEn != null
+                    ? x.TourDeparture.Tour.TitleEn : x.TourDeparture!.Tour!.Title,
+                x.TourDeparture.StartDate, x.TourDeparture.EndDate,
                 x.TourDeparture.Tour.MeetingPoint,
                 GuidePhone = x.TourDeparture.Tour.Partner != null ? x.TourDeparture.Tour.Partner.Phone : null
             })
@@ -96,7 +100,7 @@ public class BookingWorkflow(
         }
 
         var info = new BookingEmailInfo(b.Email, b.ClientName, b.Number, b.Title, b.StartDate, b.EndDate,
-            b.TotalAmount, b.PaidAmount, b.PrepaymentAmount, b.ExpiresAt);
+            b.TotalAmount, b.PaidAmount, b.PrepaymentAmount, b.ExpiresAt, Language: b.PreferredLanguage);
         switch (b.Status)
         {
             case BookingStatus.New:
@@ -109,8 +113,10 @@ public class BookingWorkflow(
                 // ФТ-12.7: место сбора и телефон гида — только после полной оплаты.
                 var extra = string.Join("\n", new[]
                 {
-                    b.MeetingPoint is null ? null : $"Место сбора: {b.MeetingPoint}.",
-                    b.GuidePhone is null ? null : $"Телефон гида: {phones.Format(b.GuidePhone)}."
+                    b.MeetingPoint is null ? null : info.IsEnglish ? $"Meeting point: {b.MeetingPoint}." : $"Место сбора: {b.MeetingPoint}.",
+                    b.GuidePhone is null ? null : info.IsEnglish
+                        ? $"Guide phone: {phones.Format(b.GuidePhone)}."
+                        : $"Телефон гида: {phones.Format(b.GuidePhone)}."
                 }.Where(s => s is not null));
                 await notifications.BookingPaidAsync(info, extra.Length == 0 ? null : extra, ct);
                 break;

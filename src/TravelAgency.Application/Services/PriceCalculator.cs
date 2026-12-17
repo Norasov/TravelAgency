@@ -23,6 +23,7 @@ public class PriceCalculator(
     IDateTimeProvider clock,
     IOptions<PricingOptions> pricingOptions,
     IOptions<LocalizationOptions> localization,
+    ICurrencyService currencies,
     ILogger<PriceCalculator> logger) : IPriceCalculator
 {
     private readonly PricingOptions _options = pricingOptions.Value;
@@ -55,10 +56,15 @@ public class PriceCalculator(
 
         var b = quote.Breakdown!;
         var d = quote.Departure!;
+        var pricer = await currencies.GetPricerAsync(ct);
         return GenericResponse<PriceCalculationDto>.Ok(new PriceCalculationDto
         {
             DepartureId = d.DepartureId,
             TourTitle = d.TourTitle,
+            BasePriceOriginal = d.BasePriceOriginal,
+            BasePriceCurrency = d.BasePriceCurrency,
+            ExchangeRate = d.ExchangeRate,
+            ApproxPrices = pricer.For(b.Total),
             StartDate = d.StartDate,
             EndDate = d.EndDate,
             Nights = d.Nights,
@@ -97,8 +103,10 @@ public class PriceCalculator(
             .Select(d => new
             {
                 d.Id, d.TourId, d.StartDate, d.EndDate, d.SeasonCoefficient, d.Status,
-                d.Tour!.Title, d.Tour.Nights, d.Tour.BasePrice, d.Tour.IsActive, d.Tour.HotelId, d.Tour.PartnerId,
-                d.Tour.MeetingPoint,
+                d.Tour!.Title, d.Tour.TitleEn, d.Tour.Nights, d.Tour.BasePrice, d.Tour.IsActive, d.Tour.HotelId, d.Tour.PartnerId,
+                d.Tour.MeetingPoint, d.Tour.BasePriceCurrency,
+                Rate = d.Tour.Currency!.RateToTjs,
+                RateUpdatedAt = d.Tour.Currency.UpdatedAt,
                 PartnerCommission = d.Tour.Partner != null ? (decimal?)d.Tour.Partner.CommissionPercent : null,
                 Visible = db.Tours.Where(t => t.Id == d.TourId).Any(visible),
                 IsDomestic = db.Tours.Where(t => t.Id == d.TourId).Any(domestic)
@@ -161,10 +169,18 @@ public class PriceCalculator(
             ? await db.Bookings.CountAsync(b => b.ClientId == clientId && b.Status == BookingStatus.Completed, ct)
             : 0;
 
+        // ФТ-14.6: BasePrice тура в валюте туроператора переводится в сомони по текущему курсу без округления
+        // (округляется только итог формулы). У существующей брони — курс и цена, зафиксированные при оформлении.
+        var frozen = request.Frozen ?? new FrozenBasePrice(departure.BasePrice, departure.BasePriceCurrency, departure.Rate);
+        if (request.Frozen is null)
+        {
+            await currencies.WarnIfStaleAsync(departure.BasePriceCurrency, departure.RateUpdatedAt, ct);
+        }
+
         var daysBefore = departure.StartDate.DayNumber - clock.Today.DayNumber;
         var input = new PriceInput
         {
-            BasePrice = departure.BasePrice,
+            BasePrice = frozen.Original * frozen.ExchangeRate,
             Nights = departure.Nights,
             SeasonCoefficient = departure.SeasonCoefficient,
             RoomCoefficient = roomCoefficient,
@@ -185,8 +201,9 @@ public class PriceCalculator(
             departure.Id, breakdown.Persons, breakdown.BaseAmount, breakdown.MealAmount, breakdown.ServicesAmount,
             breakdown.Subtotal, breakdown.DiscountPercent, breakdown.DiscountAmount, breakdown.Total, breakdown.Prepayment);
 
-        var snapshot = new DepartureSnapshot(departure.Id, departure.TourId, departure.Title, departure.StartDate,
-            departure.EndDate, departure.Nights, daysBefore, departure.IsDomestic, departure.BasePrice, "TJS", 1m,
+        var title = AppLanguage.IsEnglish && departure.TitleEn != null ? departure.TitleEn : departure.Title;
+        var snapshot = new DepartureSnapshot(departure.Id, departure.TourId, title, departure.StartDate,
+            departure.EndDate, departure.Nights, daysBefore, departure.IsDomestic, frozen.Original, frozen.Currency, frozen.ExchangeRate,
             departure.PartnerId, departure.PartnerCommission ?? Commission.AgencyPercent, departure.MeetingPoint);
         return new PriceQuote(breakdown, snapshot, null, 0);
     }

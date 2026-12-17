@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using TravelAgency.Application.Abstractions;
 using TravelAgency.Application.Abstractions.Services;
+using TravelAgency.Application.Common;
 using TravelAgency.Application.Common.Responses;
 using TravelAgency.Application.Features.Auth;
 using TravelAgency.Application.Features.Clients;
@@ -45,7 +46,9 @@ public class AuthService(
             MiddleName = dto.MiddleName,
             BirthDate = dto.BirthDate,
             Phone = dto.Phone,
-            Email = email
+            Email = email,
+            // ФТ-14.7: язык писем — из Accept-Language запроса регистрации.
+            PreferredLanguage = AppLanguage.Current
         }, ct);
         if (await userManager.FindByEmailAsync(email) is not null)
         {
@@ -190,7 +193,10 @@ public class AuthService(
             var encoded = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
             var link = QueryHelpers.AddQueryString(authOptions.Value.ResetPasswordUrl,
                 new Dictionary<string, string?> { ["email"] = user.Email, ["token"] = encoded });
-            await notifications.PasswordResetAsync(user.Email, link, ct);
+            // ФТ-14.7: клиенту — на языке аккаунта; сотруднику и партнёру — на русском.
+            var language = await db.Clients.Where(c => c.UserId == user.Id).Select(c => c.PreferredLanguage).FirstOrDefaultAsync(ct)
+                           ?? AppLanguage.Russian;
+            await notifications.PasswordResetAsync(user.Email, link, ct, language);
             logger.LogInformation("Запрошен сброс пароля пользователя {UserId}", user.Id);
         }
         return GenericResponse.Done(message);
@@ -259,9 +265,11 @@ public class AuthService(
     private async Task<CurrentUserDto> ToDtoAsync(AppUser user, IEnumerable<string> roles, CancellationToken ct)
     {
         var list = roles.ToList();
-        Guid? clientId = list.Contains(Roles.Client)
-            ? await db.Clients.AsNoTracking().Where(c => c.UserId == user.Id).Select(c => (Guid?)c.Id).FirstOrDefaultAsync(ct)
+        var client = list.Contains(Roles.Client)
+            ? await db.Clients.AsNoTracking().Where(c => c.UserId == user.Id)
+                .Select(c => new { c.Id, c.PreferredLanguage, c.DisplayCurrency }).FirstOrDefaultAsync(ct)
             : null;
+        Guid? clientId = client?.Id;
         var partner = list.Contains(Roles.Partner)
             ? await db.Partners.AsNoTracking().Where(p => p.UserId == user.Id).Select(p => new { p.Id, p.Status }).FirstOrDefaultAsync(ct)
             : null;
@@ -274,7 +282,9 @@ public class AuthService(
             Roles = list,
             ClientId = clientId,
             PartnerId = partner?.Id,
-            PartnerStatus = partner?.Status
+            PartnerStatus = partner?.Status,
+            PreferredLanguage = client?.PreferredLanguage,
+            DisplayCurrency = client?.DisplayCurrency
         };
     }
 }

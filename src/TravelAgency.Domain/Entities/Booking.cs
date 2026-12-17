@@ -31,11 +31,16 @@ public class Booking
     public decimal PaidAmount { get; set; }
     public decimal PenaltyAmount { get; set; }
     /// <summary>Процент комиссии агентства на момент брони (DECISIONS п. 9): 100% для тура агентства.</summary>
-    public decimal CommissionPercent { get; set; }
+    public decimal CommissionPercent { get; set; } = 100m;
     /// <summary>Доля агентства: round(Total × %) или round(Penalty × %) после отмены.</summary>
     public decimal CommissionAmount { get; set; }
     /// <summary>Доля партнёра: Total − Commission (Penalty − Commission после отмены).</summary>
     public decimal PartnerAmount { get; set; }
+    /// <summary>BasePrice тура в его валюте на момент брони (ФТ-14.6).</summary>
+    public decimal BasePriceOriginal { get; set; }
+    public string BasePriceCurrency { get; set; } = "TJS";
+    /// <summary>Курс BasePriceCurrency к сомони на момент брони; для TJS — 1. Все суммы брони — в сомони.</summary>
+    public decimal ExchangeRate { get; set; } = 1m;
 
     public DateTime ExpiresAt { get; set; }
     public DateTime CreatedAt { get; set; }
