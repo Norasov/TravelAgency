@@ -31,6 +31,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Guesthouse> Guesthouses => Set<Guesthouse>();
     public DbSet<GuesthouseRoom> GuesthouseRooms => Set<GuesthouseRoom>();
     public DbSet<RoomNight> RoomNights => Set<RoomNight>();
+    public DbSet<Currency> Currencies => Set<Currency>();
+    public DbSet<PartnerPayout> PartnerPayouts => Set<PartnerPayout>();
     public DbSet<GuesthouseBooking> GuesthouseBookings => Set<GuesthouseBooking>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -19,6 +19,7 @@ public static class QuartzSetup
             Schedule<BookingCompletionJob>(q, jobs.BookingCompletionCron, zone);
             Schedule<DepartureStatusJob>(q, jobs.DepartureStatusCron, zone);
             Schedule<DebtorReminderJob>(q, jobs.DebtorReminderCron, zone);
+            Schedule<PartnerPayoutJob>(q, jobs.PartnerPayoutCron, zone);
         });
         services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
         return services;

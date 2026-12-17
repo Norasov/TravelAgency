@@ -10,6 +10,6 @@ public interface INotificationService
     Task BookingPaidAsync(BookingEmailInfo info, string? extra, CancellationToken ct);
     Task BookingCancelledAsync(BookingEmailInfo info, decimal penalty, decimal refund, string reason, CancellationToken ct);
     Task PaymentReminderAsync(BookingEmailInfo info, CancellationToken ct);
-    Task PasswordResetAsync(string email, string resetLink, CancellationToken ct);
+    Task PasswordResetAsync(string email, string resetLink, CancellationToken ct, string language = Common.AppLanguage.Russian);
     Task SendAsync(string? email, string subject, string body, CancellationToken ct);
 }

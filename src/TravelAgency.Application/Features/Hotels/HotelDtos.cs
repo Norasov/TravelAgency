@@ -7,10 +7,13 @@ public class CreateHotelDto
     [Required] public Guid DestinationId { get; set; }
     [Required(ErrorMessage = "Укажите название отеля"), MaxLength(150)]
     public string Name { get; set; } = string.Empty;
+    /// <summary>Английская версия (ФТ-14.2).</summary>
+    [MaxLength(150)] public string? NameEn { get; set; }
     [Range(1, 5, ErrorMessage = "Звёзд должно быть от 1 до 5")]
     public int Stars { get; set; }
     [MaxLength(300)] public string? Address { get; set; }
     [MaxLength(4000)] public string? Description { get; set; }
+    [MaxLength(4000)] public string? DescriptionEn { get; set; }
     public bool IsActive { get; set; } = true;
 }
 

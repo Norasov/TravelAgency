@@ -21,6 +21,7 @@ builder.Services.AddControllers()
 builder.Services.AddApiVersions();
 builder.Services.AddFrontendCors(builder.Configuration);
 builder.Services.AddApiSwagger();
+builder.Services.AddApiLocalization(builder.Configuration);
 builder.Services.AddHostedService<BookingExpirationService>();
 builder.Services.AddHostedService<EmailSenderService>();
 
@@ -33,6 +34,8 @@ await DbInitializer.InitializeAsync(app.Services);
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseGenericStatusCodeResponses();
+// ФТ-14.1: после логирования и до маршрутизации — язык ответа по Accept-Language.
+app.UseRequestLocalization();
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseRouting();

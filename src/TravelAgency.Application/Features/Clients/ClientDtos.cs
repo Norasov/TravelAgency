@@ -21,6 +21,10 @@ public class CreateClientDto
     [MaxLength(20)] public string? PassportNumber { get; set; }
     public DateOnly? PassportExpiry { get; set; }
     [MaxLength(1000)] public string? Notes { get; set; }
+    /// <summary>Язык писем: ru или en (ФТ-14.7). Пусто — без изменений (при создании — ru).</summary>
+    [RegularExpression("^(ru|en)$", ErrorMessage = "Язык — ru или en")] public string? PreferredLanguage { get; set; }
+    /// <summary>Валюта ориентировочных цен (ФТ-14.5): TJS, USD, RUB, EUR. Пусто — без изменений.</summary>
+    [RegularExpression("^[A-Z]{3}$", ErrorMessage = "Валюта — код ISO 4217, например USD")] public string? DisplayCurrency { get; set; }
 }
 
 public class UpdateClientDto : CreateClientDto;
@@ -38,6 +42,8 @@ public class ClientDto
     public string? PassportNumber { get; set; }
     public DateOnly? PassportExpiry { get; set; }
     public string? Notes { get; set; }
+    public string PreferredLanguage { get; set; } = "ru";
+    public string? DisplayCurrency { get; set; }
     public bool HasAccount { get; set; }
     public DateTime CreatedAt { get; set; }
     public decimal TotalPurchases { get; set; }
@@ -59,4 +65,14 @@ public class ClientListItemDto
 public class ClientFilter : PagedFilter
 {
     public string? Search { get; set; }
+}
+
+/// <summary>Язык писем и валюта показа клиента (PUT /auth/me/preferences, ФТ-14.5, ФТ-14.7).</summary>
+public class ClientPreferencesDto
+{
+    [RegularExpression("^(ru|en)$", ErrorMessage = "Язык — ru или en")]
+    public string? PreferredLanguage { get; set; }
+    /// <summary>TJS, USD, RUB, EUR. Пусто — по языку: en → USD, ru → TJS.</summary>
+    [RegularExpression("^[A-Z]{3}$", ErrorMessage = "Валюта — код ISO 4217, например USD")]
+    public string? DisplayCurrency { get; set; }
 }

@@ -23,3 +23,10 @@ public enum ModerationStatus
     Approved,
     Rejected
 }
+
+/// <summary>Статус выплаты партнёру (12.6).</summary>
+public enum PayoutStatus
+{
+    Pending,
+    Paid
+}

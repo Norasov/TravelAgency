@@ -5,13 +5,14 @@ using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Application.Common.Responses;
 using TravelAgency.Application.Features.Auth;
 using TravelAgency.Application.Features.Partners;
+using TravelAgency.Application.Identity;
 
 namespace TravelAgency.WebApi.Controllers;
 
 /// <summary>Регистрация, вход и сброс пароля.</summary>
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/auth")]
-public class AuthController(IAuthService auth) : ApiControllerBase
+public class AuthController(IAuthService auth, IClientService clients) : ApiControllerBase
 {
     /// <summary>Регистрация клиента: учётная запись с ролью Client и карточка клиента. Возвращает JWT.</summary>
     [HttpPost("register")]
@@ -58,4 +59,16 @@ public class AuthController(IAuthService auth) : ApiControllerBase
     [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<GenericResponse<CurrentUserDto>>> Me(CancellationToken ct) =>
         Reply(await auth.GetMeAsync(ct));
+
+    /// <summary>
+    /// Язык писем (ru / en) и валюта ориентировочных цен (TJS, USD, RUB, EUR) клиента. Карточка — из токена.
+    /// Без DisplayCurrency валюта показа выбирается по языку запроса: en → USD, ru → TJS.
+    /// </summary>
+    [Authorize(Roles = Roles.Client)]
+    [HttpPut("me/preferences")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<GenericResponse<Application.Features.Clients.ClientPreferencesDto>>> UpdatePreferences(
+        Application.Features.Clients.ClientPreferencesDto dto, CancellationToken ct) =>
+        Reply(await clients.UpdatePreferencesAsync(dto, ct));
 }

@@ -12,9 +12,11 @@ public class DepartureProfile : Profile
         CreateMap<TourDeparture, DepartureDto>()
             .ForMember(d => d.TourTitle, o => o.MapFrom(s => s.Tour!.Title))
             .ForMember(d => d.FreeSeats, o => o.MapFrom(s => s.TotalSeats - s.ReservedSeats))
-            .ForMember(d => d.PriceFrom, o => o.Ignore()); // считается сервисом: Money.Round(BasePrice × k_season)
+            .ForMember(d => d.ApproxPrices, o => o.Ignore())
+            .ForMember(d => d.PriceFrom, o => o.Ignore()); // считается сервисом: Money.Round(BasePrice × курс × k_season)
         CreateMap<TourDeparture, DepartureListItemDto>()
             .ForMember(d => d.FreeSeats, o => o.MapFrom(s => s.TotalSeats - s.ReservedSeats))
-            .ForMember(d => d.PriceFrom, o => o.Ignore()); // считается сервисом: Money.Round(BasePrice × k_season)
+            .ForMember(d => d.ApproxPrices, o => o.Ignore())
+            .ForMember(d => d.PriceFrom, o => o.Ignore()); // считается сервисом: Money.Round(BasePrice × курс × k_season)
     }
 }

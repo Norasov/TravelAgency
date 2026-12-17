@@ -8,12 +8,18 @@ public class DestinationProfile : Profile
 {
     public DestinationProfile()
     {
+        // Параметр проекции en (ФТ-14.2): перевод выбирается на стороне БД, без перевода — русский текст.
+        var en = false;
+
         CreateMap<CreateDestinationDto, Destination>(MemberList.Source);
         CreateMap<UpdateDestinationDto, Destination>(MemberList.Source);
         CreateMap<Destination, DestinationListItemDto>()
-            .ForMember(d => d.CountryName, o => o.MapFrom(s => s.Country!.Name));
+            .ForMember(d => d.Name, o => o.MapFrom(s => en && s.NameEn != null ? s.NameEn : s.Name))
+            .ForMember(d => d.CountryName, o => o.MapFrom(s => en && s.Country!.NameEn != null ? s.Country.NameEn : s.Country!.Name));
         CreateMap<Destination, DestinationDto>()
-            .ForMember(d => d.CountryName, o => o.MapFrom(s => s.Country!.Name))
+            .ForMember(d => d.Name, o => o.MapFrom(s => en && s.NameEn != null ? s.NameEn : s.Name))
+            .ForMember(d => d.Description, o => o.MapFrom(s => en && s.DescriptionEn != null ? s.DescriptionEn : s.Description))
+            .ForMember(d => d.CountryName, o => o.MapFrom(s => en && s.Country!.NameEn != null ? s.Country.NameEn : s.Country!.Name))
             .ForMember(d => d.Hotels, o => o.Ignore())
             .ForMember(d => d.Tours, o => o.Ignore());
     }

@@ -98,6 +98,21 @@ public static class DbInitializer
         await new DomesticDemoSeeder(db, clock, logger).SeedAsync(home, partnerUsers, cancellationToken);
         await new GuesthouseDemoSeeder(db, clock, provider.GetRequiredService<IOptions<PenaltyOptions>>().Value, logger)
             .SeedAsync(cancellationToken);
+
+        // 12.9: выплаты партнёрам за прошлый месяц тем же расчётом, что PartnerPayoutJob; одна из них уже Paid.
+        if (!await db.PartnerPayouts.AnyAsync(cancellationToken))
+        {
+            await provider.GetRequiredService<Application.Abstractions.Services.IPayoutService>().CreateForPreviousMonthAsync(cancellationToken);
+            var first = await db.PartnerPayouts.OrderByDescending(p => p.PayoutAmount).FirstOrDefaultAsync(cancellationToken);
+            if (first is not null)
+            {
+                first.Status = Domain.Enums.PayoutStatus.Paid;
+                first.PaidAt = clock.UtcNow.AddDays(-2);
+                first.UserId = await db.Users.Where(u => u.Email == options.AdminEmail).Select(u => (Guid?)u.Id).FirstOrDefaultAsync(cancellationToken);
+                await db.SaveChangesAsync(cancellationToken);
+            }
+            logger.LogInformation("Демо-данные 12.9: выплат партнёрам {Count}", await db.PartnerPayouts.CountAsync(cancellationToken));
+        }
     }
 
     private static async Task<AppUser> EnsureUserAsync(UserManager<AppUser> userManager, ILogger logger,

@@ -15,6 +15,7 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<LocalizationOptions>(configuration.GetSection(LocalizationOptions.SectionName));
+        services.Configure<CurrencyOptions>(configuration.GetSection(CurrencyOptions.SectionName));
         services.Configure<PricingOptions>(configuration.GetSection(PricingOptions.SectionName));
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
@@ -50,6 +51,8 @@ public static class DependencyInjection
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IPartnerService, PartnerService>();
         services.AddScoped<IGuesthouseService, Services.Guesthouses.GuesthouseService>();
+        services.AddScoped<ICurrencyService, CurrencyService>();
+        services.AddScoped<IPayoutService, PayoutService>();
         services.AddScoped<IGuesthouseBookingService, Services.Guesthouses.GuesthouseBookingService>();
         services.AddMemoryCache();
         services.Configure<CacheOptions>(configuration.GetSection(CacheOptions.SectionName));

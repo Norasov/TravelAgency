@@ -59,6 +59,9 @@ public class CurrentUserDto
     /// <summary>Анкета партнёра (для роли Partner).</summary>
     public Guid? PartnerId { get; set; }
     public Domain.Enums.PartnerStatus? PartnerStatus { get; set; }
+    /// <summary>Язык писем и валюта показа клиента (ФТ-14.5, ФТ-14.7).</summary>
+    public string? PreferredLanguage { get; set; }
+    public string? DisplayCurrency { get; set; }
 }
 
 public class AuthResultDto

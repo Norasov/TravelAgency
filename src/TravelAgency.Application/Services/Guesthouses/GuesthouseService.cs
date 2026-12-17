@@ -1,3 +1,4 @@
+using TravelAgency.Application.Common;
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -37,6 +38,7 @@ public class GuesthouseService(
     IPhoneNumberService phones,
     IDateTimeProvider clock,
     IOptions<LocalizationOptions> localization,
+    ICurrencyService currencies,
     ILogger<GuesthouseService> logger) : IGuesthouseService
 {
     private const string NotFound = "Гостевой дом не найден";
@@ -79,9 +81,10 @@ public class GuesthouseService(
             .Where(g => g.Rooms.AsQueryable().Any(fits));
 
         var total = await query.CountAsync(ct);
+        var en = AppLanguage.IsEnglish;
         var ordered = filter.SortBy?.ToLowerInvariant() switch
         {
-            "name" => query.OrderByDir(g => g.Name, filter.SortDesc),
+            "name" => query.OrderByDir(g => en && g.NameEn != null ? g.NameEn : g.Name, filter.SortDesc),
             _ => query.OrderByDir(g => g.Rooms.AsQueryable().Where(fits).Min(r => (decimal?)r.PricePerNight), filter.SortDesc)
         };
 
@@ -89,9 +92,9 @@ public class GuesthouseService(
             .Select(g => new GuesthouseListItemDto
             {
                 Id = g.Id,
-                Name = g.Name,
+                Name = en && g.NameEn != null ? g.NameEn : g.Name,
                 DestinationId = g.DestinationId,
-                DestinationName = g.Destination!.Name,
+                DestinationName = en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name,
                 ImageUrl = g.ImageUrl,
                 BreakfastIncluded = g.BreakfastIncluded,
                 PriceFrom = g.Rooms.AsQueryable().Where(fits).Min(r => (decimal?)r.PricePerNight),
@@ -101,6 +104,8 @@ public class GuesthouseService(
                     : null
             })
             .ToListAsync(ct);
+        var pricer = await currencies.GetPricerAsync(ct);
+        items.ForEach(i => i.ApproxPrices = pricer.For(i.PriceFrom));
         return PagedResponse<GuesthouseListItemDto>.Create(items, total, filter);
     }
 
@@ -114,6 +119,7 @@ public class GuesthouseService(
         }
 
         var visible = GuesthouseRules.PubliclyVisible;
+        var en = AppLanguage.IsEnglish;
         var house = await db.Guesthouses.AsNoTracking()
             .Where(g => g.Id == id)
             .Select(g => new
@@ -124,10 +130,11 @@ public class GuesthouseService(
                     PartnerId = g.PartnerId,
                     PartnerName = g.Partner!.CompanyName,
                     DestinationId = g.DestinationId,
-                    DestinationName = g.Destination!.Name,
-                    Name = g.Name,
+                    DestinationName = en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name,
+                    // ФТ-14.2: при en — английский текст, если перевод есть; *En — исходные поля для правки хозяином.
+                    Name = en && g.NameEn != null ? g.NameEn : g.Name,
                     NameEn = g.NameEn,
-                    Description = g.Description,
+                    Description = en && g.DescriptionEn != null ? g.DescriptionEn : g.Description,
                     DescriptionEn = g.DescriptionEn,
                     Address = g.Address,
                     Phone = g.Phone ?? g.Partner.Phone,
@@ -153,6 +160,9 @@ public class GuesthouseService(
             .OrderBy(r => r.PricePerNight).ThenBy(r => r.Name)
             .ToListAsync(ct);
         dto.PriceFrom = dto.Rooms.Where(r => r.IsActive).Select(r => (decimal?)r.PricePerNight).Min();
+        var pricer = await currencies.GetPricerAsync(ct);
+        dto.ApproxPrices = pricer.For(dto.PriceFrom);
+        dto.Rooms.ForEach(r => r.ApproxPrices = pricer.For(r.PricePerNight));
 
         if (!manage && !await HasPaidBookingAsync(id, ct))
         {
@@ -439,13 +449,14 @@ public class GuesthouseService(
         var hasDates = checkIn.HasValue && checkOut.HasValue;
         var from = checkIn ?? default;
         var to = checkOut ?? default;
+        var en = AppLanguage.IsEnglish;
         return db.GuesthouseRooms.AsNoTracking()
             .Where(r => r.GuesthouseId == guesthouseId)
             .Select(r => new GuesthouseRoomDto
             {
                 Id = r.Id,
                 GuesthouseId = r.GuesthouseId,
-                Name = r.Name,
+                Name = en && r.NameEn != null ? r.NameEn : r.Name,
                 NameEn = r.NameEn,
                 Capacity = r.Capacity,
                 Quantity = r.Quantity,

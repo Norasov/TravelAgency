@@ -542,8 +542,11 @@ public class GuesthouseBookingService(
             .Select(x => new
             {
                 x.Status, x.Number, x.TotalAmount, x.PaidAmount, x.PrepaymentAmount, x.PenaltyAmount, x.ExpiresAt, x.CancelReason,
-                x.CheckIn, x.CheckOut, x.Client!.Email, ClientName = x.Client.FirstName + " " + x.Client.LastName,
-                House = x.Room!.Guesthouse!.Name, Room = x.Room.Name, x.Room.Guesthouse.Address,
+                x.CheckIn, x.CheckOut, x.Client!.Email, ClientName = x.Client.FirstName + " " + x.Client.LastName, x.Client.PreferredLanguage,
+                House = x.Client.PreferredLanguage == AppLanguage.English && x.Room!.Guesthouse!.NameEn != null
+                    ? x.Room.Guesthouse.NameEn : x.Room!.Guesthouse!.Name,
+                Room = x.Client.PreferredLanguage == AppLanguage.English && x.Room.NameEn != null ? x.Room.NameEn : x.Room.Name,
+                x.Room.Guesthouse.Address,
                 Phone = x.Room.Guesthouse.Phone ?? x.Room.Guesthouse.Partner!.Phone
             })
             .FirstOrDefaultAsync(ct);
@@ -552,7 +555,7 @@ public class GuesthouseBookingService(
             return;
         }
         var info = new BookingEmailInfo(b.Email, b.ClientName, b.Number, $"{b.House}, {b.Room}", b.CheckIn, b.CheckOut,
-            b.TotalAmount, b.PaidAmount, b.PrepaymentAmount, b.ExpiresAt, "гостевой дом");
+            b.TotalAmount, b.PaidAmount, b.PrepaymentAmount, b.ExpiresAt, IsGuesthouse: true, Language: b.PreferredLanguage);
         switch (b.Status)
         {
             case BookingStatus.New:
@@ -562,8 +565,10 @@ public class GuesthouseBookingService(
                 await notifications.BookingConfirmedAsync(info, ct);
                 break;
             case BookingStatus.Paid:
-                await notifications.BookingPaidAsync(info,
-                    $"Адрес: {b.Address ?? "уточните у хозяина"}. Телефон хозяина: {(b.Phone is null ? "—" : phones.Format(b.Phone))}.", ct);
+                var phone = b.Phone is null ? "—" : phones.Format(b.Phone);
+                await notifications.BookingPaidAsync(info, info.IsEnglish
+                    ? $"Address: {b.Address ?? "please ask the host"}. Host phone: {phone}."
+                    : $"Адрес: {b.Address ?? "уточните у хозяина"}. Телефон хозяина: {phone}.", ct);
                 break;
             case BookingStatus.Cancelled:
                 await notifications.BookingCancelledAsync(info, b.PenaltyAmount, Math.Max(b.PaidAmount - b.PenaltyAmount, 0),

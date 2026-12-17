@@ -12,7 +12,8 @@ namespace TravelAgency.WebApi.Controllers;
 /// <summary>Партнёры: анкеты (Admin) и кабинет партнёра (/partners/me). PartnerId — только из токена.</summary>
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/partners")]
-public class PartnersController(IPartnerService partners, ITourService tours, IGuesthouseService guesthouses) : ApiControllerBase
+public class PartnersController(IPartnerService partners, ITourService tours, IGuesthouseService guesthouses, IPayoutService payouts)
+    : ApiControllerBase
 {
     /// <summary>Список партнёров с фильтром по статусу и типу (Admin).</summary>
     [Authorize(Policy = Policies.ActiveStaffOnly, Roles = Roles.Admin)]
@@ -50,6 +51,14 @@ public class PartnersController(IPartnerService partners, ITourService tours, IG
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<GenericResponse<List<PartnerTourDto>>>> GetMyTours(CancellationToken ct) =>
         Reply(await tours.GetMyToursAsync(ct));
+
+    /// <summary>Свои выплаты: Pending — ждёт перевода, Paid — переведена.</summary>
+    [Authorize(Roles = Roles.Partner)]
+    [HttpGet("me/payouts")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<PagedResponse<Application.Features.Payouts.PartnerPayoutDto>>> GetMyPayouts(
+        [FromQuery] Application.Common.Filters.PagedFilter filter, CancellationToken ct) =>
+        Reply(await payouts.GetMyAsync(filter, ct));
 
     /// <summary>Свои гостевые дома со статусом модерации.</summary>
     [Authorize(Roles = Roles.Partner)]

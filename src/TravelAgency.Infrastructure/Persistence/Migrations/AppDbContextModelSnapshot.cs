@@ -247,6 +247,17 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
 
+                    b.Property<string>("BasePriceCurrency")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasDefaultValue("TJS");
+
+                    b.Property<decimal>("BasePriceOriginal")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
                     b.Property<string>("CancelReason")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
@@ -285,6 +296,12 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                     b.Property<decimal>("DiscountPercent")
                         .HasPrecision(5, 2)
                         .HasColumnType("numeric(5,2)");
+
+                    b.Property<decimal>("ExchangeRate")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)")
+                        .HasDefaultValue(1m);
 
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("timestamp with time zone");
@@ -366,6 +383,8 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_Bookings_Children", "\"ChildrenCount\" >= 0 AND \"InfantsCount\" >= 0");
 
                             t.HasCheckConstraint("CK_Bookings_Commission", "\"CommissionPercent\" BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("CK_Bookings_ExchangeRate", "\"ExchangeRate\" > 0");
 
                             t.HasCheckConstraint("CK_Bookings_Paid", "\"PaidAmount\" >= 0 AND \"PaidAmount\" <= \"TotalAmount\"");
                         });
@@ -507,6 +526,10 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("DisplayCurrency")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
                     b.Property<string>("Email")
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
@@ -544,6 +567,13 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<string>("PreferredLanguage")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasDefaultValue("ru");
+
                     b.Property<Guid?>("UserId")
                         .HasColumnType("uuid");
 
@@ -576,6 +606,10 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("NameEn")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<bool>("VisaRequired")
                         .HasColumnType("boolean");
 
@@ -585,6 +619,84 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Countries", (string)null);
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Entities.Currency", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("NameEn")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<decimal>("RateToTjs")
+                        .HasPrecision(12, 6)
+                        .HasColumnType("numeric(12,6)");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Code");
+
+                    b.ToTable("Currencies", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Currencies_Rate", "\"RateToTjs\" > 0");
+
+                            t.HasCheckConstraint("CK_Currencies_Tjs", "\"Code\" <> 'TJS' OR \"RateToTjs\" = 1");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Code = "TJS",
+                            Name = "Сомони",
+                            NameEn = "Somoni",
+                            RateToTjs = 1m,
+                            Symbol = "SM",
+                            UpdatedAt = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Code = "USD",
+                            Name = "Доллар США",
+                            NameEn = "US dollar",
+                            RateToTjs = 10.9m,
+                            Symbol = "$",
+                            UpdatedAt = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Code = "EUR",
+                            Name = "Евро",
+                            NameEn = "Euro",
+                            RateToTjs = 11.8m,
+                            Symbol = "€",
+                            UpdatedAt = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Code = "RUB",
+                            Name = "Российский рубль",
+                            NameEn = "Russian rouble",
+                            RateToTjs = 0.12m,
+                            Symbol = "₽",
+                            UpdatedAt = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
                 });
 
             modelBuilder.Entity("TravelAgency.Domain.Entities.Destination", b =>
@@ -600,6 +712,10 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("character varying(4000)");
 
+                    b.Property<string>("DescriptionEn")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
                     b.Property<string>("ImageUrl")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -609,6 +725,10 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("NameEn")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
@@ -901,6 +1021,10 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("character varying(4000)");
 
+                    b.Property<string>("DescriptionEn")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
                     b.Property<Guid>("DestinationId")
                         .HasColumnType("uuid");
 
@@ -909,6 +1033,10 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("NameEn")
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
@@ -1014,6 +1142,65 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                     b.ToTable("Partners", null, t =>
                         {
                             t.HasCheckConstraint("CK_Partners_CommissionPercent", "\"CommissionPercent\" BETWEEN 0 AND 30");
+                        });
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Entities.PartnerPayout", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("BookingsCount")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("CommissionAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("GrossAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PartnerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("PayoutAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)");
+
+                    b.Property<DateOnly>("PeriodFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("PeriodTo")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("PartnerId", "PeriodFrom", "PeriodTo")
+                        .IsUnique();
+
+                    b.ToTable("PartnerPayouts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PartnerPayouts_Amounts", "\"BookingsCount\" >= 0 AND \"GrossAmount\" >= 0 AND \"CommissionAmount\" >= 0 AND \"PayoutAmount\" >= 0");
+
+                            t.HasCheckConstraint("CK_PartnerPayouts_Period", "\"PeriodTo\" >= \"PeriodFrom\"");
                         });
                 });
 
@@ -1134,10 +1321,20 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)");
 
+                    b.Property<string>("BasePriceCurrency")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasDefaultValue("TJS");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("DescriptionEn")
                         .HasColumnType("text");
 
                     b.Property<Guid>("DestinationId")
@@ -1155,6 +1352,9 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(500)");
 
                     b.Property<string>("Included")
+                        .HasColumnType("text");
+
+                    b.Property<string>("IncludedEn")
                         .HasColumnType("text");
 
                     b.Property<bool>("IsActive")
@@ -1187,6 +1387,10 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
+                    b.Property<string>("TitleEn")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
                     b.Property<string>("TourType")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -1196,6 +1400,8 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BasePriceCurrency");
 
                     b.HasIndex("DestinationId");
 
@@ -1504,6 +1710,17 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                     b.Navigation("Destination");
                 });
 
+            modelBuilder.Entity("TravelAgency.Domain.Entities.PartnerPayout", b =>
+                {
+                    b.HasOne("TravelAgency.Domain.Entities.Partner", "Partner")
+                        .WithMany()
+                        .HasForeignKey("PartnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Partner");
+                });
+
             modelBuilder.Entity("TravelAgency.Domain.Entities.Payment", b =>
                 {
                     b.HasOne("TravelAgency.Domain.Entities.Booking", "Booking")
@@ -1539,6 +1756,12 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("TravelAgency.Domain.Entities.Tour", b =>
                 {
+                    b.HasOne("TravelAgency.Domain.Entities.Currency", "Currency")
+                        .WithMany()
+                        .HasForeignKey("BasePriceCurrency")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("TravelAgency.Domain.Entities.Destination", "Destination")
                         .WithMany("Tours")
                         .HasForeignKey("DestinationId")
@@ -1554,6 +1777,8 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .WithMany("Tours")
                         .HasForeignKey("PartnerId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Currency");
 
                     b.Navigation("Destination");
 

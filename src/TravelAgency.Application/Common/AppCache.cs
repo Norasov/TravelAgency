@@ -7,10 +7,16 @@ using TravelAgency.Application.Options;
 
 namespace TravelAgency.Application.Common;
 
-/// <summary>Singleton: один кэш на всё приложение. Попадание и промах пишутся в лог (видно при проверке 10.2).</summary>
-public sealed class AppCache(IMemoryCache cache, IOptions<CacheOptions> options, ILogger<AppCache> logger) : IAppCache
+/// <summary>
+/// Singleton: один кэш на всё приложение. Попадание и промах пишутся в лог (видно при проверке 10.2).
+/// ФТ-14.3: к каждому ключу добавляется суффикс языка запроса (tour:{id}:ru, tour:{id}:en);
+/// Remove сбрасывает ключ на всех поддерживаемых языках.
+/// </summary>
+public sealed class AppCache(IMemoryCache cache, IOptions<CacheOptions> options, IOptions<LocalizationOptions> localization,
+    ILogger<AppCache> logger) : IAppCache
 {
     private readonly CacheOptions _options = options.Value;
+    private readonly IReadOnlyList<string> _languages = localization.Value.EffectiveLanguages;
     private readonly Lock _toursLock = new();
     private CancellationTokenSource _toursReset = new();
 
@@ -31,8 +37,11 @@ public sealed class AppCache(IMemoryCache cache, IOptions<CacheOptions> options,
     {
         foreach (var key in keys)
         {
-            cache.Remove(key);
-            logger.LogInformation("Кэш: ключ {CacheKey} сброшен", key);
+            foreach (var language in _languages)
+            {
+                cache.Remove(Localized(key, language));
+            }
+            logger.LogInformation("Кэш: ключ {CacheKey} сброшен на языках {Languages}", key, string.Join(", ", _languages));
         }
     }
 
@@ -51,9 +60,12 @@ public sealed class AppCache(IMemoryCache cache, IOptions<CacheOptions> options,
         logger.LogInformation("Кэш: описания всех туров сброшены");
     }
 
-    private async Task<T> GetOrCreateCoreAsync<T>(string key, Func<CancellationToken, Task<T>> factory,
+    private static string Localized(string key, string language) => $"{key}:{language}";
+
+    private async Task<T> GetOrCreateCoreAsync<T>(string logicalKey, Func<CancellationToken, Task<T>> factory,
         CancellationToken? resetToken, CancellationToken ct)
     {
+        var key = Localized(logicalKey, AppLanguage.Current);
         if (cache.TryGetValue(key, out T? cached) && cached is not null)
         {
             logger.LogInformation("Кэш: {CacheKey} отдан из кэша", key);

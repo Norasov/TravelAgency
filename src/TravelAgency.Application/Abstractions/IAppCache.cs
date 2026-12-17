@@ -1,6 +1,6 @@
 namespace TravelAgency.Application.Abstractions;
 
-/// <summary>Ключи кэша (9.3).</summary>
+/// <summary>Ключи кэша (9.3). AppCache добавляет к ним суффикс языка (ФТ-14.3).</summary>
 public static class CacheKeys
 {
     public const string Countries = "countries:all";
@@ -9,6 +9,7 @@ public static class CacheKeys
     public const string RoomTypes = "room-types:all";
     public const string MealPlans = "meal-plans:all";
     public const string ExtraServices = "extra-services:all";
+    public const string Currencies = "currencies:all";
 
     public static string Tour(Guid id) => $"tour:{id}";
 }

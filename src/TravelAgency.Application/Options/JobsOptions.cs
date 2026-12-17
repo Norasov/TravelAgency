@@ -10,4 +10,7 @@ public class JobsOptions
     public string BookingCompletionCron { get; set; } = "0 0 2 * * ?";
     public string DepartureStatusCron { get; set; } = "0 10 2 * * ?";
     public string DebtorReminderCron { get; set; } = "0 0 9 * * ?";
+
+    /// <summary>Выплаты партнёрам за прошлый месяц: 1-го числа в 03:00 (12.6).</summary>
+    public string PartnerPayoutCron { get; set; } = "0 0 3 1 * ?";
 }

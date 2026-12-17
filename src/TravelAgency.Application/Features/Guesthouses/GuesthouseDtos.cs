@@ -42,6 +42,8 @@ public class GuesthouseDto
     public bool IsActive { get; set; }
     public ModerationStatus ModerationStatus { get; set; }
     public decimal? PriceFrom { get; set; }
+    /// <summary>PriceFrom в USD, RUB, EUR с пометкой «≈» (ФТ-14.5).</summary>
+    public List<Currencies.ApproxPriceDto> ApproxPrices { get; set; } = [];
     public DateOnly? CheckIn { get; set; }
     public DateOnly? CheckOut { get; set; }
     public List<GuesthouseRoomDto> Rooms { get; set; } = [];
@@ -57,6 +59,7 @@ public class GuesthouseListItemDto
     public bool BreakfastIncluded { get; set; }
     /// <summary>Самая дешёвая подходящая комната за ночь.</summary>
     public decimal? PriceFrom { get; set; }
+    public List<Currencies.ApproxPriceDto> ApproxPrices { get; set; } = [];
     /// <summary>Свободных комнат на все ночи выбранных дат (если даты заданы).</summary>
     public int? FreeRooms { get; set; }
 }
@@ -100,6 +103,7 @@ public class GuesthouseRoomDto
     public int Capacity { get; set; }
     public int Quantity { get; set; }
     public decimal PricePerNight { get; set; }
+    public List<Currencies.ApproxPriceDto> ApproxPrices { get; set; } = [];
     public bool IsActive { get; set; }
     /// <summary>Свободно на все ночи выбранных дат (если даты заданы).</summary>
     public int? FreeRooms { get; set; }

@@ -10,7 +10,11 @@ public record PriceRequest(
     int Infants,
     IReadOnlyCollection<Guid> ExtraServiceIds,
     Guid? ClientId,
-    decimal ManualDiscountPercent);
+    decimal ManualDiscountPercent,
+    FrozenBasePrice? Frozen = null);
+
+/// <summary>Цена и курс, зафиксированные в брони (ФТ-14.6, правило 3.6): при изменении состава брони не меняются.</summary>
+public record FrozenBasePrice(decimal Original, string Currency, decimal ExchangeRate);
 
 /// <summary>Сведения о выезде, на который считалась цена.</summary>
 public record DepartureSnapshot(

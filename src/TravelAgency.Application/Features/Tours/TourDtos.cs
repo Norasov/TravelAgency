@@ -8,6 +8,8 @@ public class CreateTourDto
 {
     [Required(ErrorMessage = "Укажите название тура"), MaxLength(150)]
     public string Title { get; set; } = string.Empty;
+    /// <summary>Английская версия (ФТ-14.2); пусто — при Accept-Language: en отдаётся русский текст.</summary>
+    [MaxLength(150)] public string? TitleEn { get; set; }
     [Required] public Guid DestinationId { get; set; }
     /// <summary>Отель; у внутреннего тура выходного дня может не быть (12.3). Для зарубежного тура обязателен.</summary>
     public Guid? HotelId { get; set; }
@@ -18,8 +20,13 @@ public class CreateTourDto
     /// <summary>Цена за 1 взрослого: перелёт + номер Standard, без питания.</summary>
     [Range(typeof(decimal), "0.01", "9999999999", ParseLimitsInInvariantCulture = true, ErrorMessage = "Базовая цена должна быть больше 0")]
     public decimal BasePrice { get; set; }
+    /// <summary>Валюта BasePrice (ФТ-14.6): TJS по умолчанию, для зарубежного тура — валюта туроператора (USD, EUR, RUB).</summary>
+    [RegularExpression("^[A-Za-z]{3}$", ErrorMessage = "Валюта — код ISO 4217, например TJS или USD")]
+    public string BasePriceCurrency { get; set; } = "TJS";
     public string? Description { get; set; }
+    public string? DescriptionEn { get; set; }
     public string? Included { get; set; }
+    public string? IncludedEn { get; set; }
     [MaxLength(500), Url] public string? ImageUrl { get; set; }
     public bool IsActive { get; set; } = true;
     /// <summary>Место сбора: клиент получает его в письме после оплаты (ФТ-12.7).</summary>
@@ -74,7 +81,9 @@ public class TourDto
     public int? HotelStars { get; set; }
     public TourType TourType { get; set; }
     public int Nights { get; set; }
+    /// <summary>Цена за 1 взрослого в валюте тура (<see cref="BasePriceCurrency"/>); PriceFrom — уже в сомони.</summary>
     public decimal BasePrice { get; set; }
+    public string BasePriceCurrency { get; set; } = "TJS";
     public string? Description { get; set; }
     public string? Included { get; set; }
     public string? ImageUrl { get; set; }
@@ -87,7 +96,10 @@ public class TourDto
     public int MinParticipants { get; set; }
     public string? GuideLanguages { get; set; }
     public ModerationStatus ModerationStatus { get; set; }
+    /// <summary>Цена «от» в сомони.</summary>
     public decimal? PriceFrom { get; set; }
+    /// <summary>PriceFrom в USD, RUB, EUR с пометкой «≈» (ФТ-14.5).</summary>
+    public List<Currencies.ApproxPriceDto> ApproxPrices { get; set; } = [];
     public List<DepartureListItemDto> NearestDepartures { get; set; } = [];
 }
 
@@ -106,8 +118,10 @@ public class TourListItemDto
     public TourType TourType { get; set; }
     public int Nights { get; set; }
     public decimal BasePrice { get; set; }
-    /// <summary>Цена «от» — 1 взрослый, Standard, без питания, по самому дешёвому подходящему выезду.</summary>
+    public string BasePriceCurrency { get; set; } = "TJS";
+    /// <summary>Цена «от» в сомони — 1 взрослый, Standard, без питания, по самому дешёвому подходящему выезду.</summary>
     public decimal? PriceFrom { get; set; }
+    public List<Currencies.ApproxPriceDto> ApproxPrices { get; set; } = [];
     public DateOnly? NearestDeparture { get; set; }
     public string? ImageUrl { get; set; }
 }

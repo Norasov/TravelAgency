@@ -104,7 +104,7 @@ public class BookingCancellationService(
             {
                 Id = d.Id, TourId = d.TourId, TourTitle = d.Tour!.Title, StartDate = d.StartDate, EndDate = d.EndDate,
                 TotalSeats = d.TotalSeats, ReservedSeats = d.ReservedSeats, FreeSeats = d.TotalSeats - d.ReservedSeats,
-                SeasonCoefficient = d.SeasonCoefficient, Status = d.Status, PriceFrom = d.Tour.BasePrice * d.SeasonCoefficient
+                SeasonCoefficient = d.SeasonCoefficient, Status = d.Status, PriceFrom = d.Tour.BasePrice * d.Tour.Currency!.RateToTjs * d.SeasonCoefficient
             })
             .FirstAsync(ct);
         result.PriceFrom = Money.Round(result.PriceFrom);

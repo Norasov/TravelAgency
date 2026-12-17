@@ -13,4 +13,27 @@ public class LocalizationOptions
 
     /// <summary>Домашняя страна (название в Countries): тур или гостевой дом в ней — внутренний (12.1).</summary>
     public string HomeCountry { get; set; } = "Таджикистан";
+
+    /// <summary>Основная валюта: в ней считаются цены, брони, оплаты, штрафы, комиссия и отчёты (ФТ-14.4).</summary>
+    public string BaseCurrency { get; set; } = "TJS";
+
+    /// <summary>Валюты ориентировочных цен рядом с ценой в сомони (ФТ-14.5).</summary>
+    public string[] DisplayCurrencies { get; set; } = [];
+
+    /// <summary>Пустой массив по умолчанию: биндер дописывает элементы из конфигурации к массиву, а не заменяет его.</summary>
+    public IReadOnlyList<string> EffectiveDisplayCurrencies => DisplayCurrencies.Length > 0 ? DisplayCurrencies : ["USD", "RUB", "EUR"];
+
+    /// <summary>Языки ответа API; первый — по умолчанию (ФТ-14.1).</summary>
+    public string[] SupportedLanguages { get; set; } = [];
+
+    public IReadOnlyList<string> EffectiveLanguages => SupportedLanguages.Length > 0 ? SupportedLanguages : ["ru", "en"];
+}
+
+/// <summary>Курсы валют (секция Currency, ФТ-14.6).</summary>
+public class CurrencyOptions
+{
+    public const string SectionName = "Currency";
+
+    /// <summary>Курс старше этого — Warning в лог и письмо Admin; расчёт всё равно идёт по последнему курсу.</summary>
+    public int MaxRateAgeHours { get; set; } = 48;
 }

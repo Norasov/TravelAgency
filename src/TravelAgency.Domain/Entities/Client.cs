@@ -14,6 +14,10 @@ public class Client
     public string? PassportNumber { get; set; }
     public DateOnly? PassportExpiry { get; set; }
     public string? Notes { get; set; }
+    /// <summary>Язык писем: ru или en (ФТ-14.7). Заполняется при регистрации из Accept-Language.</summary>
+    public string PreferredLanguage { get; set; } = "ru";
+    /// <summary>Валюта ориентировочных цен (ФТ-14.5); пусто — по языку: en → USD, ru → TJS.</summary>
+    public string? DisplayCurrency { get; set; }
     /// <summary>Аккаунт в Identity, если клиент зарегистрировался сам.</summary>
     public Guid? UserId { get; set; }
     public DateTime CreatedAt { get; set; }

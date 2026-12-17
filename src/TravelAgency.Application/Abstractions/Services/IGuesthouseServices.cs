@@ -35,3 +35,25 @@ public interface IGuesthouseBookingService
     Task<int> ExpireOverdueAsync(CancellationToken ct);
     Task<int> CompleteFinishedAsync(CancellationToken ct);
 }
+
+/// <summary>Курсы валют и ориентировочные цены (ФТ-14.5, ФТ-14.6).</summary>
+public interface ICurrencyService
+{
+    Task<GenericResponse<List<Features.Currencies.CurrencyDto>>> GetAllAsync(CancellationToken ct);
+    Task<GenericResponse<Features.Currencies.CurrencyDto>> UpdateRateAsync(string code, Features.Currencies.UpdateRateDto dto, CancellationToken ct);
+    /// <summary>Курсы валют показа и валюта показа текущего пользователя.</summary>
+    Task<Common.ApproxPricer> GetPricerAsync(CancellationToken ct);
+    /// <summary>Warning в лог и письмо Admin, если курс старше Currency:MaxRateAgeHours. Расчёт не прерывается.</summary>
+    Task WarnIfStaleAsync(string code, DateTime updatedAt, CancellationToken ct);
+}
+
+/// <summary>Выплаты партнёрам (12.6).</summary>
+public interface IPayoutService
+{
+    /// <summary>PartnerPayoutJob: выплаты за прошлый месяц; уже созданные не дублируются.</summary>
+    Task<int> CreateForPreviousMonthAsync(CancellationToken ct);
+    Task<int> CreateForPeriodAsync(DateOnly from, DateOnly to, CancellationToken ct);
+    Task<PagedResponse<Features.Payouts.PartnerPayoutDto>> GetListAsync(Features.Payouts.PayoutFilter filter, CancellationToken ct);
+    Task<PagedResponse<Features.Payouts.PartnerPayoutDto>> GetMyAsync(PagedFilter filter, CancellationToken ct);
+    Task<GenericResponse<Features.Payouts.PartnerPayoutDto>> MarkPaidAsync(Guid id, CancellationToken ct);
+}
