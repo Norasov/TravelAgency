@@ -25,7 +25,7 @@ export function StayCard({ id, name, meta, imageUrl, hostName, hostAvatarUrl, pr
   const initial = hostName?.trim().charAt(0).toUpperCase();
   const colour = AVATAR_COLORS[(hostName?.length ?? 0) % AVATAR_COLORS.length];
   return (
-    <article className="group relative flex h-full flex-col justify-between overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-shadow duration-state-change ease-state-change hover:shadow-md">
+    <article data-surface="light" className="group relative flex h-full flex-col justify-between overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-shadow duration-state-change ease-state-change hover:shadow-md">
       <div>
         <Photo src={imageUrl} alt={name} className="h-44 w-full" />
         <header className="p-4 pb-2">

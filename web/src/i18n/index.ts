@@ -16,8 +16,32 @@ async function ensureLanguage(lang: Language) {
   }
 }
 
+/**
+ * Тексты отдельных разделов (каталог, карточка тура, калькулятор) грузятся вместе с их страницами,
+ * чтобы не утяжелять первую загрузку главной (ТЗ 8.2).
+ */
+const sections = {
+  tours: { ru: () => import('./sections/tours.ru.json'), tg: () => import('./sections/tours.tg.json'), en: () => import('./sections/tours.en.json') },
+} satisfies Record<string, Record<Language, () => Promise<{ default: Record<string, unknown> }>>>;
+type Section = keyof typeof sections;
+const loadedSections = new Set<Section>();
+
+async function addSection(name: Section, lang: Language) {
+  const { default: bundle } = await sections[name][lang]();
+  i18n.addResourceBundle(lang, 'translation', bundle, true, false);
+}
+
+/** Подгружает тексты раздела на текущем языке и на русском (запасной язык). */
+export async function loadSection(name: Section) {
+  const lang = usePrefs.getState().language;
+  await ensureLanguage(lang);
+  await Promise.all([...new Set<Language>(['ru', lang])].map((l) => addSection(name, l)));
+  loadedSections.add(name);
+}
+
 async function switchLanguage(lang: Language) {
   await ensureLanguage(lang);
+  await Promise.all([...loadedSections].map((name) => addSection(name, lang)));
   await i18n.changeLanguage(lang);
   document.documentElement.lang = lang;
   document.title = i18n.t('meta.title');

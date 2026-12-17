@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import * as Popover from '@radix-ui/react-popover';
-import { CalendarDays, MapPin, Minus, Plus, Users } from 'lucide-react';
+import { CalendarDays, MapPin, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import type { Range } from './DateRange';
@@ -10,6 +10,7 @@ const DateRange = lazy(() => import('./DateRange').then((m) => ({ default: m.Dat
 import { formatShortDay, toDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 import { cn } from '@/lib/cn';
+import { Stepper } from './ui/Stepper';
 
 const segment = cn(
   'relative flex h-14 min-w-0 items-center gap-2.5 rounded-field px-3 text-left xl:gap-3 xl:px-4',
@@ -33,37 +34,6 @@ function SegmentLabel({ icon, label, children }: { icon: ReactNode; label: strin
         {children}
       </span>
     </>
-  );
-}
-
-function Stepper({ title, hint, value, min, max, onChange }: {
-  title: string;
-  hint: string;
-  value: number;
-  min: number;
-  max: number;
-  onChange: (v: number) => void;
-}) {
-  const { t } = useTranslation();
-  const btn = 'flex size-10 items-center justify-center rounded-full border border-white/25 hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed';
-  return (
-    <div className="flex items-center justify-between gap-6 py-2">
-      <div>
-        <p className="font-title text-title-md">{title}</p>
-        <p className="font-body text-body-sm text-sky-light">{hint}</p>
-      </div>
-      <div className="flex items-center gap-3">
-        <button type="button" className={btn} disabled={value <= min} onClick={() => onChange(value - 1)} aria-label={t('search.decrease', { what: title })}>
-          <Minus className="size-4" aria-hidden />
-        </button>
-        <span className="w-6 text-center font-title text-title-md tabular-nums" aria-live="polite">
-          {value}
-        </span>
-        <button type="button" className={btn} disabled={value >= max} onClick={() => onChange(value + 1)} aria-label={t('search.increase', { what: title })}>
-          <Plus className="size-4" aria-hidden />
-        </button>
-      </div>
-    </div>
   );
 }
 

@@ -15,9 +15,11 @@ export const WIDTHS = [1024, 1093, 1152, 1280, 1366, 1440, 1536, 1920];
 const PAGES = [
   '/',
   '/tours',
-  '/tours/00000000-0000-0000-0000-000000000001',
+  // Тур примера 5.4 из демо-данных: у него отель, два выезда и калькулятор.
+  '/tours/40000000-0000-0000-0000-000000000001',
+  '/tours/40000000-0000-0000-0000-000000000001?departure=50000000-0000-0000-0000-000000000001&room=10000000-0000-0000-0000-000000000002&children=1',
   '/weekend',
-  '/destinations/00000000-0000-0000-0000-000000000001',
+  '/destinations/:first',
   '/stays',
   '/stays/00000000-0000-0000-0000-000000000001',
   '/login',
@@ -45,6 +47,8 @@ async function open(page: Page, url: string) {
   await page.goto(url);
   await page.locator('main').first().waitFor();
   if (url === '/') await expect(page.locator('#guesthouses article')).toHaveCount(3);
+  // Каталог, карточка тура и калькулятор догружают данные — ждём, пока запросы закончатся.
+  await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -78,12 +82,17 @@ for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
     fs.mkdirSync(SHOTS, { recursive: true });
 
-    for (const url of PAGES) {
+    // Направление берём из API: его id в демо-данных разный на каждой базе.
+    const destinations = await (await page.request.get('/api/v1/destinations')).json();
+    const firstDestination = destinations.data[0].id as string;
+
+    for (const template of PAGES) {
+      const url = template.replace(':first', firstDestination);
       await open(page, url);
       const o = await overflow(page);
       expect.soft(o.scrollWidth, `${url} на ${width} px: ${o.offenders.join('; ')}`).toBeLessThanOrEqual(o.clientWidth);
 
-      const name = url === '/' ? 'home' : url.slice(1).replace(/[/]/g, '_').replace(/0{8}-[0-9-]+/, 'id');
+      const name = url === '/' ? 'home' : template.slice(1).replace(/[/?&=:]/g, '_').replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, 'id').slice(0, 60);
       const file = path.join(SHOTS, `${name}-${width}.png`);
       await page.screenshot({ path: file, fullPage: true });
       if (url === '/' && [1024, 1280, 1920].includes(width)) fs.copyFileSync(file, path.join(DOCS, `home-${width}.png`));

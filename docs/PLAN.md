@@ -97,8 +97,8 @@ Auth, Users, Clients, Countries, Destinations, Hotels, RoomTypes, MealPlans, Ext
 
 | Этап | Что | Статус |
 |---|---|---|
-| Ф-1 | Vite + React + TS, Tailwind 4 с токенами эталона, шрифты @fontsource, lucide, i18n tg/ru/en, клиент API и типы из Swagger, 4 макета, базовые компоненты, главная по эталону | готово, ждёт «да» заказчика |
-| Ф-2 | Каталог, туры выходного дня, карточка тура с калькулятором, направления (Б-2, Б-7) | — |
+| Ф-1 | Vite + React + TS, Tailwind 4 с токенами эталона, шрифты @fontsource, lucide, i18n tg/ru/en, клиент API и типы из Swagger, 4 макета, базовые компоненты, главная по эталону | готово |
+| Ф-2 | Каталог, туры выходного дня, карточка тура с калькулятором, направления (Б-2, Б-7) | готово на текущем API, без Б-2 и Б-7; ждёт «да» |
 | Ф-3 | Вход, регистрация, сброс пароля, профиль (Б-4) | — |
 | Ф-4 | Бронь тура, «Мои брони», отмена (Б-3, Б-6) | — |
 | Ф-5 | Гостевые дома (Б-8) | — |
@@ -109,5 +109,9 @@ Auth, Users, Clients, Countries, Destinations, Hotels, RoomTypes, MealPlans, Ext
 | Ф-10 | Playwright в 3 браузерах, Lighthouse, Docker + Nginx | — |
 
 Компоненты Ф-1: Header (меню языка и валюты), Footer, Button, Field, PhoneField (+992), SearchPill, DateRange, AltitudeProfile, TourCard, StayCard, StepCard, StatusBadge, Money/ApproxPriceTag, Photo, CardSkeleton, ErrorState.
+
+Компоненты Ф-2: Select, Checkbox, Stepper, Pagination; страницы CatalogPage (каталог и `/weekend`), TourPage с Calculator, DestinationPage. Код и тексты раздела грузятся отдельно от главной.
+
+Проверки Ф-2: `npx playwright test e2e/tours.spec.ts` — 12 карточек и пагинация с «Назад», фильтр в адресе после перезагрузки, поиск с главной, пустой результат, туры выходного дня, калькулятор на примере 5.4 (итог 1 510 227, предоплата 453 068), несуществующий тур, направление; тест ширин открывает настоящий тур и направление. Главный JS — 199,5 КБ gzip.
 
 Проверки Ф-1: `npm run build`, `npx tsc -b`, `npx eslint .`, `npx vitest run` (3 теста), `npx playwright test` (порядок блоков, данные API, язык и валюта, контраст ≥ 4.5, снимки 1280/1440 и эталона, без горизонтальной прокрутки на 8 ширинах 1024–1920 px).

@@ -118,3 +118,8 @@
     transform: translateY(-4px) scale(0.98);
   }
 }
+
+/* На светлых карточках кольцо фокуса цвета lake: sky-accent на светлом фоне почти не виден (ТЗ 6.5). */
+[data-surface='light'] :focus-visible {
+  outline-color: #085256;
+}
