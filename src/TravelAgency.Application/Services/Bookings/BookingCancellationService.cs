@@ -131,7 +131,7 @@ public class BookingCancellationService(
         {
             var result = new PenaltyResult(0m, 0m, booking.PaidAmount);
             ApplyCancellation(booking, result, $"Выезд отменён {who}: {reason}",
-                $"Отмена выезда {who}: без штрафа, возврат {result.Refund}", userId);
+                $"Отмена выезда {who} ({reason}): без штрафа, возврат {result.Refund}", userId);
         }
 
         await db.TourDepartures
