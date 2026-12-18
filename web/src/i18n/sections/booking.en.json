@@ -137,6 +137,7 @@
     "keep": "Keep booking",
     "cancelRefund": "Cancel booking, refund {{amount}}",
     "cancelConfirm": "Cancel booking",
-    "cancelDone": "Booking cancelled. Fee: {{penalty}}, refund: {{refund}}. Your manager will return the money."
+    "cancelDone": "Booking cancelled. Fee: {{penalty}}, refund: {{refund}}. Your manager will return the money.",
+    "newNoPenalty": "Until the deposit is paid, cancellation is free."
   }
 }

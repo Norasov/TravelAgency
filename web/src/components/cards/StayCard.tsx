@@ -14,12 +14,14 @@ export interface StayCardProps {
   pricePerNight?: number | null;
   approxPrices?: ApproxPrice[] | null;
   note: string;
+  /** Ссылка с датами и гостями из каталога; по умолчанию — просто карточка дома. */
+  href?: string;
 }
 
 const AVATAR_COLORS = ['bg-lake text-on-lake', 'bg-lapis text-on-lapis', 'bg-glacier-slate text-on-glacier-slate'];
 
 /** Светлая карточка гостевого дома (11.3): фото 176 px, аватар и имя хозяина, цена за ночь. */
-export function StayCard({ id, name, meta, imageUrl, hostName, hostAvatarUrl, pricePerNight, approxPrices, note }: StayCardProps) {
+export function StayCard({ id, name, meta, imageUrl, hostName, hostAvatarUrl, pricePerNight, approxPrices, note, href }: StayCardProps) {
   const { t } = useTranslation();
   const money = useMoney();
   const initial = hostName?.trim().charAt(0).toUpperCase();
@@ -30,7 +32,7 @@ export function StayCard({ id, name, meta, imageUrl, hostName, hostAvatarUrl, pr
         <Photo src={imageUrl} alt={name} className="h-44 w-full" />
         <header className="p-4 pb-2">
           <h3 className="break-words font-title text-title-md text-light-on-surface">
-            <Link to={`/stays/${id}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none group-has-[:focus-visible]:underline">
+            <Link to={href ?? `/stays/${id}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none group-has-[:focus-visible]:underline">
               {name}
             </Link>
           </h3>

@@ -4,7 +4,7 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { HomePage } from '@/features/home/HomePage';
 import { NotFoundPage, SoonPage } from '@/features/common/pages';
 
-const soonPublic = ['stays', 'stays/:id', 'about', 'terms'];
+const soonPublic = ['about', 'terms'];
 
 // Страницы каталога грузятся отдельно: на главной их код не нужен (ТЗ 8.2 — публичный JS до 200 КБ).
 const tourPages = {
@@ -36,15 +36,19 @@ const auth = (name: keyof typeof authPages) => ({
   },
 });
 
-// Бронь и «Мои брони»: им нужны тексты калькулятора (tours) и свои (booking).
+// Гостевые дома, бронь и «Мои брони»: им нужны тексты каталога и калькулятора (tours) и свои (booking, stays).
 const bookingPages = {
   book: async () => (await import('@/features/booking/BookTourPage')).BookTourPage,
   list: async () => (await import('@/features/account/MyBookingsPage')).MyBookingsPage,
   details: async () => (await import('@/features/account/BookingPage')).BookingPage,
+  stays: async () => (await import('@/features/stays/StaysPage')).StaysPage,
+  stay: async () => (await import('@/features/stays/StayPage')).StayPage,
+  bookStay: async () => (await import('@/features/booking/BookStayPage')).BookStayPage,
+  stayDetails: async () => (await import('@/features/account/StayBookingPage')).StayBookingPage,
 };
 const booking = (name: keyof typeof bookingPages) => ({
   lazy: async () => {
-    const [Component] = await Promise.all([bookingPages[name](), loadSection('tours'), loadSection('booking')]);
+    const [Component] = await Promise.all([bookingPages[name](), loadSection('tours'), loadSection('booking'), loadSection('stays')]);
     return { Component };
   },
 });
@@ -77,7 +81,10 @@ export const router = createBrowserRouter([
       { path: 'partners/join', ...auth('partner') },
       { path: 'forgot-password', ...auth('forgot') },
       { path: 'reset-password', ...auth('reset') },
+      { path: 'stays', ...booking('stays') },
+      { path: 'stays/:id', ...booking('stay') },
       { path: 'book/tour/:departureId', ...booking('book') },
+      { path: 'book/stay/:roomId', ...booking('bookStay') },
       ...soonPublic.map((path) => ({ path, element: <SoonPage /> })),
       { path: '*', element: <NotFoundPage /> },
     ],
@@ -88,6 +95,7 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="bookings" replace /> },
       { path: 'bookings', ...booking('list') },
       { path: 'bookings/:id', ...booking('details') },
+      { path: 'bookings/stay/:id', ...booking('stayDetails') },
       { path: 'profile', ...auth('profile') },
     ]),
   },

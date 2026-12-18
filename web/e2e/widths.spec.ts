@@ -22,7 +22,10 @@ const PAGES = [
   '/weekend',
   '/destinations/:first',
   '/stays',
-  '/stays/00000000-0000-0000-0000-000000000001',
+  '/stays?checkIn=:checkIn&checkOut=:checkOut&guests=2',
+  '/stays/90000000-0000-0000-0000-000000000001?checkIn=:checkIn&checkOut=:checkOut&guests=3',
+  // Бронь гостевого дома: шаг «Проверка» с таблицей штрафов (вход — клиентом).
+  '/book/stay/:room?stay=90000000-0000-0000-0000-000000000001&checkIn=:checkIn&checkOut=:checkOut&rooms=2&guests=3&step=2',
   '/login',
   '/register',
   '/forgot-password',
@@ -33,8 +36,9 @@ const PAGES = [
   '/no-such-page',
   '/account/bookings',
   '/account/bookings?tab=past',
-  // Завершённая демо-бронь клиента TA-2026-000001.
-  '/account/bookings/b3281fd9-77b6-4703-b93c-a593b266e7c3',
+  // Первые демо-брони клиента: тур и гостевой дом.
+  '/account/bookings/:tourBooking',
+  '/account/bookings/stay/:stayBooking',
   '/account/profile',
   // Бронь тура: шаг «Туристы» на трёх человек (вход — клиентом).
   '/book/tour/50000000-0000-0000-0000-000000000001?tour=40000000-0000-0000-0000-000000000001&adults=2&children=1&step=2',
@@ -99,9 +103,16 @@ for (const width of WIDTHS) {
     // Направление берём из API: его id в демо-данных разный на каждой базе.
     const destinations = await (await page.request.get('/api/v1/destinations')).json();
     const firstDestination = destinations.data[0].id as string;
+    // Брони и комнаты тоже: после пересоздания базы их id другие.
+    const auth = { headers: { Authorization: `Bearer ${(await loginResult(page.request, DEMO.client)).token}` } };
+    const tourBooking = (await (await page.request.get('/api/v1/bookings/my', auth)).json()).data[0].id as string;
+    const stayBooking = (await (await page.request.get('/api/v1/guesthouse-bookings/my', auth)).json()).data[0].id as string;
+    const room = (await (await page.request.get('/api/v1/guesthouses/90000000-0000-0000-0000-000000000001')).json()).data.rooms[1].id as string;
+    const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+    const values: Record<string, string> = { first: firstDestination, tourBooking, stayBooking, room, checkIn: day(30), checkOut: day(33) };
 
     for (const template of PAGES) {
-      const url = template.replace(':first', firstDestination);
+      const url = template.replace(/:(first|tourBooking|stayBooking|room|checkIn|checkOut)\b/g, (_, k: string) => values[k]);
       const account = accountFor(url);
       const token = account ? (await loginResult(page.request, account)).token : null;
       if (page.url().startsWith('http')) {

@@ -58,7 +58,7 @@ function useCalcState(departures: Departure[] | undefined, hasHotel: boolean, do
   return { state, update };
 }
 
-function ShareButtons({ title, price }: { title: string; price: string }) {
+export function ShareButtons({ title, price }: { title: string; price: string }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const url = window.location.href.split('?')[0];
@@ -97,7 +97,7 @@ function ShareButtons({ title, price }: { title: string; price: string }) {
 }
 
 /** Галерея: крупное фото и до четырёх маленьких. Пока в API одно фото на тур (Б-2), показывается одно. */
-function Gallery({ photos, title }: { photos: string[]; title: string }) {
+export function Gallery({ photos, title }: { photos: string[]; title: string }) {
   const { t } = useTranslation();
   const [active, setActive] = useState(0);
   const list = photos.length ? photos : [''];

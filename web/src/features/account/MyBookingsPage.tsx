@@ -123,17 +123,17 @@ function BookingCard({ booking: b }: { booking: MyBooking }) {
           {money.short(debt)}
         </dd>
       </dl>
-      <ChevronRight className={cn('size-6 shrink-0 text-dark-on-surface-variant', b.kind !== 'tour' && 'invisible')} aria-hidden />
+      <ChevronRight className="size-6 shrink-0 text-dark-on-surface-variant" aria-hidden />
     </>
   );
   const cls =
     'flex flex-wrap items-center gap-x-6 gap-y-4 rounded-pill border border-dark-outline-variant bg-dark-surface-container-low p-5';
-  // Детали брони гостевого дома появятся с разделом гостевых домов (Ф-5).
-  return b.kind === 'tour' ? (
-    <Link to={`/account/bookings/${b.id}`} className={cn(cls, 'transition-colors duration-state-change hover:bg-dark-surface-container')}>
+  return (
+    <Link
+      to={b.kind === 'tour' ? `/account/bookings/${b.id}` : `/account/bookings/stay/${b.id}`}
+      className={cn(cls, 'transition-colors duration-state-change hover:bg-dark-surface-container')}
+    >
       {body}
     </Link>
-  ) : (
-    <div className={cls}>{body}</div>
   );
 }
