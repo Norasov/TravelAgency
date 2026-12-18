@@ -20,7 +20,7 @@ import {
   type StaffUser,
 } from '@/api/admin';
 import { useMe } from '@/api/auth';
-import { useDebounced } from '@/api/tours';
+import { SEARCH_DELAY, useDebounced } from '@/api/tours';
 import { ErrorState } from '@/components/ErrorState';
 import { useMoney } from '@/components/Money';
 import { toast } from '@/components/Toast';
@@ -42,7 +42,7 @@ const tel = (phone?: string | null) => `tel:${(phone ?? '').replace(/[^\d+]/g, '
 function useSearchBox(key = 'q') {
   const { get, set } = useUrlState();
   const [text, setText] = useState(get(key) ?? '');
-  const typed = useDebounced(text.trim(), 250);
+  const typed = useDebounced(text.trim(), SEARCH_DELAY);
   useEffect(() => {
     if (typed !== (get(key) ?? '')) set({ [key]: typed });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- адрес меняется только от набранного текста

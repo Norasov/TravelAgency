@@ -94,7 +94,13 @@ const DOCS = path.join(import.meta.dirname, '..', '..', 'docs', 'screenshots');
 async function open(page: Page, url: string) {
   await page.goto(url);
   await page.locator('main').first().waitFor();
-  if (url === '/') await expect(page.locator('#guesthouses article')).toHaveCount(3);
+  if (url === '/') {
+    await expect(page.locator('#guesthouses article')).toHaveCount(3);
+    // Форма «Свой маршрут» грузится, когда до неё долистали: ширину проверяем вместе с ней.
+    // Без текста: шапку проверяют и на таджикском, и на английском.
+    await page.locator('#custom-route').scrollIntoViewIfNeeded();
+    await expect(page.locator('#custom-route form')).toBeVisible();
+  }
   // Каталог, карточка тура и калькулятор догружают данные — ждём, пока запросы закончатся.
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready);

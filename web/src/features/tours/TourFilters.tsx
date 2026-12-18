@@ -6,12 +6,12 @@ import { Checkbox } from '@/components/ui/Checkbox';
 import { Field } from '@/components/ui/Field';
 import { DatesField } from '@/components/DatesField';
 import { Button } from '@/components/ui/Button';
-import { TOUR_TYPES, useCountries, useDebounced, useDestinations, type TourQuery } from '@/api/tours';
+import { SEARCH_DELAY, TOUR_TYPES, useCountries, useDebounced, useDestinations, type TourQuery } from '@/api/tours';
 
 /** Число из поля цены: пусто — без ограничения. Применяется через 500 мс после ввода, а не на каждую цифру. */
 export function PriceField({ label, value, onCommit }: { label: string; value?: number; onCommit: (v?: number) => void }) {
   const [text, setText] = useState(value != null ? String(value) : '');
-  const debounced = useDebounced(text, 500);
+  const debounced = useDebounced(text, SEARCH_DELAY);
   // Сброс фильтров или «Назад» меняют цену в адресе — поле показывает новое значение.
   const [shown, setShown] = useState(value);
   if (shown !== value) {

@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import type { BookingStatus } from '@/components/StatusBadge';
 import { StatusBadge } from '@/components/StatusBadge';
 import { useStaffBookings, useStaffStayBookings } from '@/api/staff';
-import { useDebounced } from '@/api/tours';
+import { SEARCH_DELAY, useDebounced } from '@/api/tours';
 import { ErrorState } from '@/components/ErrorState';
 import { DatesField } from '@/components/DatesField';
 import { useMoney } from '@/components/Money';
@@ -64,7 +64,7 @@ export function BookingsPage({ kind }: { kind: 'tour' | 'stay' }) {
   const stays = useStaffStayBookings({ ...query, sortBy: query.sortBy === 'startDate' ? 'checkin' : query.sortBy === 'createdAt' ? 'created' : query.sortBy }, kind === 'stay');
   // Номер ищем после паузы в наборе, а не на каждую букву.
   const [number, setNumber] = useState(query.number ?? '');
-  const typed = useDebounced(number.trim(), 300);
+  const typed = useDebounced(number.trim(), SEARCH_DELAY);
   useEffect(() => {
     if (typed !== (query.number ?? '')) set({ number: typed });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- реагируем только на набранный текст

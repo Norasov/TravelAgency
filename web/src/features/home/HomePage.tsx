@@ -1,16 +1,12 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SearchPill } from '@/components/SearchPill';
 import { AltitudeProfile } from '@/components/AltitudeProfile';
 import { StepCard } from '@/components/cards/StepCard';
 import { WeekendBand } from './WeekendBand';
 import { StaysBand } from './StaysBand';
-// Форма с библиотекой телефонов — ниже первого экрана, грузится отдельно (ТЗ 8.2: публичный JS до 200 КБ).
+// Форма с библиотекой телефонов (~90 КБ) — внизу страницы и грузится, только когда до неё долистали (ТЗ 8.2: публичный JS до 200 КБ).
 const CustomRouteForm = lazy(() => import('./CustomRouteForm').then((m) => ({ default: m.CustomRouteForm })));
-
-/** Фото первого экрана. TODO(Ф-9): заменить на /hero.webp из public/ (WebP до 300 КБ, ТЗ 7.1, 11.0). */
-const HERO_IMAGE =
-  'https://lh3.googleusercontent.com/aida/ALJJyrCKfKQ_PZHmxZiBtEGaycux6CjqusMx9_H7X4z4ka5zSQu5DnunjQu-TIMGNiGMD4ufvTX7TXKfnkDTxbWqxz4GHbMZ1WxcfQXtc5IYguaGmVGrnNq908uOnEE9cj95d5yVAWF5uJZM_inGuT1SzjNco7ITReQ3UhNtQA9O1i1GrhIbVcgPCbk0Vu8tGO_qY36fN0OY1aj9Ivd7Cp_pq03wLxALgXlFEn2IfzYvghChDApzEH40X3Asc73vULo';
 
 const rise = (step: number) => ({ style: { '--rise-step': step } as React.CSSProperties });
 
@@ -18,8 +14,7 @@ function Hero() {
   const { t } = useTranslation();
   return (
     <section className="relative overflow-hidden bg-lapis text-on-lapis">
-      <img src={HERO_IMAGE} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" fetchPriority="high" />
-      <div className="absolute inset-0 bg-gradient-to-r from-lapis via-lapis/85 to-lapis/35" />
+      {/* Ссылка Stitch на фото закрылась входом в Google; своё фото первого экрана — public/hero.webp (решение 159). */}
       <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-10 px-6 xl:px-12 py-16">
         <div className="flex min-w-0 max-w-5xl flex-col gap-5">
           <h1 {...rise(0)} className="rise-in text-balance font-headline text-display-lg uppercase tracking-tight text-on-lapis">
@@ -69,11 +64,28 @@ function CustomRouteBand() {
           </h2>
           <p className="max-w-prose font-body text-body-lg text-sky-light">{t('customRoute.text')}</p>
         </div>
-        <Suspense fallback={<div className="col-span-7 h-[184px] rounded-pill border border-white/20 bg-white/10 xl:col-span-6" />}>
-          <CustomRouteForm className="col-span-7 min-w-0 xl:col-span-6" />
-        </Suspense>
+        <RouteFormWhenNear />
       </div>
     </section>
+  );
+}
+
+/** Заглушка той же высоты, пока до формы не меньше 600 px прокрутки: вёрстка не сдвигается, когда форма появится. */
+function RouteFormWhenNear() {
+  const [near, setNear] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (near || !ref.current) return;
+    const observer = new IntersectionObserver(([entry]) => entry?.isIntersecting && setNear(true), { rootMargin: '600px' });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [near]);
+  const placeholder = <div ref={ref} className="col-span-7 h-[184px] rounded-pill border border-white/20 bg-white/10 xl:col-span-6" />;
+  if (!near) return placeholder;
+  return (
+    <Suspense fallback={placeholder}>
+      <CustomRouteForm className="col-span-7 min-w-0 xl:col-span-6" />
+    </Suspense>
   );
 }
 

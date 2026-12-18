@@ -22,14 +22,14 @@ export const refreshAdmin = () => queryClient.invalidateQueries({ queryKey: ['ad
 export function useUsers(q: { search?: string; role?: string; active?: string; page: number }) {
   return useQuery({
     queryKey: ['admin', 'users', q],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getPaged<StaffUser>('/users', {
         Search: q.search || undefined,
         Role: q.role || undefined,
         IsActive: q.active === undefined ? undefined : q.active === '1',
         PageNumber: q.page,
         PageSize: ADMIN_PAGE_SIZE,
-      }),
+      }, signal),
     placeholderData: keepPreviousData,
   });
 }
@@ -42,8 +42,8 @@ export async function setUserActive(id: string, isActive: boolean) {
 export function usePartners(q: { status?: string; type?: string; search?: string; page: number }) {
   return useQuery({
     queryKey: ['admin', 'partners', q],
-    queryFn: () =>
-      getPaged<Partner>('/partners', { Status: q.status || undefined, Type: q.type || undefined, Search: q.search || undefined, PageNumber: q.page, PageSize: ADMIN_PAGE_SIZE }),
+    queryFn: ({ signal }) =>
+      getPaged<Partner>('/partners', { Status: q.status || undefined, Type: q.type || undefined, Search: q.search || undefined, PageNumber: q.page, PageSize: ADMIN_PAGE_SIZE }, signal),
     placeholderData: keepPreviousData,
   });
 }

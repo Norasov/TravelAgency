@@ -45,7 +45,7 @@ export function useStaffBookings(q: BookingsQuery, enabled = true) {
   return useQuery({
     enabled,
     queryKey: ['staff', 'bookings', q],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getPaged<StaffBookingItem>(
         '/bookings',
         clean({
@@ -59,6 +59,7 @@ export function useStaffBookings(q: BookingsQuery, enabled = true) {
           PageNumber: q.page ?? 1,
           PageSize: q.pageSize ?? STAFF_PAGE_SIZE,
         }),
+        signal,
       ),
     placeholderData: keepPreviousData,
   });
@@ -68,7 +69,7 @@ export function useStaffStayBookings(q: BookingsQuery, enabled = true) {
   return useQuery({
     enabled,
     queryKey: ['staff', 'stay-bookings', q],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getPaged<StayBookingItem>(
         '/guesthouse-bookings',
         clean({
@@ -83,6 +84,7 @@ export function useStaffStayBookings(q: BookingsQuery, enabled = true) {
           PageNumber: q.page ?? 1,
           PageSize: q.pageSize ?? STAFF_PAGE_SIZE,
         }),
+        signal,
       ),
     placeholderData: keepPreviousData,
   });
@@ -91,7 +93,7 @@ export function useStaffStayBookings(q: BookingsQuery, enabled = true) {
 export function useClients(search: string, page: number, sortBy?: string, sortDesc?: boolean) {
   return useQuery({
     queryKey: ['staff', 'clients', search, page, sortBy, sortDesc],
-    queryFn: () => getPaged<ClientItem>('/clients', clean({ Search: search.trim(), PageNumber: page, PageSize: STAFF_PAGE_SIZE, SortBy: sortBy, SortDesc: sortDesc })),
+    queryFn: ({ signal }) => getPaged<ClientItem>('/clients', clean({ Search: search.trim(), PageNumber: page, PageSize: STAFF_PAGE_SIZE, SortBy: sortBy, SortDesc: sortDesc }), signal),
     placeholderData: keepPreviousData,
   });
 }

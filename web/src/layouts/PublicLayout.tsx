@@ -7,7 +7,8 @@ export function PublicLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-lapis text-on-lapis">
       <Header />
-      <main id="main" className="flex-1" tabIndex={-1}>
+      {/* Не меньше экрана: пока страница грузится, подвал не стоит на виду и не «прыгает» вниз (CLS, ТЗ 8.2). */}
+      <main id="main" className="min-h-screen flex-1" tabIndex={-1}>
         <Outlet />
       </main>
       <Footer />

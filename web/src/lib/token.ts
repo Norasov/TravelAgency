@@ -4,7 +4,7 @@ import { create } from 'zustand';
 const KEY = 'ta.token';
 
 /** Срок токена из его же содержимого (exp, секунды). Подпись проверяет только сервер. */
-function expiresAt(token: string): number | null {
+export function expiresAt(token: string): number | null {
   try {
     const payload = JSON.parse(atob(token.split('.')[1]!.replace(/-/g, '+').replace(/_/g, '/'))) as { exp?: number };
     return payload.exp ? payload.exp * 1000 : null;

@@ -44,7 +44,7 @@ export function useToursCatalog(query: TourQuery) {
   const language = usePrefs((s) => s.language);
   return useQuery({
     queryKey: ['tours', 'catalog', language, query],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       getPaged<TourListItem>('/tours', {
         CountryId: query.countryId,
         DestinationId: query.destinationId,
@@ -63,7 +63,7 @@ export function useToursCatalog(query: TourQuery) {
         SortDesc: query.sortDesc || undefined,
         PageNumber: query.page ?? 1,
         PageSize: CATALOG_PAGE_SIZE,
-      }),
+      }, signal),
     // Пока грузится следующая страница или новый фильтр, на экране остаётся прежний список.
     placeholderData: keepPreviousData,
   });
@@ -109,6 +109,9 @@ export function useDestination(id: string) {
   const language = usePrefs((s) => s.language);
   return useQuery({ queryKey: ['destination', id, language], queryFn: () => getData<Destination>(`/destinations/${id}`) });
 }
+
+/** Задержка поиска по мере ввода (ТЗ 8.2): запрос уходит через 300 мс после последнего символа. */
+export const SEARCH_DELAY = 300;
 
 /** Значение, которое меняется не чаще, чем раз в delay мс после последнего изменения. */
 export function useDebounced<T>(value: T, delay: number): T {

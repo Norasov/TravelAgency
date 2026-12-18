@@ -6,6 +6,7 @@ import { queryClient } from '@/api/queryClient';
 import { router } from '@/app/router';
 import { usePrefs } from '@/lib/prefs';
 import { initI18n } from '@/i18n';
+import { UpdateBanner } from '@/components/SiteNotices';
 import './index.css';
 
 // Смена языка перезапрашивает данные с новым Accept-Language (ТЗ 6.1).
@@ -17,6 +18,7 @@ void initI18n().then(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
+        <UpdateBanner />
         <RouterProvider router={router} />
       </QueryClientProvider>
     </StrictMode>,

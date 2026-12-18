@@ -27,6 +27,7 @@ import { useToken } from '@/lib/token';
 import { Header } from '@/components/layout/Header';
 import { cn } from '@/lib/cn';
 import { Toaster } from '@/components/Toast';
+import { SessionWarning } from '@/components/SiteNotices';
 
 interface MenuItem {
   to: string;
@@ -74,6 +75,7 @@ function CabinetShell({ title, items, roles, toasts }: { title: string; items: M
   const visible = items.filter((item) => !item.roles || item.roles.some((r) => me.data?.roles.includes(r)));
   return (
     <div className="flex min-h-screen flex-col bg-dark-background text-dark-on-background">
+      <SessionWarning />
       <Header />
       <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-6 py-8 xl:gap-8 xl:px-12">
         <nav aria-label={title} className="w-56 shrink-0 xl:w-60">

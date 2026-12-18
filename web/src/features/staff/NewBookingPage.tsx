@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { createBooking } from '@/api/bookings';
 import { refreshStaff, useClient, useClients, useStaffTours } from '@/api/staff';
-import { useDebounced, useMealPlans, usePriceCalculation, useRoomTypes, useTour, useTourDepartures } from '@/api/tours';
+import { SEARCH_DELAY, useDebounced, useMealPlans, usePriceCalculation, useRoomTypes, useTour, useTourDepartures } from '@/api/tours';
 import { ErrorState } from '@/components/ErrorState';
 import { useMoney } from '@/components/Money';
 import { toast } from '@/components/Toast';
@@ -300,7 +300,7 @@ function ClientStep({ selected, onPick }: { selected: string; onPick: (id: strin
   const { t } = useTranslation();
   const language = usePrefs((s) => s.language);
   const [text, setText] = useState('');
-  const typed = useDebounced(text.trim(), 250);
+  const typed = useDebounced(text.trim(), SEARCH_DELAY);
   const clients = useClients(typed, 1);
   const dialog = useRef<DialogHandle>(null);
   return (

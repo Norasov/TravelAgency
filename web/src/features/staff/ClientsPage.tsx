@@ -3,7 +3,7 @@ import { ChevronRight, MessageCircle, Pencil, Phone, Plus, Search } from 'lucide
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ApiError } from '@/api/client';
-import { useDebounced } from '@/api/tours';
+import { SEARCH_DELAY, useDebounced } from '@/api/tours';
 import { useClient, useClients } from '@/api/staff';
 import { ErrorState } from '@/components/ErrorState';
 import { useMoney } from '@/components/Money';
@@ -28,7 +28,7 @@ export function ClientsPage() {
   const navigate = useNavigate();
   const { get, set, page } = useUrlState();
   const [text, setText] = useState(get('q') ?? '');
-  const typed = useDebounced(text.trim(), 250);
+  const typed = useDebounced(text.trim(), SEARCH_DELAY);
   const search = useRef<HTMLInputElement>(null);
   const dialog = useRef<DialogHandle>(null);
   useSlashFocus(search);

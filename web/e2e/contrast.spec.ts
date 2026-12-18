@@ -9,6 +9,9 @@ test('контраст текста на главной ≥ 4.5:1', async ({ pag
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.locator('#guesthouses article')).toHaveCount(3);
+  // Форма «Свой маршрут» грузится, когда до неё долистали.
+  await page.getByRole('heading', { name: 'Свой маршрут по Памиру' }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole('button', { name: 'Отправить заявку' })).toBeVisible();
   await page.waitForLoadState('networkidle');
 
   const report = await page.evaluate(() => {

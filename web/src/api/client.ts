@@ -62,8 +62,9 @@ export async function getData<T>(url: string, params?: object): Promise<T> {
   return data.data as T;
 }
 
-export async function getPaged<T>(url: string, params?: object): Promise<Paged<T>> {
-  const { data } = await api.get<Paged<T>>(url, { params });
+/** signal из TanStack Query отменяет устаревший запрос, когда пользователь печатает дальше (ТЗ 8.2). */
+export async function getPaged<T>(url: string, params?: object, signal?: AbortSignal): Promise<Paged<T>> {
+  const { data } = await api.get<Paged<T>>(url, { params, signal });
   return data;
 }
 
