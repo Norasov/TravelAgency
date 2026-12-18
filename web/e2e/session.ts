@@ -5,6 +5,10 @@ export const DEMO = {
   client: 'client@travelagency.tj',
   manager: 'manager@travelagency.tj',
   partner: 'partner@travelagency.tj',
+  /** Хозяин гостевых домов с бронями и выплатой (DomesticDemoSeeder). */
+  host: 'gh1@travelagency.tj',
+  /** Партнёр, чья заявка ещё на проверке. */
+  pendingPartner: 'gh3@travelagency.tj',
 } as const;
 export const DEMO_PASSWORD = process.env.E2E_DEMO_PASSWORD ?? 'Demo12345';
 

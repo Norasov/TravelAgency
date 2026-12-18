@@ -20,7 +20,8 @@ import {
   type TourFull,
   type TourInput,
 } from '@/api/staff';
-import { TOUR_TYPES, useDestinations, useTourDepartures, type Departure } from '@/api/tours';
+import { refreshPartner, useMyTours, type PartnerTour } from '@/api/partner';
+import { TOUR_TYPES, useDestinations, useHomeDestinations, useTourDepartures, type Departure } from '@/api/tours';
 import { ErrorState } from '@/components/ErrorState';
 import { useMoney } from '@/components/Money';
 import { toast } from '@/components/Toast';
@@ -32,8 +33,9 @@ import { TableScroll } from '@/components/ui/TableScroll';
 import { cn } from '@/lib/cn';
 import { formatDay, parseDateOnly, toDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
+import { ModerationNote } from '@/features/partner/Moderation';
 import { Load } from './ReportsPages';
-import { Dialog, Empty, LeaveGuard, PageHead, Panel, rowHover, SaveError, SkeletonRows, table, td, TextArea, th, useReportDirty, useSlashFocus, useUrlState, type DialogHandle } from './ui';
+import { Dialog, Empty, isPhotoUrl, LangTabs, LeaveGuard, PhotoField, type TextLang, PageHead, Panel, rowHover, SaveError, SkeletonRows, table, td, TextArea, th, useReportDirty, useSlashFocus, useUrlState, type DialogHandle } from './ui';
 
 /** Туры Э-3.3: список каталога с поиском по названию и направлению; «/» ставит курсор в поиск. */
 export function ToursPage() {
@@ -128,7 +130,6 @@ export function ToursPage() {
   );
 }
 
-type Lang = 'ru' | 'en' | 'tg';
 const GUIDE_LANGUAGES = ['ru', 'en', 'tg', 'uz', 'de', 'fr'];
 
 const emptyTour: TourInput = {
@@ -154,7 +155,7 @@ const emptyTour: TourInput = {
 /** Английский текст, который сервер подставил из русского, считаем пустым (useTourForEdit). */
 const enOrEmpty = (en?: string | null, ru?: string | null) => (en && en !== ru ? en : '');
 
-function fromTour(ru: TourFull, en: TourFull): TourInput {
+function fromTour(ru: TourFull, en: TourFull, meetingPoint?: string | null): TourInput {
   return {
     title: ru.title ?? '',
     titleEn: enOrEmpty(en.title, ru.title),
@@ -170,18 +171,24 @@ function fromTour(ru: TourFull, en: TourFull): TourInput {
     includedEn: enOrEmpty(en.included, ru.included),
     imageUrl: ru.imageUrl ?? '',
     isActive: ru.isActive ?? true,
-    meetingPoint: '',
+    meetingPoint: meetingPoint ?? '',
     minParticipants: ru.minParticipants ?? 0,
     guideLanguages: ru.guideLanguages ?? 'ru',
   };
 }
 
-/** Тур для редактора: новый или существующий. */
-export function TourEditorPage() {
+/**
+ * Тур для редактора: новый или существующий. У партнёра (Э-4.2) — свои туры: место встречи и статус проверки
+ * приходят из списка «Мои туры», направления — только по Таджикистану.
+ */
+export function TourEditorPage({ partner = false }: { partner?: boolean }) {
   const { t } = useTranslation();
   const { id = '' } = useParams();
   const isNew = id === 'new';
   const tour = useTourForEdit(isNew ? '' : id);
+  const mine = useMyTours(partner);
+  const own = mine.data?.find((x) => x.id === id);
+  const base = partner ? '/partner/tours' : '/staff/tours';
 
   useEffect(() => {
     document.title = `${isNew ? t('staff.tours.new') : (tour.data?.ru.title ?? t('layout.tours'))} — TravelAgency`;
@@ -190,7 +197,7 @@ export function TourEditorPage() {
   if (!isNew && tour.isError) {
     return tour.error instanceof ApiError && tour.error.status === 404 ? (
       <Panel title={t('tourPage.notFound')}>
-        <ButtonLink to="/staff/tours" className="self-start">
+        <ButtonLink to={base} className="self-start">
           {t('layout.tours')}
         </ButtonLink>
       </Panel>
@@ -198,10 +205,10 @@ export function TourEditorPage() {
       <ErrorState error={tour.error} onRetry={() => void tour.refetch()} />
     );
   }
-  if (!isNew && !tour.data) return <div className="h-96 animate-pulse rounded-pill bg-dark-surface-container-low" aria-busy />;
+  if ((!isNew && !tour.data) || (partner && !mine.data)) return <div className="h-96 animate-pulse rounded-pill bg-dark-surface-container-low" aria-busy />;
   return (
     <LeaveGuard>
-      <TourEditor key={id} id={isNew ? undefined : id} initial={tour.data ? fromTour(tour.data.ru, tour.data.en) : emptyTour} />
+      <TourEditor key={id} id={isNew ? undefined : id} partner={partner} own={own} initial={tour.data ? fromTour(tour.data.ru, tour.data.en, own?.meetingPoint) : emptyTour} />
     </LeaveGuard>
   );
 }
@@ -210,14 +217,18 @@ export function TourEditorPage() {
  * Редактор тура (ФФ-3.3): вкладки RU, EN и TJ (TJ и EN необязательны), выбор валюты базовой цены, выезды таблицей.
  * Таджикского текста и загрузки фото в API пока нет — вкладка TJ и фото по ссылке объясняют это прямо в форме.
  */
-function TourEditor({ id, initial }: { id?: string; initial: TourInput }) {
+function TourEditor({ id, initial, partner, own }: { id?: string; initial: TourInput; partner: boolean; own?: PartnerTour }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const destinations = useDestinations();
+  const base = partner ? '/partner/tours' : '/staff/tours';
+  const allDestinations = useDestinations();
+  const homeDestinations = useHomeDestinations();
+  const destinations = partner ? homeDestinations : allDestinations.data;
+  const rejected = partner && own?.moderationStatus === 'Rejected';
   const hotels = useHotels();
   const currencies = useCurrencies();
   const [v, setV] = useState<TourInput>(initial);
-  const [lang, setLang] = useState<Lang>('ru');
+  const [lang, setLang] = useState<TextLang>('ru');
   const [touched, setTouched] = useState(false);
   const changed = JSON.stringify(v) !== JSON.stringify(initial);
   useReportDirty('tour', changed);
@@ -229,7 +240,7 @@ function TourEditor({ id, initial }: { id?: string; initial: TourInput }) {
     destinationId: !v.destinationId ? t('staff.required') : undefined,
     basePrice: !((v.basePrice ?? 0) > 0) ? t('staff.tours.priceError') : undefined,
     nights: (v.nights ?? 0) < 0 || (v.nights ?? 0) > 30 ? t('staff.tours.nightsError') : undefined,
-    imageUrl: v.imageUrl && !/^https?:\/\/\S+$/.test(v.imageUrl) ? t('staff.tours.urlError') : undefined,
+    imageUrl: isPhotoUrl(v.imageUrl) ? undefined : t('staff.tours.urlError'),
   };
   const valid = !Object.values(errors).some(Boolean);
   const save = useMutation({
@@ -252,33 +263,20 @@ function TourEditor({ id, initial }: { id?: string; initial: TourInput }) {
     },
     onSuccess: async (r) => {
       toast(r.message);
-      await Promise.all([refreshStaff(), queryClient.invalidateQueries({ queryKey: ['tour'] })]);
-      if (!id) navigate(`/staff/tours/${r.data!.id}`, { replace: true });
+      await Promise.all([partner ? refreshPartner() : refreshStaff(), queryClient.invalidateQueries({ queryKey: ['tour'] })]);
+      if (!id) navigate(`${base}/${r.data!.id}`, { replace: true });
     },
   });
   const show = (key: keyof typeof errors) => (touched ? errors[key] : undefined);
-  const tab = (code: Lang, label: string) => (
-    <button
-      key={code}
-      type="button"
-      role="tab"
-      aria-selected={lang === code}
-      onClick={() => setLang(code)}
-      className={cn('min-h-[44px] rounded-[10px] px-4 font-label text-label-md', lang === code ? 'bg-sky-accent text-on-sky-accent' : 'hover:bg-white/10')}
-    >
-      {label}
-    </button>
-  );
-
   return (
     <div className="flex flex-col gap-6">
-      <Link to="/staff/tours" className="self-start font-label text-label-md text-dark-on-surface-variant hover:text-sky-accent">
+      <Link to={base} className="self-start font-label text-label-md text-dark-on-surface-variant hover:text-sky-accent">
         ← {t('layout.tours')}
       </Link>
       <PageHead
         title={id ? initial.title : t('staff.tours.new')}
         actions={
-          id ? (
+          id && (!partner || own?.moderationStatus === 'Approved') ? (
             <Link to={`/tours/${id}`} target="_blank" className="flex items-center gap-1.5 font-label text-label-md hover:text-sky-accent">
               <ExternalLink className="size-4" aria-hidden />
               {t('staff.openTour')}
@@ -286,6 +284,7 @@ function TourEditor({ id, initial }: { id?: string; initial: TourInput }) {
           ) : undefined
         }
       />
+      {partner ? <ModerationNote status={own?.moderationStatus} comment={own?.moderationComment} kind="tour" /> : null}
       <form
         className="flex flex-col gap-6"
         noValidate
@@ -296,11 +295,7 @@ function TourEditor({ id, initial }: { id?: string; initial: TourInput }) {
         }}
       >
         <Panel title={t('staff.tours.texts')}>
-          <div role="tablist" aria-label={t('staff.tours.language')} className="flex gap-1 self-start rounded-field border border-white/20 p-1">
-            {tab('ru', 'RU')}
-            {tab('en', 'EN')}
-            {tab('tg', 'TJ')}
-          </div>
+          <LangTabs value={lang} onChange={setLang} />
           {lang === 'tg' ? (
             <p className="rounded-field border border-dashed border-dark-outline-variant p-4 font-body text-body-md text-dark-on-surface-variant">{t('staff.tours.noTajik')}</p>
           ) : lang === 'ru' ? (
@@ -323,7 +318,7 @@ function TourEditor({ id, initial }: { id?: string; initial: TourInput }) {
           <div className="grid grid-cols-3 gap-3">
             <Select label={t('staff.tours.destination')} value={v.destinationId} onChange={(e) => set({ destinationId: e.target.value, hotelId: null })}>
               <option value="">{t('staff.tours.pick')}</option>
-              {(destinations.data ?? []).map((d) => (
+              {(destinations ?? []).map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}, {d.countryName}
                 </option>
@@ -365,7 +360,7 @@ function TourEditor({ id, initial }: { id?: string; initial: TourInput }) {
               onChange={(e) => set({ meetingPoint: e.target.value })}
             />
           </div>
-          {id ? <p className="font-body text-body-sm text-dark-on-surface-variant">{t('staff.tours.meetingPointHint')}</p> : null}
+          {id && !partner ? <p className="font-body text-body-sm text-dark-on-surface-variant">{t('staff.tours.meetingPointHint')}</p> : null}
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 font-label text-label-md text-dark-on-surface-variant">{t('staff.tours.guideLanguages')}</legend>
             <div className="flex flex-wrap gap-x-6 gap-y-2">
@@ -383,15 +378,7 @@ function TourEditor({ id, initial }: { id?: string; initial: TourInput }) {
         </Panel>
 
         <Panel title={t('staff.tours.photo')}>
-          <div className="grid grid-cols-[minmax(0,1fr)_200px] items-start gap-4">
-            <div className="flex flex-col gap-2">
-              <Field label={t('staff.tours.imageUrl')} type="url" placeholder="https://" value={v.imageUrl ?? ''} onChange={(e) => set({ imageUrl: e.target.value })} error={show('imageUrl')} />
-              <p className="font-body text-body-sm text-dark-on-surface-variant">{t('staff.tours.noUpload')}</p>
-            </div>
-            <div className="aspect-[4/3] overflow-hidden rounded-field border border-dark-outline-variant bg-dark-surface-container">
-              {v.imageUrl && !errors.imageUrl ? <img src={v.imageUrl} alt="" className="size-full object-cover" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} onLoad={(e) => (e.currentTarget.style.visibility = 'visible')} /> : null}
-            </div>
-          </div>
+          <PhotoField value={v.imageUrl ?? ''} onChange={(imageUrl) => set({ imageUrl })} error={show('imageUrl')} />
         </Panel>
 
         <SaveError error={save.error} />
@@ -399,12 +386,12 @@ function TourEditor({ id, initial }: { id?: string; initial: TourInput }) {
         <div className={cn('-mx-2 flex items-center justify-end gap-3 rounded-field p-2', (changed || !id) && 'sticky bottom-0 z-10 bg-dark-background/90 backdrop-blur')}>
           {touched && !valid ? <p className="mr-auto font-body text-body-md text-sky-light">{t('staff.fixErrors')}</p> : null}
           <Button type="submit" size="lg" disabled={save.isPending || (Boolean(id) && !changed)} aria-busy={save.isPending || undefined}>
-            {id ? t('staff.save') : t('staff.tours.create')}
+            {rejected ? t('partner.resubmit') : id ? t('staff.save') : partner ? t('partner.sendToCheck') : t('staff.tours.create')}
           </Button>
         </div>
       </form>
 
-      {id ? <Departures tourId={id} /> : <p className="font-body text-body-md text-dark-on-surface-variant">{t('staff.tours.departuresAfter')}</p>}
+      {id ? <Departures tourId={id} staff={!partner} /> : <p className="font-body text-body-md text-dark-on-surface-variant">{t('staff.tours.departuresAfter')}</p>}
     </div>
   );
 }
@@ -413,12 +400,13 @@ function TourEditor({ id, initial }: { id?: string; initial: TourInput }) {
  * Выезды тура таблицей со свободными местами (ФФ-3.3). Всего и занято мест — из отчёта загрузки на год вперёд.
  * Перед отменой выезда диалог говорит, сколько туристов затронет.
  */
-function Departures({ tourId }: { tourId: string }) {
+function Departures({ tourId, staff }: { tourId: string; staff: boolean }) {
   const { t } = useTranslation();
   const language = usePrefs((s) => s.language);
   const money = useMoney();
   const departures = useTourDepartures(tourId);
-  const occupancy = useOccupancy(365);
+  // Отчёт загрузки — только сотрудникам; партнёр видит свободные места из списка выездов.
+  const occupancy = useOccupancy(365, staff);
   const seats = useMemo(() => new Map((occupancy.data ?? []).map((o) => [o.departureId, o])), [occupancy.data]);
   const addDialog = useRef<DialogHandle>(null);
   const [editing, setEditing] = useState<Departure | null>(null);
@@ -426,7 +414,7 @@ function Departures({ tourId }: { tourId: string }) {
   const editDialog = useRef<DialogHandle>(null);
   const cancelDialog = useRef<DialogHandle>(null);
   const day = (v: string) => formatDay(parseDateOnly(v), language);
-  const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ['tour'] }), refreshStaff()]);
+  const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ['tour'] }), staff ? refreshStaff() : refreshPartner()]);
 
   return (
     <Panel
@@ -453,11 +441,13 @@ function Departures({ tourId }: { tourId: string }) {
                   {t('staff.departures.status')}
                 </th>
                 <th scope="col" className={cn(th, 'text-right')}>
-                  {t('staff.departures.seats')}
+                  {t(staff ? 'staff.departures.seats' : 'staff.departures.freeSeats')}
                 </th>
-                <th scope="col" className={th}>
-                  {t('staff.departures.load')}
-                </th>
+                {staff ? (
+                  <th scope="col" className={th}>
+                    {t('staff.departures.load')}
+                  </th>
+                ) : null}
                 <th scope="col" className={cn(th, 'text-right')}>
                   {t('staff.tours.priceFrom')}
                 </th>
@@ -479,10 +469,16 @@ function Departures({ tourId }: { tourId: string }) {
                         </td>
                         <td className={td}>{t(`staff.departureStatus.${d.status}`)}</td>
                         <td className={cn(td, 'whitespace-nowrap text-right tabular-nums')}>
-                          {o ? t('staff.seats', { reserved: o.reservedSeats, total: o.totalSeats }) : '—'}
-                          <span className="block text-body-sm text-dark-on-surface-variant">{t('staff.departures.free', { count: d.freeSeats })}</span>
+                          {staff ? (
+                            <>
+                              {o ? t('staff.seats', { reserved: o.reservedSeats, total: o.totalSeats }) : '—'}
+                              <span className="block text-body-sm text-dark-on-surface-variant">{t('staff.departures.free', { count: d.freeSeats })}</span>
+                            </>
+                          ) : (
+                            d.freeSeats
+                          )}
                         </td>
-                        <td className={td}>{o ? <Load percent={o.loadPercent ?? 0} /> : '—'}</td>
+                        {staff ? <td className={td}>{o ? <Load percent={o.loadPercent ?? 0} /> : '—'}</td> : null}
                         <td className={cn(td, 'whitespace-nowrap text-right tabular-nums')}>{money.short(d.priceFrom ?? 0)}</td>
                         <td className={td}>
                           {open ? (
@@ -515,7 +511,7 @@ function Departures({ tourId }: { tourId: string }) {
                       </tr>
                     );
                   })
-                : <SkeletonRows cols={6} rows={3} />}
+                : <SkeletonRows cols={staff ? 6 : 5} rows={3} />}
             </tbody>
           </table>
         </TableScroll>
@@ -535,7 +531,7 @@ function Departures({ tourId }: { tourId: string }) {
         {editing ? (
           <DepartureForm
             key={editing.id}
-            initial={{ totalSeats: seats.get(editing.id)?.totalSeats ?? 10, seasonCoefficient: editing.seasonCoefficient ?? 1 }}
+            initial={{ totalSeats: seats.get(editing.id)?.totalSeats, seasonCoefficient: editing.seasonCoefficient ?? 1 }}
             minSeats={seats.get(editing.id)?.reservedSeats ?? 1}
             onSubmit={async (body) => {
               const r = await updateDeparture(editing.id!, { totalSeats: body.totalSeats, seasonCoefficient: body.seasonCoefficient });
@@ -564,10 +560,11 @@ function Departures({ tourId }: { tourId: string }) {
   );
 }
 
-function DepartureForm({ initial, minSeats = 1, onSubmit }: { initial?: { totalSeats: number; seasonCoefficient: number }; minSeats?: number; onSubmit: (b: { startDate?: string; totalSeats: number; seasonCoefficient: number }) => Promise<void> }) {
+function DepartureForm({ initial, minSeats = 1, onSubmit }: { initial?: { totalSeats?: number; seasonCoefficient: number }; minSeats?: number; onSubmit: (b: { startDate?: string; totalSeats: number; seasonCoefficient: number }) => Promise<void> }) {
   const { t } = useTranslation();
   const [startDate, setStartDate] = useState('');
-  const [totalSeats, setSeats] = useState(String(initial?.totalSeats ?? 16));
+  // Всего мест партнёру не видно (нет отчёта загрузки) — поле тогда пустое, а не выдуманное число.
+  const [totalSeats, setSeats] = useState(initial ? String(initial.totalSeats ?? '') : '16');
   const [coefficient, setCoefficient] = useState(String(initial?.seasonCoefficient ?? 1));
   const [touched, setTouched] = useState(false);
   const seats = Number(totalSeats);

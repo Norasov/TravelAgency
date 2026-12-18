@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Pagination } from '@/components/ui/Pagination';
 import { Select } from '@/components/ui/Select';
-import { useCountries, useDestinations } from '@/api/tours';
+import { useHomeDestinations } from '@/api/tours';
 import { nightsBetween, useStaysCatalog } from '@/api/stays';
 import { PriceField } from '@/features/tours/TourFilters';
 import { altitudeOf } from '@/features/home/altitudes';
@@ -27,17 +27,13 @@ export function StaysPage() {
   const language = usePrefs((s) => s.language);
   const { query, update, reset } = useStayQuery();
   const stays = useStaysCatalog(query);
-  const countries = useCountries();
-  const destinations = useDestinations();
+  const places = useHomeDestinations() ?? [];
   const resultsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     document.title = `${t('stayCatalog.title')} — TravelAgency`;
   }, [t]);
 
-  // Гостевые дома — только в Таджикистане: в списке направлений лишь его города.
-  const tajikistan = countries.data?.find((c) => ['Таджикистан', 'Tajikistan', 'Тоҷикистон'].includes(c.name ?? ''));
-  const places = (destinations.data ?? []).filter((d) => !tajikistan || d.countryId === tajikistan.id);
   const datesSet = Boolean(query.checkIn && query.checkOut);
   const nights = datesSet ? nightsBetween(query.checkIn!, query.checkOut!) : 0;
   const trip = stayTripParams(query);

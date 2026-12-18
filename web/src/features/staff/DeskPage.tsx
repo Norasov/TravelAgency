@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect } from 'react';
 import { BusFront, CalendarPlus, Hourglass, Plus, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -8,7 +8,7 @@ import { useMoney } from '@/components/Money';
 import { ButtonLink } from '@/components/ui/Button';
 import { formatDay, parseDateOnly, toDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
-import { PageHead, Panel } from './ui';
+import { Counter, PageHead, Panel } from './ui';
 
 // shortcut: сроки брони как в appsettings (Booking:ExpirationHours 72, GuesthouseExpirationHours 24) — в списке броней нет ExpiresAt; убрать с Б-5.
 const TOUR_HOLD_HOURS = 72;
@@ -126,27 +126,5 @@ export function DeskPage() {
         </Panel>
       </div>
     </div>
-  );
-}
-
-function Counter({ to, icon, label, value, note }: { to: string; icon: ReactNode; label: string; value?: number; note?: string }) {
-  return (
-    <li>
-      <Link
-        to={to}
-        className="flex h-full flex-col gap-3 rounded-pill border border-dark-outline-variant bg-dark-surface-container-low p-5 transition-colors duration-state-change hover:border-sky-accent/60 hover:bg-dark-surface-container [&_svg]:size-6 [&_svg]:text-sky-accent"
-      >
-        {icon}
-        <span className="font-label text-label-lg text-dark-on-surface-variant">{label}</span>
-        {value === undefined ? (
-          <span className="h-10 w-16 animate-pulse rounded bg-dark-surface-container-high" aria-busy />
-        ) : (
-          <span className="font-headline text-headline-md tabular-nums" data-testid="counter">
-            {value}
-          </span>
-        )}
-        {note ? <span className="font-body text-body-sm tabular-nums text-dark-on-surface-variant">{note}</span> : null}
-      </Link>
-    </li>
   );
 }

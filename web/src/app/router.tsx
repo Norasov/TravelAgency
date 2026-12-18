@@ -80,6 +80,28 @@ const staff = (name: keyof typeof staffPages) => ({
   },
 });
 
+// Кабинет партнёра: свои тексты (partner) и тексты панели менеджера — редактор тура и таблицы общие.
+const partnerPages = {
+  home: async () => (await import('@/features/partner/PartnerPages')).PartnerHomePage,
+  tours: async () => (await import('@/features/partner/PartnerPages')).PartnerToursPage,
+  tour: async () => {
+    const { TourEditorPage } = await import('@/features/staff/ToursPages');
+    return () => <TourEditorPage partner />;
+  },
+  stays: async () => (await import('@/features/partner/StayPages')).PartnerStaysPage,
+  stay: async () => (await import('@/features/partner/StayPages')).StayEditorPage,
+  calendar: async () => (await import('@/features/partner/CalendarPage')).CalendarPage,
+  bookings: async () => (await import('@/features/partner/PartnerPages')).PartnerBookingsPage,
+  payouts: async () => (await import('@/features/partner/PartnerPages')).PartnerPayoutsPage,
+  profile: async () => (await import('@/features/partner/PartnerPages')).PartnerProfilePage,
+};
+const partner = (name: keyof typeof partnerPages) => ({
+  lazy: async () => {
+    const [Component] = await Promise.all([partnerPages[name](), loadSection('partner'), loadSection('staff'), loadSection('booking'), loadSection('tours'), loadSection('stays')]);
+    return { Component };
+  },
+});
+
 // Кабинеты грузятся отдельно и только тем, кто в них заходит: турист их код не скачивает (ТЗ 8.2).
 const cabinet = (name: 'AccountLayout' | 'StaffLayout' | 'PartnerLayout', pages: RouteObject[] = []) => ({
   lazy: async () => {
@@ -145,5 +167,18 @@ export const router = createBrowserRouter([
     ]),
   },
   { path: 'admin', ...cabinet('StaffLayout') },
-  { path: 'partner', ...cabinet('PartnerLayout') },
+  {
+    path: 'partner',
+    ...cabinet('PartnerLayout', [
+      { index: true, ...partner('home') },
+      { path: 'tours', ...partner('tours') },
+      { path: 'tours/:id', ...partner('tour') },
+      { path: 'stays', ...partner('stays') },
+      { path: 'stays/:id', ...partner('stay') },
+      { path: 'stays/:id/calendar', ...partner('calendar') },
+      { path: 'bookings', ...partner('bookings') },
+      { path: 'payouts', ...partner('payouts') },
+      { path: 'profile', ...partner('profile') },
+    ]),
+  },
 ]);

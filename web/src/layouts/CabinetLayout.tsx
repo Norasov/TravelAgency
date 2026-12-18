@@ -146,6 +146,7 @@ export function PartnerLayout() {
   return (
     <CabinetShell
       roles={['Partner']}
+      toasts
       title={t('layout.partner')}
       items={[
         { to: '/partner', label: t('layout.partnerHome'), icon: <Home strokeWidth={1.75} />, end: true },
@@ -153,6 +154,7 @@ export function PartnerLayout() {
         { to: '/partner/stays', label: t('layout.partnerStays'), icon: <BedDouble strokeWidth={1.75} /> },
         { to: '/partner/bookings', label: t('layout.staffBookings'), icon: <CalendarCheck strokeWidth={1.75} /> },
         { to: '/partner/payouts', label: t('layout.payouts'), icon: <BadgeDollarSign strokeWidth={1.75} /> },
+        { to: '/partner/profile', label: t('layout.profile'), icon: <UserRound strokeWidth={1.75} /> },
       ]}
     />
   );

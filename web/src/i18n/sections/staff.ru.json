@@ -145,7 +145,8 @@
       "status": "Статус",
       "seats": "Занято мест",
       "load": "Загрузка",
-      "free": "свободно {{count}}"
+      "free": "свободно {{count}}",
+      "freeSeats": "Свободно мест"
     },
     "departureStatus": {
       "Open": "Открыт",

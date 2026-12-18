@@ -1,10 +1,10 @@
 import { createContext, forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useBlocker, useSearchParams } from 'react-router';
+import { Link, useBlocker, useSearchParams } from 'react-router';
 import { ApiError } from '@/api/client';
 import { Button } from '@/components/ui/Button';
-import { FieldError, fieldShellClass } from '@/components/ui/Field';
+import { Field, FieldError, fieldShellClass } from '@/components/ui/Field';
 import { cn } from '@/lib/cn';
 
 /** Общие детали панели менеджера: тёмные поверхности dark-*, таблицы на #0E2238 с разделителями #2C4259 (ТЗ 11.4). */
@@ -234,3 +234,68 @@ export function LeaveGuard({ children }: { children: ReactNode }) {
     </DirtyContext.Provider>
   );
 }
+
+/** Счётчик рабочего стола: число крупно, нажатие открывает отфильтрованный список. */
+export function Counter({ to, icon, label, value, note }: { to: string; icon: ReactNode; label: string; value?: number; note?: string }) {
+  return (
+    <li>
+      <Link
+        to={to}
+        className="flex h-full flex-col gap-3 rounded-pill border border-dark-outline-variant bg-dark-surface-container-low p-5 transition-colors duration-state-change hover:border-sky-accent/60 hover:bg-dark-surface-container [&_svg]:size-6 [&_svg]:text-sky-accent"
+      >
+        {icon}
+        <span className="font-label text-label-lg text-dark-on-surface-variant">{label}</span>
+        {value === undefined ? (
+          <span className="h-10 w-16 animate-pulse rounded bg-dark-surface-container-high" aria-busy />
+        ) : (
+          <span className="font-headline text-headline-md tabular-nums" data-testid="counter">
+            {value}
+          </span>
+        )}
+        {note ? <span className="font-body text-body-sm tabular-nums text-dark-on-surface-variant">{note}</span> : null}
+      </Link>
+    </li>
+  );
+}
+
+export type TextLang = 'ru' | 'en' | 'tg';
+
+/** Вкладки языка текста RU / EN / TJ в редакторах тура и дома. */
+export function LangTabs({ value, onChange }: { value: TextLang; onChange: (v: TextLang) => void }) {
+  const { t } = useTranslation();
+  return (
+    <div role="tablist" aria-label={t('staff.tours.language')} className="flex gap-1 self-start rounded-field border border-white/20 p-1">
+      {(['ru', 'en', 'tg'] as const).map((code) => (
+        <button
+          key={code}
+          type="button"
+          role="tab"
+          aria-selected={value === code}
+          onClick={() => onChange(code)}
+          className={cn('min-h-[44px] rounded-[10px] px-4 font-label text-label-md', value === code ? 'bg-sky-accent text-on-sky-accent' : 'hover:bg-white/10')}
+        >
+          {code === 'tg' ? 'TJ' : code.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Фото по ссылке с превью: загрузки файлов в API пока нет (Б-1). Битая ссылка не показывает значок сломанной картинки. */
+export function PhotoField({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: string }) {
+  const { t } = useTranslation();
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_200px] items-start gap-4">
+      <div className="flex flex-col gap-2">
+        <Field label={t('staff.tours.imageUrl')} type="url" placeholder="https://" value={value} onChange={(e) => onChange(e.target.value)} error={error} />
+        <p className="font-body text-body-sm text-dark-on-surface-variant">{t('staff.tours.noUpload')}</p>
+      </div>
+      <div className="aspect-[4/3] overflow-hidden rounded-field border border-dark-outline-variant bg-dark-surface-container">
+        {value && !error ? <img src={value} alt="" className="size-full object-cover" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} onLoad={(e) => (e.currentTarget.style.visibility = 'visible')} /> : null}
+      </div>
+    </div>
+  );
+}
+
+/** Ссылка на фото: пусто или http(s)-адрес без пробелов. */
+export const isPhotoUrl = (v?: string | null) => !v || /^https?:\/\/\S+$/.test(v);

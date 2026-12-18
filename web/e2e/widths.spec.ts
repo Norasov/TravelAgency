@@ -57,14 +57,23 @@ const PAGES = [
   '/staff/stay-occupancy',
   '/admin/users',
   '/partner',
+  '/partner/tours',
+  '/partner/tours/80000000-0000-0000-0000-000000000010',
+  '/partner/stays',
+  '/partner/stays/90000000-0000-0000-0000-000000000004',
+  '/partner/stays/90000000-0000-0000-0000-000000000004/calendar',
+  '/partner/bookings',
   '/partner/payouts',
+  '/partner/profile',
 ];
 
 /** Кабинеты открываются под своей ролью (демо-пользователи из README), остальное — без входа. */
 function accountFor(url: string) {
   if (url.startsWith('/account') || url.startsWith('/book/')) return DEMO.client;
   if (url.startsWith('/staff') || url.startsWith('/admin')) return DEMO.manager;
-  if (url.startsWith('/partner/') || url === '/partner') return DEMO.partner;
+  // Туры — у гида, дома, брони и выплаты — у хозяина гостевых домов.
+  if (url.startsWith('/partner/tours')) return DEMO.partner;
+  if (url.startsWith('/partner/') || url === '/partner') return DEMO.host;
   return null;
 }
 

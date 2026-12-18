@@ -135,7 +135,8 @@
       "status": "Ҳолат",
       "seats": "Ҷойҳои банд",
       "load": "Пуршавӣ",
-      "free": "{{count}} холӣ"
+      "free": "{{count}} холӣ",
+      "freeSeats": "Ҷойҳои холӣ"
     },
     "departureStatus": {
       "Open": "Кушода",

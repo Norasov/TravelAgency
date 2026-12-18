@@ -117,8 +117,8 @@ export function useDebtors() {
   return useQuery({ queryKey: ['staff', 'debtors'], queryFn: () => getData<Debtor[]>('/reports/debtors') });
 }
 
-export function useOccupancy(days: number) {
-  return useQuery({ queryKey: ['staff', 'occupancy', days], queryFn: () => getData<Occupancy[]>('/reports/occupancy', { Days: days }), placeholderData: keepPreviousData });
+export function useOccupancy(days: number, enabled = true) {
+  return useQuery({ enabled, queryKey: ['staff', 'occupancy', days], queryFn: () => getData<Occupancy[]>('/reports/occupancy', { Days: days }), placeholderData: keepPreviousData });
 }
 
 export function useStayOccupancy(from?: string, to?: string) {

@@ -97,6 +97,14 @@ export const useRoomTypes = () => useDictionary<RoomType>('/room-types');
 export const useMealPlans = () => useDictionary<MealPlan>('/meal-plans');
 export const useExtraServices = () => useDictionary<ExtraService>('/extra-services');
 
+/** Направления Таджикистана: гостевые дома и туры партнёров бывают только внутри страны. */
+export function useHomeDestinations() {
+  const countries = useCountries();
+  const destinations = useDestinations();
+  const home = countries.data?.find((c) => ['Таджикистан', 'Tajikistan', 'Тоҷикистон'].includes(c.name ?? ''));
+  return destinations.data && countries.data ? destinations.data.filter((d) => !home || d.countryId === home.id) : undefined;
+}
+
 export function useDestination(id: string) {
   const language = usePrefs((s) => s.language);
   return useQuery({ queryKey: ['destination', id, language], queryFn: () => getData<Destination>(`/destinations/${id}`) });

@@ -1,0 +1,172 @@
+{
+  "partner": {
+    "blocked": {
+      "title": "Account closed",
+      "text": "An administrator has blocked this partner account. Call the agency to find out why."
+    },
+    "status": {
+      "approved": "Partner approved. Agency commission is {{percent}}% of each booking.",
+      "pending": "Application under review. An administrator will check it and call you; tours, guesthouses, bookings and the calendar open after approval.",
+      "fillProfile": "Complete your profile"
+    },
+    "notApproved": "This section opens once your application is approved. Meanwhile, check your profile and payout details.",
+    "moderation": {
+      "Pending": "Under review",
+      "Approved": "Approved",
+      "Rejected": "Rejected"
+    },
+    "note": {
+      "tour": {
+        "New": "A new tour appears in the catalog after an administrator reviews it — usually within one working day.",
+        "Pending": "The tour is under review and not in the catalog yet. You can still edit it.",
+        "Approved": "The tour is in the catalog. Changes are visible to clients as soon as you save.",
+        "Rejected": "The tour was rejected. Fix what the administrator pointed out and send it again."
+      },
+      "stay": {
+        "New": "A new guesthouse appears in the catalog after an administrator reviews it. Add rooms after saving.",
+        "Pending": "The guesthouse is under review and not in the catalog yet. You can already add rooms and prices.",
+        "Approved": "The guesthouse is in the catalog. Changes are visible to clients as soon as you save.",
+        "Rejected": "The guesthouse was rejected. Fix what the administrator pointed out and send it again."
+      }
+    },
+    "reason": "Reason:",
+    "resubmit": "Fix and send again",
+    "sendToCheck": "Send for review",
+    "check": "Review",
+    "hidden": "hidden from clients",
+    "persons_one": "{{count}} person",
+    "persons_other": "{{count}} people",
+    "call": "Call {{name}}",
+    "type": {
+      "Guide": "Guide",
+      "TourOperator": "Tour operator",
+      "GuesthouseOwner": "Guesthouse owner"
+    },
+    "payoutStatus": {
+      "Pending": "Awaiting transfer",
+      "Paid": "Transferred"
+    },
+    "home": {
+      "trips": "Arrivals and departures in 14 days",
+      "fresh": "New bookings this week",
+      "earned": "Earned this month, somoni",
+      "earnedHint": "The monthly payout arrives early next month",
+      "lastPayout": "Last payout: {{amount}}, {{status}}",
+      "tripsList": "Upcoming arrivals and departures",
+      "noTrips": "No arrivals in the next two weeks.",
+      "freshList": "New bookings",
+      "noFresh": "No new bookings this week."
+    },
+    "tours": {
+      "title": "My tours",
+      "none": "No tours yet — add the first. It appears in the catalog after review."
+    },
+    "stays": {
+      "new": "New guesthouse",
+      "found_one": "{{count}} guesthouse",
+      "found_other": "{{count}} guesthouses",
+      "none": "No guesthouses yet — add the first.",
+      "notFound": "Guesthouse not found",
+      "rooms": "Rooms",
+      "roomsCount_one": "{{count}} room",
+      "roomsCount_other": "{{count}} rooms",
+      "typesCount_one": "{{count}} type",
+      "typesCount_other": "{{count}} types",
+      "name": "Guesthouse name",
+      "noTajik": "The API has no Tajik text yet: the Tajik site shows Russian.",
+      "phone": "Guesthouse phone",
+      "phoneHint": "Clients see the phone only after paying. Empty — we show the phone from your profile.",
+      "address": "Address",
+      "breakfast": "Breakfast included",
+      "active": "Accepting bookings",
+      "activeHint": "Unticked, the guesthouse leaves the catalog; bookings stay.",
+      "roomsTitle": "Rooms and prices",
+      "roomsAfter": "You can add rooms after saving the guesthouse.",
+      "addRoom": "Add room",
+      "noRooms": "No rooms yet — without them the guesthouse cannot be booked.",
+      "roomName": "Room",
+      "roomNameEn": "Name in English",
+      "roomExample": "Double",
+      "capacity": "Beds per room",
+      "quantity": "Rooms of this type",
+      "price": "Price per night, somoni",
+      "capacityError": "Beds must be 1–10",
+      "quantityError": "Rooms must be 1–100",
+      "roomActive": "Room can be booked",
+      "roomActiveHint": "Unticked, the room is hidden from clients; bookings stay.",
+      "editRoom": "Edit: {{name}}",
+      "removeRoom": "Delete: {{name}}",
+      "removeText": "The room disappears from the guesthouse and calendar. If it has bookings, the server will not delete it — untick “Room can be booked” instead.",
+      "removeButton": "Delete room"
+    },
+    "calendar": {
+      "title": "Room calendar",
+      "lead": "{{from}} to {{to}}",
+      "earlier": "Earlier",
+      "today": "From today",
+      "later": "Later",
+      "legend": "Legend",
+      "look": {
+        "free": "Free",
+        "part": "Partly booked",
+        "full": "Fully booked",
+        "blocked": "Closed by you"
+      },
+      "number": "The number in a cell is how many rooms are free that night.",
+      "ofType_one": "{{count}} room",
+      "ofType_other": "{{count}} rooms",
+      "cell": "{{room}}, {{date}}: {{free}} of {{total}} free, {{booked}} booked, {{blocked}} closed",
+      "noRooms": "The guesthouse has no rooms — add them on the guesthouse page.",
+      "howTo": "Click the first and last night in a room row to close or open dates.",
+      "nights_one": "{{count}} night",
+      "nights_other": "{{count}} nights",
+      "pickEnd": "click the last night to choose a period",
+      "count": "Rooms to close (of {{total}})",
+      "countError": "From 1 to {{total}}",
+      "blockers": "You cannot close that many rooms — bookings are in the way:",
+      "blocker": "{{date}} — {{booked}} of {{total}} booked",
+      "closeHint": "Clients cannot book closed nights. You can open them at any time.",
+      "close": "Close dates",
+      "open": "Open dates",
+      "clear": "Clear selection"
+    },
+    "bookings": {
+      "kind": "What",
+      "allKinds": "Tours and guesthouses",
+      "tours": "Tours",
+      "stays": "Guesthouses",
+      "dates": "Arrival or departure dates",
+      "sort": "Order",
+      "newFirst": "Newest first",
+      "byDate": "By trip date",
+      "none": "No bookings match.",
+      "object": "Tour or guesthouse",
+      "guests": "Who is travelling",
+      "money": "Yours · paid",
+      "paid": "{{paid}} of {{total}}"
+    },
+    "payouts": {
+      "lead": "The monthly payout covers completed bookings minus the agency commission.",
+      "none": "No payouts yet: the first appears early in the month after your first completed booking.",
+      "month": "Month",
+      "bookings": "Bookings",
+      "gross": "Revenue",
+      "commission": "Commission",
+      "amount": "Payout"
+    },
+    "profile": {
+      "about": "Partner details",
+      "companyName": "Name shown to clients",
+      "region": "Main region",
+      "noRegion": "Not set",
+      "payoutDetails": "Payout details",
+      "payoutHint": "Bank, account or card number. Only the administrator who makes payouts sees them.",
+      "account": "Account",
+      "contact": "Contact person",
+      "type": "Partner type",
+      "commission": "Agency commission",
+      "since": "Partner since",
+      "adminOnly": "Status and commission are changed by an agency administrator."
+    }
+  }
+}

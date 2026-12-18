@@ -135,7 +135,8 @@
       "status": "Status",
       "seats": "Seats taken",
       "load": "Load",
-      "free": "{{count}} free"
+      "free": "{{count}} free",
+      "freeSeats": "Free seats"
     },
     "departureStatus": {
       "Open": "Open",
