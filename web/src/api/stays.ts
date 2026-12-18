@@ -18,6 +18,8 @@ export interface StayQuery {
   priceTo?: number;
   breakfast?: boolean;
   onlyAvailable?: boolean;
+  sortBy?: 'price' | 'date' | 'popularity';
+  sortDesc?: boolean;
   page?: number;
 }
 
@@ -36,6 +38,8 @@ export function useStaysCatalog(query: StayQuery) {
         PriceTo: query.priceTo,
         Breakfast: query.breakfast || undefined,
         OnlyAvailable: (dates.CheckIn && query.onlyAvailable) || undefined,
+        SortBy: query.sortBy,
+        SortDesc: query.sortDesc,
         PageNumber: query.page ?? 1,
         PageSize: 12,
       }),

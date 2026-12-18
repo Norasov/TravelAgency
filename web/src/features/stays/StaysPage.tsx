@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { MapPin, SearchX, Users } from 'lucide-react';
+import { ArrowUpDown, MapPin, SearchX, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { StayCard } from '@/components/cards/StayCard';
 import { CardSkeleton } from '@/components/cards/CardSkeleton';
@@ -17,6 +17,7 @@ import { formatNumber } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 import { cn } from '@/lib/cn';
 import { stayTripParams, useStayQuery } from './useStayQuery';
+import type { StayQuery } from '@/api/stays';
 
 /**
  * Каталог гостевых домов Э-1.6 (ФФ-1.5): полоса lapis с заголовком, ниже полоса teal-deep —
@@ -47,11 +48,22 @@ export function StaysPage() {
   return (
     <>
       <section className="bg-lapis py-12 text-on-lapis" aria-labelledby="stays-catalog-title">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-6 xl:px-12">
-          <h1 id="stays-catalog-title" className="font-headline text-headline-lg uppercase">
-            {t('stayCatalog.title')}
-          </h1>
-          <p className="max-w-3xl font-body text-body-lg text-ice-blue">{t('stayCatalog.subtitle')}</p>
+        <div className="mx-auto flex w-full max-w-7xl items-end justify-between gap-6 px-6 xl:px-12">
+          <div className="flex min-w-0 flex-col gap-3">
+            <h1 id="stays-catalog-title" className="font-headline text-headline-lg uppercase">{t('stayCatalog.title')}</h1>
+            <p className="max-w-3xl font-body text-body-lg text-ice-blue">{t('stayCatalog.subtitle')}</p>
+          </div>
+          <Select label={t('stayCatalog.sort')} icon={<ArrowUpDown strokeWidth={1.75} />} className="w-64 shrink-0"
+            value={query.sortBy === 'price' || !query.sortBy ? (query.sortDesc ? 'price-desc' : 'price') : query.sortBy}
+            onChange={(e) => {
+              const value = e.target.value;
+              update({ sortBy: value === 'price-desc' ? 'price' : value as StayQuery['sortBy'], sortDesc: value === 'price-desc' || undefined });
+            }}>
+            <option value="price">{t('stayCatalog.sortPrice')}</option>
+            <option value="price-desc">{t('stayCatalog.sortPriceDesc')}</option>
+            <option value="date">{t('stayCatalog.sortDate')}</option>
+            <option value="popularity">{t('stayCatalog.sortPopular')}</option>
+          </Select>
         </div>
       </section>
 

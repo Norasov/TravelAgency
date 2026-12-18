@@ -32,7 +32,7 @@ export interface TourQuery {
   domestic?: boolean;
   weekend?: boolean;
   guideLanguage?: string;
-  sortBy?: 'price' | 'date' | 'nights' | 'title';
+  sortBy?: 'price' | 'date' | 'nights' | 'title' | 'popularity';
   sortDesc?: boolean;
   page?: number;
 }

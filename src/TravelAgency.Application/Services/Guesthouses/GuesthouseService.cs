@@ -85,6 +85,9 @@ public class GuesthouseService(
         var ordered = filter.SortBy?.ToLowerInvariant() switch
         {
             "name" => query.OrderByDir(g => en && g.NameEn != null ? g.NameEn : g.Name, filter.SortDesc),
+            "date" => query.OrderByDescending(g => g.CreatedAt),
+            "popularity" => query.OrderByDescending(g => db.GuesthouseBookings.Count(b =>
+                b.Room!.GuesthouseId == g.Id && b.Status != BookingStatus.Cancelled && b.Status != BookingStatus.Expired)),
             _ => query.OrderByDir(g => g.Rooms.AsQueryable().Where(fits).Min(r => (decimal?)r.PricePerNight), filter.SortDesc)
         };
 

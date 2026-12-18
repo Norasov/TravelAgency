@@ -91,6 +91,8 @@ public class TourService(
         {
             "title" => query.OrderByDir(t => en && t.TitleEn != null ? t.TitleEn : t.Title, filter.SortDesc),
             "nights" => query.OrderByDir(t => t.Nights, filter.SortDesc),
+            "popularity" => query.OrderByDescending(t => db.Bookings.Count(b =>
+                b.TourDeparture!.TourId == t.Id && b.Status != BookingStatus.Cancelled && b.Status != BookingStatus.Expired)),
             "date" => query.OrderByDir(t => t.Departures
                 .Where(d => d.Status == DepartureStatus.Open && d.StartDate > today)
                 .Min(d => (DateOnly?)d.StartDate), filter.SortDesc),

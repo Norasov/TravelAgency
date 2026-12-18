@@ -66,7 +66,7 @@ public class GuesthouseListItemDto
 
 /// <summary>
 /// ФТ-13.2: фильтр каталога. CheckIn и CheckOut задаются вместе; OnlyAvailable требует даты.
-/// SortBy: price (по умолчанию), name.
+/// SortBy: price (по умолчанию), name, date (новые объекты сначала), popularity (действующие брони, больше сначала).
 /// </summary>
 public class GuesthouseFilter : PagedFilter
 {

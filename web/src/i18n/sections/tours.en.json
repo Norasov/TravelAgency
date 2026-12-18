@@ -34,6 +34,7 @@
     "sortPriceDesc": "Most expensive first",
     "sortDate": "Soonest departures",
     "sortNights": "Shortest first",
+    "sortPopular": "Most popular first",
     "empty": "No tours match these filters",
     "emptyHint": "Reset the filters or pick other dates — trips in Tajikistan leave every weekend.",
     "searchNotFound": "No destination called “{{q}}” — showing all tours.",

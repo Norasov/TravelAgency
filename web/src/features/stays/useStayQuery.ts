@@ -14,6 +14,8 @@ const KEYS: Record<keyof StayQuery, string> = {
   priceTo: 'priceTo',
   breakfast: 'breakfast',
   onlyAvailable: 'available',
+  sortBy: 'sort',
+  sortDesc: 'desc',
   page: 'page',
 };
 
@@ -30,6 +32,8 @@ export function useStayQuery() {
       priceTo: num(params.get('priceTo')),
       breakfast: params.get('breakfast') === '1' || undefined,
       onlyAvailable: params.get('available') === '1' || undefined,
+      sortBy: (params.get('sort') as StayQuery['sortBy']) ?? undefined,
+      sortDesc: params.get('desc') === '1' || undefined,
       page: num(params.get('page')),
     }),
     [params],

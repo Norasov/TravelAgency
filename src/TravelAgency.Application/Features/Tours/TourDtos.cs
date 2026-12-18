@@ -128,7 +128,7 @@ public class TourListItemDto
 
 /// <summary>
 /// Фильтр каталога (ФТ-4.3). Каждое поле добавляется в IQueryable, только если заполнено.
-/// SortBy: price (по умолчанию), title, nights, date.
+/// SortBy: price (по умолчанию), title, nights, date, popularity (действующие брони, больше сначала).
 /// </summary>
 public class TourFilter : Common.Filters.PagedFilter
 {

@@ -20,6 +20,7 @@ const SORTS = [
   { value: 'price', key: 'catalog.sortPriceAsc' },
   { value: 'price-desc', key: 'catalog.sortPriceDesc' },
   { value: 'date', key: 'catalog.sortDate' },
+  { value: 'popularity', key: 'catalog.sortPopular' },
   { value: 'nights', key: 'catalog.sortNights' },
 ] as const;
 
