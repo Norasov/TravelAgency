@@ -4,45 +4,30 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { isStale, useRates } from '@/api/admin';
 import { useMe } from '@/api/auth';
-import { useDebtors, useOccupancy, useStaffBookings, useStaffStayBookings } from '@/api/staff';
+import { useStaffDashboard } from '@/api/dashboard';
 import { ErrorState } from '@/components/ErrorState';
 import { useMoney } from '@/components/Money';
 import { ButtonLink } from '@/components/ui/Button';
-import { formatDay, parseDateOnly, toDateOnly } from '@/lib/format';
+import { formatDay, parseDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 import { Counter, PageHead, Panel } from './ui';
 
-// shortcut: сроки брони как в appsettings (Booking:ExpirationHours 72, GuesthouseExpirationHours 24) — в списке броней нет ExpiresAt; убрать с Б-5.
-const TOUR_HOLD_HOURS = 72;
-const STAY_HOLD_HOURS = 24;
-const sameDay = (iso: string, plusHours: number, today: string) => toDateOnly(new Date(new Date(iso).getTime() + plusHours * 3_600_000)) === today;
-
-/**
- * Рабочий стол Э-3.1 (ФФ-3.1): четыре счётчика, нажатие открывает отфильтрованный список.
- * Пока нет Б-5 (GET /dashboard/staff), счётчики считаются из списков: новые брони, выезды на 7 дней, должники.
- */
+/** Рабочий стол Э-3.1: сервер считает показатели по всей базе и отдаёт короткие списки. */
 export function DeskPage() {
   const { t } = useTranslation();
   const language = usePrefs((s) => s.language);
   const money = useMoney();
-  const fresh = useStaffBookings({ status: 'New', sortBy: 'createdAt', sortDesc: true, pageSize: 100 });
-  const freshStays = useStaffStayBookings({ status: 'New', pageSize: 100 });
-  const week = useOccupancy(7);
-  const debtors = useDebtors();
+  const dashboard = useStaffDashboard();
 
   useEffect(() => {
     document.title = `${t('layout.desk')} — TravelAgency`;
   }, [t]);
 
-  const failed = [fresh, freshStays, week, debtors].find((q) => q.isError);
-  if (failed) return <ErrorState error={failed.error} onRetry={() => void Promise.all([fresh.refetch(), freshStays.refetch(), week.refetch(), debtors.refetch()])} />;
+  if (dashboard.isError) return <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} />;
 
-  const today = toDateOnly(new Date());
-  const newToday = fresh.data?.data?.filter((b) => toDateOnly(new Date(b.createdAt!)) === today);
-  const expiring = fresh.data?.data?.filter((b) => sameDay(b.createdAt!, TOUR_HOLD_HOURS, today));
-  const expiringStays = freshStays.data?.data?.filter((b) => sameDay(b.createdAt!, STAY_HOLD_HOURS, today));
-  const departures = week.data?.filter((d) => d.status !== 'Cancelled');
-  const debt = debtors.data?.reduce((sum, d) => sum + (d.debt ?? 0), 0) ?? 0;
+  const data = dashboard.data;
+  const expiring = data?.expiringBookings;
+  const departures = data?.departures;
   const day = (v: string) => formatDay(parseDateOnly(v), language, false);
 
   return (
@@ -59,33 +44,37 @@ export function DeskPage() {
       />
       <StaleRates />
       <ul className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <Counter to="/staff/bookings?status=New" icon={<CalendarPlus />} label={t('staff.desk.newToday')} value={newToday?.length} />
+        <Counter to="/staff/bookings?status=New" icon={<CalendarPlus />} label={t('staff.desk.newToday')} value={data?.newBookingsToday} links={[
+          { to: '/staff/bookings?status=New', label: t('staff.desk.tourBookings') },
+          { to: '/staff/stay-bookings?status=New', label: t('staff.desk.stayBookings') },
+        ]} />
         <Counter
           to="/staff/bookings?status=New&sort=createdAt"
           icon={<Hourglass />}
           label={t('staff.desk.expiring')}
-          value={expiring && expiringStays ? expiring.length + expiringStays.length : undefined}
+          value={data?.expiringToday}
+          links={[
+            { to: '/staff/bookings?status=New', label: t('staff.desk.tourBookings') },
+            { to: '/staff/stay-bookings?status=New', label: t('staff.desk.stayBookings') },
+          ]}
         />
-        <Counter to="/staff/departures?days=7" icon={<BusFront />} label={t('staff.desk.departures')} value={departures?.length} />
-        <Counter to="/staff/debtors" icon={<Wallet />} label={t('staff.desk.debtors')} value={debtors.data?.length} note={debtors.data ? money.short(debt) : undefined} />
+        <Counter to="/staff/departures?days=7" icon={<BusFront />} label={t('staff.desk.departures')} value={data?.departuresThisWeek} />
+        <Counter to="/staff/debtors" icon={<Wallet />} label={t('staff.desk.debtors')} value={data?.debtors} note={data ? money.short(data.totalDebt ?? 0) : undefined} />
       </ul>
 
       <div className="grid grid-cols-2 gap-6">
         <Panel title={t('staff.desk.expiringList')}>
-          {expiring && expiringStays ? (
-            expiring.length + expiringStays.length ? (
+          {expiring ? (
+            expiring.length ? (
               <ul className="flex flex-col divide-y divide-dark-outline-variant font-body text-body-md">
-                {[
-                  ...expiring.map((b) => ({ id: b.id!, href: `/staff/bookings/${b.id}`, number: b.number, who: b.clientName, what: b.tourTitle, total: b.totalAmount })),
-                  ...expiringStays.map((b) => ({ id: b.id!, href: `/staff/stay-bookings/${b.id}`, number: b.number, who: b.clientName, what: b.guesthouseName, total: b.totalAmount })),
-                ].map((b) => (
-                  <li key={b.id}>
-                    <Link to={b.href} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 hover:text-sky-accent">
+                {expiring.map((b) => (
+                  <li key={`${b.kind}-${b.id}`}>
+                    <Link to={b.kind === 'Tour' ? `/staff/bookings/${b.id}` : `/staff/stay-bookings/${b.id}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 hover:text-sky-accent">
                       <span className="min-w-0">
-                        <span className="font-label text-label-lg">{b.number}</span> · {b.who}
-                        <span className="block text-body-sm text-dark-on-surface-variant">{b.what}</span>
+                        <span className="font-label text-label-lg">{b.number}</span> · {b.clientName}
+                        <span className="block text-body-sm text-dark-on-surface-variant">{b.objectTitle}</span>
                       </span>
-                      <span className="tabular-nums">{money.short(b.total ?? 0)}</span>
+                      <span className="tabular-nums">{money.short(b.totalAmount ?? 0)}</span>
                     </Link>
                   </li>
                 ))}
@@ -101,8 +90,8 @@ export function DeskPage() {
           {departures ? (
             departures.length ? (
               <ul className="flex flex-col divide-y divide-dark-outline-variant font-body text-body-md">
-                {departures.slice(0, 8).map((d) => (
-                  <li key={d.departureId}>
+                {departures.map((d) => (
+                  <li key={d.id}>
                     <Link
                       to={`/staff/bookings?from=${d.startDate}&to=${d.startDate}`}
                       className="flex items-center justify-between gap-4 py-2.5 hover:text-sky-accent"
@@ -121,9 +110,9 @@ export function DeskPage() {
           ) : (
             <div className="h-40 animate-pulse rounded-field bg-dark-surface-container" aria-busy />
           )}
-          {departures && departures.length > 8 ? (
+          {data && data.departuresThisWeek! > 8 ? (
             <Link to="/staff/departures?days=7" className="self-start font-label text-label-md text-sky-accent hover:underline">
-              {t('staff.desk.allDepartures', { count: departures.length })}
+              {t('staff.desk.allDepartures', { count: data.departuresThisWeek })}
             </Link>
           ) : null}
         </Panel>

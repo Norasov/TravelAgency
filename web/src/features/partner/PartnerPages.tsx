@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { api, ApiError } from '@/api/client';
 import { queryClient } from '@/api/queryClient';
-import { refreshPartner, updatePartnerMe, useMyTours, usePartnerBookings, usePartnerMe, usePayouts, type PartnerBooking, type PartnerMe } from '@/api/partner';
+import { usePartnerDashboard, type DashboardBooking } from '@/api/dashboard';
+import { refreshPartner, updatePartnerMe, useMyTours, usePartnerBookings, usePartnerMe, usePayouts, type PartnerMe } from '@/api/partner';
 import { useHomeDestinations } from '@/api/tours';
 import { DatesField } from '@/components/DatesField';
 import { ErrorState } from '@/components/ErrorState';
@@ -18,14 +19,13 @@ import { Pagination } from '@/components/ui/Pagination';
 import { Select } from '@/components/ui/Select';
 import { TableScroll } from '@/components/ui/TableScroll';
 import { cn } from '@/lib/cn';
-import { formatDay, formatDecimal, parseDateOnly, toDateOnly } from '@/lib/format';
+import { formatDay, formatDecimal, parseDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 import { PasswordCard } from '@/features/account/ProfilePage';
 import { Counter, Empty, LeaveGuard, PageHead, Panel, rowHover, SaveError, SkeletonRows, table, td, TextArea, th, useReportDirty, useUrlState } from '../staff/ui';
 import { ModerationBadge } from './Moderation';
 
 const STATUSES: BookingStatus[] = ['New', 'Confirmed', 'Paid', 'Completed', 'Cancelled', 'Expired'];
-const plusDays = (n: number) => toDateOnly(new Date(Date.now() + n * 86_400_000));
 
 /** Кабинет показывает данные партнёра; заблокированному сервер отвечает 403 — объясняем, а не показываем «ошибку». */
 function useTitle(key: string) {
@@ -67,10 +67,7 @@ function NotApproved() {
   return <Empty>{t('partner.notApproved')}</Empty>;
 }
 
-/**
- * Главная Э-4.1 (ФФ-4.1): статус проверки, ближайшие заезды и выезды, новые брони, заработок за месяц.
- * Пока нет Б-5 (GET /partners/me/dashboard), всё считается из списка броней.
- */
+/** Главная Э-4.1: короткая сводка с сервера, рассчитанная по всем броням партнёра. */
 export function PartnerHomePage() {
   const { t } = useTranslation();
   const language = usePrefs((s) => s.language);
@@ -78,25 +75,15 @@ export function PartnerHomePage() {
   useTitle('layout.partnerHome');
   const me = usePartnerMe();
   const approved = me.data?.status === 'Approved';
-  const today = toDateOnly(new Date());
-  const monthStart = `${today.slice(0, 8)}01`;
-  const monthEnd = toDateOnly(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0));
-  const upcoming = usePartnerBookings({ dateFrom: today, dateTo: plusDays(14), sortBy: 'date', pageSize: 100 }, approved);
-  const recent = usePartnerBookings({ pageSize: 100 }, approved);
-  const month = usePartnerBookings({ dateFrom: monthStart, dateTo: monthEnd, pageSize: 100 }, approved);
-  const payouts = usePayouts(1);
+  const summary = usePartnerDashboard(approved);
 
   if (me.isError) return <MeError error={me.error} onRetry={() => void me.refetch()} />;
-  const failed = [upcoming, recent, month].find((q) => q.isError);
-  if (failed) return <ErrorState error={failed.error} onRetry={() => void Promise.all([upcoming.refetch(), recent.refetch(), month.refetch()])} />;
+  if (summary.isError) return <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />;
 
-  const live = (b: PartnerBooking) => b.status !== 'Cancelled' && b.status !== 'Expired';
-  const trips = upcoming.data?.data?.filter(live);
-  const weekAgo = plusDays(-7);
-  const fresh = recent.data?.data?.filter((b) => toDateOnly(new Date(b.createdAt!)) >= weekAgo);
-  // Выплата за месяц — по завершённым и оплаченным броням с началом в этом месяце; точную сумму сервер считает 1-го числа.
-  const earned = month.data?.data?.filter((b) => b.status === 'Paid' || b.status === 'Completed').reduce((s, b) => s + (b.partnerAmount ?? 0), 0);
-  const lastPayout = payouts.data?.data?.[0];
+  const trips = summary.data?.upcoming;
+  const fresh = summary.data?.recent;
+  const earned = summary.data?.pendingPayoutAmount;
+  const lastPayout = summary.data?.lastPayoutAmount != null && summary.data?.lastPayoutStatus ? summary.data : null;
   const day = (v: string) => formatDay(parseDateOnly(v), language, false);
 
   return (
@@ -108,14 +95,14 @@ export function PartnerHomePage() {
       ) : (
         <>
           <ul className="grid grid-cols-3 gap-4">
-            <Counter to="/partner/bookings?sort=date" icon={<MapPinned />} label={t('partner.home.trips')} value={trips?.length} />
-            <Counter to="/partner/bookings" icon={<CalendarPlus />} label={t('partner.home.fresh')} value={fresh?.length} />
+            <Counter to="/partner/bookings?sort=date" icon={<MapPinned />} label={t('partner.home.trips')} value={summary.data?.upcomingTrips} />
+            <Counter to="/partner/bookings" icon={<CalendarPlus />} label={t('partner.home.fresh')} value={summary.data?.newBookings} />
             <Counter
               to="/partner/payouts"
               icon={<Wallet />}
               label={t('partner.home.earned')}
               value={earned === undefined ? undefined : Math.round(earned)}
-              note={lastPayout ? t('partner.home.lastPayout', { amount: money.short(lastPayout.payoutAmount ?? 0), status: t(`partner.payoutStatus.${lastPayout.status}`) }) : t('partner.home.earnedHint')}
+              note={lastPayout ? t('partner.home.lastPayout', { amount: money.short(lastPayout.lastPayoutAmount ?? 0), status: t(`partner.payoutStatus.${lastPayout.lastPayoutStatus}`) }) : t('partner.home.earnedHint')}
             />
           </ul>
           <div className="grid grid-cols-2 gap-6">
@@ -132,7 +119,7 @@ export function PartnerHomePage() {
   );
 }
 
-function BookingLines({ rows, empty, render }: { rows?: PartnerBooking[]; empty: string; render: (b: PartnerBooking) => ReactNode }) {
+function BookingLines({ rows, empty, render }: { rows?: DashboardBooking[]; empty: string; render: (b: DashboardBooking) => ReactNode }) {
   const { t } = useTranslation();
   if (!rows) return <div className="h-40 animate-pulse rounded-field bg-dark-surface-container" aria-busy />;
   if (!rows.length) return <p className="font-body text-body-md text-dark-on-surface-variant">{empty}</p>;

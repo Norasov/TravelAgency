@@ -243,24 +243,28 @@ export function LeaveGuard({ children }: { children: ReactNode }) {
 }
 
 /** Счётчик рабочего стола: число крупно, нажатие открывает отфильтрованный список. */
-export function Counter({ to, icon, label, value, note }: { to: string; icon: ReactNode; label: string; value?: number; note?: string }) {
+export function Counter({ to, icon, label, value, note, links }: { to: string; icon: ReactNode; label: string; value?: number; note?: string; links?: { to: string; label: string }[] }) {
+  const content = <>
+    {icon}
+    <span className="font-label text-label-lg text-dark-on-surface-variant">{label}</span>
+    {value === undefined ? (
+      <span className="h-10 w-16 animate-pulse rounded bg-dark-surface-container-high" aria-busy />
+    ) : (
+      <span className="font-headline text-headline-md tabular-nums" data-testid="counter">{value}</span>
+    )}
+    {note ? <span className="font-body text-body-sm tabular-nums text-dark-on-surface-variant">{note}</span> : null}
+  </>;
+  const shell = "flex h-full flex-col gap-3 rounded-pill border border-dark-outline-variant bg-dark-surface-container-low p-5 transition-colors duration-state-change hover:border-sky-accent/60 hover:bg-dark-surface-container [&_svg]:size-6 [&_svg]:text-sky-accent";
   return (
     <li>
-      <Link
-        to={to}
-        className="flex h-full flex-col gap-3 rounded-pill border border-dark-outline-variant bg-dark-surface-container-low p-5 transition-colors duration-state-change hover:border-sky-accent/60 hover:bg-dark-surface-container [&_svg]:size-6 [&_svg]:text-sky-accent"
-      >
-        {icon}
-        <span className="font-label text-label-lg text-dark-on-surface-variant">{label}</span>
-        {value === undefined ? (
-          <span className="h-10 w-16 animate-pulse rounded bg-dark-surface-container-high" aria-busy />
-        ) : (
-          <span className="font-headline text-headline-md tabular-nums" data-testid="counter">
-            {value}
-          </span>
-        )}
-        {note ? <span className="font-body text-body-sm tabular-nums text-dark-on-surface-variant">{note}</span> : null}
-      </Link>
+      {links ? (
+        <div className={shell}>
+          {content}
+          <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1">
+            {links.map((link) => <Link key={link.to} to={link.to} className="font-label text-label-sm text-sky-accent hover:underline">{link.label}</Link>)}
+          </div>
+        </div>
+      ) : <Link to={to} className={shell}>{content}</Link>}
     </li>
   );
 }

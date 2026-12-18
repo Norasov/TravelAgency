@@ -37,6 +37,14 @@ public class PartnersController(IPartnerService partners, ITourService tours, IG
     public async Task<ActionResult<GenericResponse<PartnerDto>>> GetMe(CancellationToken ct) =>
         Reply(await partners.GetMeAsync(ct));
 
+    /// <summary>Показатели и короткие списки рабочего стола одобренного партнёра.</summary>
+    [Authorize(Policy = Policies.ApprovedPartnerOnly)]
+    [HttpGet("me/dashboard")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<GenericResponse<Application.Features.Dashboard.PartnerDashboardDto>>> Dashboard(
+        [FromServices] IDashboardService dashboards, CancellationToken ct) =>
+        Reply(await dashboards.GetPartnerAsync(ct));
+
     /// <summary>Изменить свой профиль: название, телефон, регион, реквизиты для выплат.</summary>
     [Authorize(Roles = Roles.Partner)]
     [HttpPut("me")]

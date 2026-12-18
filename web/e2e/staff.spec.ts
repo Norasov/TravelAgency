@@ -23,10 +23,14 @@ test.beforeEach(async ({ page }) => {
 
 test('рабочий стол: четыре счётчика ведут в отфильтрованные списки', async ({ page, request }, info) => {
   const debtors = await api<unknown[]>(request, '/reports/debtors');
+  const dashboard = page.waitForResponse((r) => r.url().includes('/api/v1/dashboard/staff'));
   await page.goto('/staff');
+  expect((await dashboard).status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/рабочий стол/i);
   const counters = page.getByTestId('counter');
   await expect(counters).toHaveCount(4);
+  await expect(page.getByRole('main').getByRole('link', { name: 'Брони туров', exact: true })).toHaveCount(2);
+  await expect(page.getByRole('main').getByRole('link', { name: 'Брони домов', exact: true })).toHaveCount(2);
   await expect(counters.nth(3)).toHaveText(String(debtors.length));
   await shot(page, 'desk', info.project.name);
   await page.getByRole('link', { name: /Должники/ }).first().click();

@@ -1626,6 +1626,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StaffDashboardDtoGenericResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/departures/{id}/cancel": {
         parameters: {
             query?: never;
@@ -3828,6 +3863,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/partners/me/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Показатели и короткие списки рабочего стола одобренного партнёра. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PartnerDashboardDtoGenericResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/partners/me/tours": {
         parameters: {
             query?: never;
@@ -5994,6 +6065,38 @@ export interface components {
             data?: components["schemas"]["CurrentUserDto"];
             errors?: string[];
         };
+        DashboardBookingDto: {
+            /** Format: uuid */
+            id?: string;
+            kind?: string;
+            number?: string;
+            clientName?: string;
+            objectTitle?: string;
+            /** Format: date */
+            startDate?: string;
+            /** Format: date */
+            endDate?: string;
+            status?: components["schemas"]["BookingStatus"];
+            /** Format: int32 */
+            persons?: number;
+            /** Format: double */
+            totalAmount?: number;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            expiresAt?: string;
+        };
+        DashboardDepartureDto: {
+            /** Format: uuid */
+            id?: string;
+            tourTitle?: string;
+            /** Format: date */
+            startDate?: string;
+            /** Format: int32 */
+            totalSeats?: number;
+            /** Format: int32 */
+            reservedSeats?: number;
+        };
         DebtorDto: {
             /** Format: uuid */
             bookingId?: string;
@@ -6617,6 +6720,27 @@ export interface components {
             /** Format: int32 */
             totalPages?: number;
         };
+        PartnerDashboardDto: {
+            /** Format: int32 */
+            upcomingTrips?: number;
+            /** Format: int32 */
+            newBookings?: number;
+            /** Format: double */
+            pendingPayoutAmount?: number;
+            /** Format: double */
+            lastPayoutAmount?: number | null;
+            lastPayoutStatus?: components["schemas"]["PayoutStatus"];
+            upcoming?: components["schemas"]["DashboardBookingDto"][];
+            recent?: components["schemas"]["DashboardBookingDto"][];
+        };
+        PartnerDashboardDtoGenericResponse: {
+            success?: boolean;
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            data?: components["schemas"]["PartnerDashboardDto"];
+            errors?: string[];
+        };
         PartnerDto: {
             /** Format: uuid */
             id?: string;
@@ -7003,6 +7127,28 @@ export interface components {
             quantity?: number;
             /** Format: double */
             amount?: number;
+        };
+        StaffDashboardDto: {
+            /** Format: int32 */
+            newBookingsToday?: number;
+            /** Format: int32 */
+            expiringToday?: number;
+            /** Format: int32 */
+            departuresThisWeek?: number;
+            /** Format: int32 */
+            debtors?: number;
+            /** Format: double */
+            totalDebt?: number;
+            expiringBookings?: components["schemas"]["DashboardBookingDto"][];
+            departures?: components["schemas"]["DashboardDepartureDto"][];
+        };
+        StaffDashboardDtoGenericResponse: {
+            success?: boolean;
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            data?: components["schemas"]["StaffDashboardDto"];
+            errors?: string[];
         };
         StatusCountDto: {
             status?: components["schemas"]["BookingStatus"];

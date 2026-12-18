@@ -72,6 +72,8 @@
     },
     "desk": {
       "newToday": "New bookings today",
+      "tourBookings": "Tour bookings",
+      "stayBookings": "Stay bookings",
       "expiring": "Prepayment due today",
       "departures": "Departures this week",
       "debtors": "Debtors",
