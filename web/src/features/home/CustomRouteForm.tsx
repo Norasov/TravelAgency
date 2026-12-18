@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { isValidPhoneNumber, type Country } from 'react-phone-number-input';
 import { z } from 'zod';
-import { Field } from '@/components/ui/Field';
+import { Field, fieldShellClass, inputClass } from '@/components/ui/Field';
 import { PhoneField } from '@/components/ui/PhoneField';
 import { Button } from '@/components/ui/Button';
 import { ApiError, postData } from '@/api/client';
@@ -19,13 +19,18 @@ const schema = z.object({
     .string({ error: 'customRoute.phoneRequired' })
     .min(1, 'customRoute.phoneRequired')
     .refine((v) => isValidPhoneNumber(v), 'customRoute.phoneInvalid'),
+  dateFrom: z.string(),
+  dateTo: z.string(),
+  wishes: z.string().max(2000, 'customRoute.wishesLong'),
+}).refine((v) => (!v.dateFrom && !v.dateTo) || (Boolean(v.dateFrom) && Boolean(v.dateTo) && v.dateTo >= v.dateFrom), {
+  message: 'customRoute.datesInvalid', path: ['dateTo'],
 });
 
 type FormValues = z.infer<typeof schema>;
 
 /**
  * Форма «Свой маршрут по Памиру» (ФФ-1.7). Заявка уходит в POST /tour-requests без входа (Б-11).
- * Пока Б-11 не сделан в backend, форма показывает «Не получилось» с кнопкой повтора, а введённое остаётся.
+ * Необязательные даты и пожелания передаются вместе с контактом; при ошибке введённое остаётся.
  */
 export function CustomRouteForm({ className }: { className?: string }) {
   const { t } = useTranslation();
@@ -36,10 +41,13 @@ export function CustomRouteForm({ className }: { className?: string }) {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<FormValues>({ resolver: zodResolver(schema), mode: 'onTouched', defaultValues: { name: '', phone: '' } });
+  } = useForm<FormValues>({ resolver: zodResolver(schema), mode: 'onTouched', defaultValues: { name: '', phone: '', dateFrom: '', dateTo: '', wishes: '' } });
 
   const send = useMutation({
-    mutationFn: (values: FormValues) => postData('/tour-requests', { ...values, language }),
+    mutationFn: (values: FormValues) => postData('/tour-requests', {
+      name: values.name, phone: values.phone, language,
+      dateFrom: values.dateFrom || null, dateTo: values.dateTo || null, wishes: values.wishes || null,
+    }),
   });
 
   if (send.isSuccess) {
@@ -83,6 +91,12 @@ export function CustomRouteForm({ className }: { className?: string }) {
           />
         )}
       />
+      <Field type="date" label={t('customRoute.dateFrom')} min={new Date().toISOString().slice(0, 10)} error={errors.dateFrom?.message ? t(errors.dateFrom.message) : undefined} {...register('dateFrom')} />
+      <Field type="date" label={t('customRoute.dateTo')} min={new Date().toISOString().slice(0, 10)} error={errors.dateTo?.message ? t(errors.dateTo.message) : undefined} {...register('dateTo')} />
+      <label className="col-span-2 flex flex-col gap-1 font-label text-label-sm text-sky-light">
+        {t('customRoute.wishes')}
+        <textarea rows={3} maxLength={2000} className={fieldShellClass(Boolean(errors.wishes), `h-auto py-3 ${inputClass}`)} {...register('wishes')} />
+      </label>
       <div className="col-span-2 pt-1">
         <Button type="submit" size="lg" className="w-full" disabled={send.isPending}>
           {send.isPending ? t('customRoute.sending') : t('customRoute.submit')}

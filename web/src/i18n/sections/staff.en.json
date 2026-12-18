@@ -70,7 +70,20 @@
       "prepayment": "Prepayment {{amount}}",
       "submit": "Record {{amount}}"
     },
+    "requests": {
+      "count": "Requests: {{count}}",
+      "filter": "Status",
+      "all": "All",
+      "empty": "No requests yet.",
+      "created": "Received",
+      "contact": "Contact",
+      "dates": "Dates",
+      "wishes": "Wishes",
+      "statusLabel": "Request status",
+      "status": { "New": "New", "Contacted": "Contacted", "Closed": "Closed" }
+    },
     "desk": {
+      "newTourRequests": "New route requests",
       "newToday": "New bookings today",
       "tourBookings": "Tour bookings",
       "stayBookings": "Stay bookings",

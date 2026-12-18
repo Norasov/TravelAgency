@@ -30,6 +30,7 @@ public interface IAppDbContext
     DbSet<Currency> Currencies { get; }
     DbSet<PartnerPayout> PartnerPayouts { get; }
     DbSet<GuesthouseBooking> GuesthouseBookings { get; }
+    DbSet<TourRequest> TourRequests { get; }
     DbSet<AppUser> Users { get; }
     DbSet<IdentityRole<Guid>> Roles { get; }
     DbSet<IdentityUserRole<Guid>> UserRoles { get; }

@@ -143,6 +143,7 @@ function StaffShell({ roles }: { roles: Role[] }) {
       items={[
         { to: '/staff', label: t('layout.desk'), icon: <LayoutDashboard strokeWidth={1.75} />, end: true },
         { to: '/staff/bookings', label: t('layout.staffBookings'), icon: <CalendarCheck strokeWidth={1.75} /> },
+        { to: '/staff/tour-requests', label: t('layout.tourRequests'), icon: <ClipboardCheck strokeWidth={1.75} /> },
         { to: '/staff/stay-bookings', label: t('layout.stayBookings'), icon: <BedDouble strokeWidth={1.75} /> },
         { to: '/staff/clients', label: t('layout.clients'), icon: <Users strokeWidth={1.75} /> },
         { to: '/staff/debtors', label: t('layout.debtors'), icon: <Wallet strokeWidth={1.75} /> },

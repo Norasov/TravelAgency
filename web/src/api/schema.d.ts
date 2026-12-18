@@ -4938,6 +4938,115 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tour-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    PageNumber?: number;
+                    PageSize?: number;
+                    SortBy?: string;
+                    SortDesc?: boolean;
+                    status?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TourRequestDtoPagedResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateTourRequestDto"];
+                    "text/json": components["schemas"]["CreateTourRequestDto"];
+                    "application/*+json": components["schemas"]["CreateTourRequestDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TourRequestDtoGenericResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tour-requests/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ChangeTourRequestStatusDto"];
+                    "text/json": components["schemas"]["ChangeTourRequestStatusDto"];
+                    "application/*+json": components["schemas"]["ChangeTourRequestStatusDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TourRequestDtoGenericResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/api/v1/tours": {
         parameters: {
             query?: never;
@@ -5736,6 +5845,9 @@ export interface components {
             currentPassword: string;
             newPassword: string;
         };
+        ChangeTourRequestStatusDto: {
+            status?: string;
+        };
         ClientDto: {
             /** Format: uuid */
             id?: string;
@@ -6011,6 +6123,16 @@ export interface components {
             /** Format: int32 */
             minParticipants?: number;
             guideLanguages?: string | null;
+        };
+        CreateTourRequestDto: {
+            name?: string;
+            phone?: string;
+            /** Format: date */
+            dateFrom?: string | null;
+            /** Format: date */
+            dateTo?: string | null;
+            wishes?: string | null;
+            language?: string;
         };
         CurrencyDto: {
             code?: string;
@@ -7130,6 +7252,8 @@ export interface components {
         };
         StaffDashboardDto: {
             /** Format: int32 */
+            newTourRequests?: number;
+            /** Format: int32 */
             newBookingsToday?: number;
             /** Format: int32 */
             expiringToday?: number;
@@ -7270,6 +7394,47 @@ export interface components {
             code?: number;
             message?: string;
             data?: components["schemas"]["TourListItemDto"][] | null;
+            errors?: string[];
+            /** Format: int32 */
+            pageNumber?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int32 */
+            totalRecords?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        TourRequestDto: {
+            name?: string;
+            phone?: string;
+            /** Format: date */
+            dateFrom?: string | null;
+            /** Format: date */
+            dateTo?: string | null;
+            wishes?: string | null;
+            language?: string;
+            /** Format: uuid */
+            id?: string;
+            status?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        TourRequestDtoGenericResponse: {
+            success?: boolean;
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            data?: components["schemas"]["TourRequestDto"];
+            errors?: string[];
+        };
+        TourRequestDtoPagedResponse: {
+            success?: boolean;
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            data?: components["schemas"]["TourRequestDto"][] | null;
             errors?: string[];
             /** Format: int32 */
             pageNumber?: number;

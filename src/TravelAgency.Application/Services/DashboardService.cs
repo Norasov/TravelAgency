@@ -48,6 +48,7 @@ public class DashboardService(
             }).ToListAsync(ct);
         return GenericResponse<StaffDashboardDto>.Ok(new StaffDashboardDto
         {
+            NewTourRequests = await db.TourRequests.CountAsync(r => r.Status == "New", ct),
             NewBookingsToday = await tours.CountAsync(b => b.Status == BookingStatus.New && b.CreatedAt >= start && b.CreatedAt < end, ct)
                 + await stays.CountAsync(b => b.Status == BookingStatus.New && b.CreatedAt >= start && b.CreatedAt < end, ct),
             ExpiringToday = await expiringTours.CountAsync(ct) + await expiringStays.CountAsync(ct),

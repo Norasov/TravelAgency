@@ -29,6 +29,7 @@ public class DashboardDepartureDto
 
 public class StaffDashboardDto
 {
+    public int NewTourRequests { get; set; }
     public int NewBookingsToday { get; set; }
     public int ExpiringToday { get; set; }
     public int DeparturesThisWeek { get; set; }

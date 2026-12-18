@@ -74,7 +74,32 @@
       "prepayment": "Предоплата {{amount}}",
       "submit": "Внести {{amount}}"
     },
+    "requests": {
+      "count": "Всего заявок: {{count}}",
+      "filter": "Статус",
+      "all": "Все",
+      "empty": "Заявок пока нет.",
+      "created": "Получена",
+      "contact": "Контакт",
+      "dates": "Даты",
+      "wishes": "Пожелания",
+      "statusLabel": "Статус заявки",
+      "status": { "New": "Новая", "Contacted": "Связались", "Closed": "Закрыта" }
+    },
+    "requests": {
+      "count": "Всего заявок: {{count}}",
+      "filter": "Статус",
+      "all": "Все",
+      "empty": "Заявок пока нет.",
+      "created": "Получена",
+      "contact": "Контакт",
+      "dates": "Даты",
+      "wishes": "Пожелания",
+      "statusLabel": "Статус заявки",
+      "status": { "New": "Новая", "Contacted": "Связались", "Closed": "Закрыта" }
+    },
     "desk": {
+      "newTourRequests": "Новые заявки на маршрут",
       "newToday": "Новые брони сегодня",
       "tourBookings": "Брони туров",
       "stayBookings": "Брони домов",

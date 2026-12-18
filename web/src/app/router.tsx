@@ -57,6 +57,7 @@ const booking = (name: keyof typeof bookingPages) => ({
 
 // Панель менеджера: свои тексты (staff) и тексты брони, калькулятора и домов, которые она переиспользует.
 const staffPages = {
+  tourRequests: async () => (await import('@/features/staff/TourRequestsPage')).TourRequestsPage,
   desk: async () => (await import('@/features/staff/DeskPage')).DeskPage,
   clients: async () => (await import('@/features/staff/ClientsPage')).ClientsPage,
   client: async () => (await import('@/features/staff/ClientsPage')).ClientPage,
@@ -173,6 +174,7 @@ export const router = createBrowserRouter([
     ...cabinet('StaffLayout', [
       { index: true, ...staff('desk') },
       { path: 'clients', ...staff('clients') },
+      { path: 'tour-requests', ...staff('tourRequests') },
       { path: 'clients/:id', ...staff('client') },
       { path: 'tours', ...staff('tours') },
       { path: 'tours/:id', ...staff('tour') },

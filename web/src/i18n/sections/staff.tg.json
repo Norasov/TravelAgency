@@ -70,7 +70,20 @@
       "prepayment": "Пешпардохт {{amount}}",
       "submit": "Ворид кардани {{amount}}"
     },
+    "requests": {
+      "count": "Дархостҳо: {{count}}",
+      "filter": "Ҳолат",
+      "all": "Ҳама",
+      "empty": "Ҳоло дархост нест.",
+      "created": "Қабул шуд",
+      "contact": "Тамос",
+      "dates": "Санаҳо",
+      "wishes": "Хоҳишҳо",
+      "statusLabel": "Ҳолати дархост",
+      "status": { "New": "Нав", "Contacted": "Тамос гирифтем", "Closed": "Пӯшида" }
+    },
     "desk": {
+      "newTourRequests": "Дархостҳои нави хатсайр",
       "newToday": "Бақайдгириҳои нави имрӯз",
       "tourBookings": "Бақайдгириҳои сафар",
       "stayBookings": "Бақайдгириҳои меҳмонхона",
