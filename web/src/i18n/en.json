@@ -139,6 +139,25 @@
     "cancellation": "Cancellation policy",
     "contacts": "Contacts"
   },
+  "publicInfo": {
+    "aboutTitle": "About us and contacts",
+    "aboutLead": "Trips across Tajikistan and beyond: tours, weekend departures, and guesthouses in one place.",
+    "travelTitle": "Find your trip",
+    "travelText": "Choose a tour or guesthouse, check the dates and price in somoni, then book. The terms and final amount are shown before confirmation.",
+    "viewTours": "Explore tours",
+    "contactsTitle": "Contact the agency",
+    "call": "Call",
+    "writeWhatsApp": "Message on WhatsApp",
+    "loading": "Loading contacts…",
+    "contactsPending": "The agency has not published contact details yet.",
+    "termsTitle": "Booking and cancellation",
+    "termsLead": "Before confirming a booking, check the price, payment deadline, and cancellation terms for your trip.",
+    "bookingTitle": "Paying for a booking",
+    "bookingText": "Payments are accepted only in somoni. Prices in other currencies are estimates. Your checkout and booking show the exact prepayment and its deadline.",
+    "cancelTitle": "Cancelling a booking",
+    "cancelText": "The penalty depends on the trip type, start date, and booking status. Your booking shows the penalty and possible refund before you confirm cancellation. The server calculates the final amount.",
+    "helpText": "For help, see"
+  },
   "errors": {
     "generic": "Something went wrong, please try again",
     "retry": "Retry",

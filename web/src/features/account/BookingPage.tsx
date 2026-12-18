@@ -8,6 +8,7 @@ import { cancelBooking, updateTourists, useBooking, type Booking, type CancelRes
 import { queryClient } from '@/api/queryClient';
 import { useTour } from '@/api/tours';
 import { ErrorState } from '@/components/ErrorState';
+import { AgencyContactLinks } from '@/components/AgencyContactLinks';
 import { useMoney } from '@/components/Money';
 import { StatusBadge, type BookingStatus } from '@/components/StatusBadge';
 import { Button, ButtonLink } from '@/components/ui/Button';
@@ -91,6 +92,8 @@ function BookingView({ booking: b }: { booking: Booking }) {
           {b.destinationName} · {day(b.startDate!)} — {day(b.endDate!)}
         </p>
       </header>
+
+      <AgencyContactLinks />
 
       {cancelled ? (
         <div

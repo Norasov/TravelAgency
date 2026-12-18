@@ -2,6 +2,7 @@ import { Mountain } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { usePrefs, type Language } from '@/lib/prefs';
+import { usePublicSettings } from '@/api/settings';
 
 const linkClass = 'flex min-h-[44px] items-center rounded-sm transition-colors duration-state-change hover:text-sky-accent';
 
@@ -9,6 +10,7 @@ const linkClass = 'flex min-h-[44px] items-center rounded-sm transition-colors d
 export function Footer() {
   const { t } = useTranslation();
   const { language, setLanguage } = usePrefs();
+  const { data: contact } = usePublicSettings();
   const otherLanguages = (['tg', 'ru', 'en'] as Language[]).filter((l) => l !== language);
   return (
     <footer className="border-t border-white/15 bg-lapis py-10 text-on-lapis">
@@ -17,7 +19,7 @@ export function Footer() {
           <Mountain className="size-6 text-sky-accent" strokeWidth={2} aria-hidden />
           <div className="flex flex-col">
             <span className="font-title text-title-md text-on-lapis">{t('brand.country')}</span>
-            <span className="font-body text-body-sm text-ice-blue">{t('brand.address')}</span>
+            {contact?.address ? <span className="font-body text-body-sm text-ice-blue">{contact.address}</span> : null}
           </div>
         </div>
         <div className="flex items-center gap-6">

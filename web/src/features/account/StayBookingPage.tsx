@@ -6,6 +6,7 @@ import { ApiError } from '@/api/client';
 import type { CancelResult } from '@/api/bookings';
 import { cancelStayBooking, useStayBooking, type StayBooking } from '@/api/stays';
 import { ErrorState } from '@/components/ErrorState';
+import { AgencyContactLinks } from '@/components/AgencyContactLinks';
 import { useMoney } from '@/components/Money';
 import { StatusBadge, type BookingStatus } from '@/components/StatusBadge';
 import { Button, ButtonLink } from '@/components/ui/Button';
@@ -74,6 +75,8 @@ function View({ booking: b }: { booking: StayBooking }) {
           {[b.address, `${day(b.checkIn!)} — ${day(b.checkOut!)}`].filter(Boolean).join(' · ')}
         </p>
       </header>
+
+      <AgencyContactLinks />
 
       {cancelled ? (
         <div role="status" className="flex items-start gap-3 rounded-field border border-sky-accent/60 bg-sky-accent/10 p-4 font-body text-body-md">

@@ -4,7 +4,9 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { HomePage } from '@/features/home/HomePage';
 import { NotFoundPage, SoonPage } from '@/features/common/pages';
 
-const soonPublic = ['about', 'terms'];
+const publicInfo = (name: 'AboutPage' | 'TermsPage') => ({
+  lazy: async () => ({ Component: (await import('@/features/common/PublicInfoPages'))[name] }),
+});
 
 // Страницы каталога грузятся отдельно: на главной их код не нужен (ТЗ 8.2 — публичный JS до 200 КБ).
 const tourPages = {
@@ -151,7 +153,8 @@ export const router = createBrowserRouter([
       { path: 'stays/:id', ...booking('stay') },
       { path: 'book/tour/:departureId', ...booking('book') },
       { path: 'book/stay/:roomId', ...booking('bookStay') },
-      ...soonPublic.map((path) => ({ path, element: <SoonPage /> })),
+      { path: 'about', ...publicInfo('AboutPage') },
+      { path: 'terms', ...publicInfo('TermsPage') },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
