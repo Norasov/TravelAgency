@@ -44,7 +44,17 @@ const PAGES = [
   '/book/tour/50000000-0000-0000-0000-000000000001?tour=40000000-0000-0000-0000-000000000001&adults=2&children=1&step=2',
   '/staff',
   '/staff/clients',
+  '/staff/clients/:client',
   '/staff/bookings',
+  // Список и карточка брони рядом, форма оплаты.
+  '/staff/bookings/:tourBooking',
+  '/staff/bookings/new?client=:client&tour=40000000-0000-0000-0000-000000000001&step=2',
+  '/staff/stay-bookings/:stayBooking',
+  '/staff/tours',
+  '/staff/tours/40000000-0000-0000-0000-000000000001',
+  '/staff/departures?days=30',
+  '/staff/debtors',
+  '/staff/stay-occupancy',
   '/admin/users',
   '/partner',
   '/partner/payouts',
@@ -108,8 +118,10 @@ for (const width of WIDTHS) {
     const tourBooking = (await (await page.request.get('/api/v1/bookings/my', auth)).json()).data[0].id as string;
     const stayBooking = (await (await page.request.get('/api/v1/guesthouse-bookings/my', auth)).json()).data[0].id as string;
     const room = (await (await page.request.get('/api/v1/guesthouses/90000000-0000-0000-0000-000000000001')).json()).data.rooms[1].id as string;
+    const staffAuth = { headers: { Authorization: `Bearer ${(await loginResult(page.request, DEMO.manager)).token}` } };
+    const client = (await (await page.request.get('/api/v1/clients', staffAuth)).json()).data[0].id as string;
     const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
-    const values: Record<string, string> = { first: firstDestination, tourBooking, stayBooking, room, checkIn: day(30), checkOut: day(33) };
+    const values: Record<string, string> = { first: firstDestination, client, tourBooking, stayBooking, room, checkIn: day(30), checkOut: day(33) };
 
     for (const template of PAGES) {
       const url = template.replace(/:(first|tourBooking|stayBooking|room|checkIn|checkOut)\b/g, (_, k: string) => values[k]);

@@ -14,10 +14,12 @@ interface Props {
   onChange: (patch: Partial<TouristDraft>) => void;
   /** «Я тоже еду» — у первого взрослого. */
   onMe?: () => void;
+  /** Подпись кнопки быстрого заполнения: у менеджера — «Заполнить из карточки клиента». */
+  meLabel?: string;
 }
 
 /** Один турист: ФИО, дата рождения и, если вносятся сейчас, паспорт (ФФ-2.1). */
-export function TouristFields({ index, category, value, errors = {}, passports, minExpiry, onChange, onMe }: Props) {
+export function TouristFields({ index, category, value, errors = {}, passports, minExpiry, onChange, onMe, meLabel }: Props) {
   const { t } = useTranslation();
   const err = (key?: string) => (key ? t(key) : undefined);
   const titleId = `tourist-${index}`;
@@ -36,7 +38,7 @@ export function TouristFields({ index, category, value, errors = {}, passports, 
             className="flex min-h-[44px] items-center gap-2 rounded-field border border-white/25 px-4 font-label text-label-md hover:bg-white/10"
           >
             <UserCheck className="size-[18px] text-ice-blue" strokeWidth={1.75} aria-hidden />
-            {t('booking.me')}
+            {meLabel ?? t('booking.me')}
           </button>
         ) : null}
       </div>

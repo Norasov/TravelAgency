@@ -53,6 +53,33 @@ const booking = (name: keyof typeof bookingPages) => ({
   },
 });
 
+// Панель менеджера: свои тексты (staff) и тексты брони, калькулятора и домов, которые она переиспользует.
+const staffPages = {
+  desk: async () => (await import('@/features/staff/DeskPage')).DeskPage,
+  clients: async () => (await import('@/features/staff/ClientsPage')).ClientsPage,
+  client: async () => (await import('@/features/staff/ClientsPage')).ClientPage,
+  tours: async () => (await import('@/features/staff/ToursPages')).ToursPage,
+  tour: async () => (await import('@/features/staff/ToursPages')).TourEditorPage,
+  departures: async () => (await import('@/features/staff/ReportsPages')).DeparturesPage,
+  debtors: async () => (await import('@/features/staff/ReportsPages')).DebtorsPage,
+  stayOccupancy: async () => (await import('@/features/staff/ReportsPages')).StayOccupancyPage,
+  newBooking: async () => (await import('@/features/staff/NewBookingPage')).NewBookingPage,
+  bookings: async () => {
+    const { BookingsPage } = await import('@/features/staff/BookingsPage');
+    return () => <BookingsPage kind="tour" />;
+  },
+  stayBookings: async () => {
+    const { BookingsPage } = await import('@/features/staff/BookingsPage');
+    return () => <BookingsPage kind="stay" />;
+  },
+};
+const staff = (name: keyof typeof staffPages) => ({
+  lazy: async () => {
+    const [Component] = await Promise.all([staffPages[name](), loadSection('staff'), loadSection('booking'), loadSection('tours'), loadSection('stays')]);
+    return { Component };
+  },
+});
+
 // Кабинеты грузятся отдельно и только тем, кто в них заходит: турист их код не скачивает (ТЗ 8.2).
 const cabinet = (name: 'AccountLayout' | 'StaffLayout' | 'PartnerLayout', pages: RouteObject[] = []) => ({
   lazy: async () => {
@@ -99,7 +126,24 @@ export const router = createBrowserRouter([
       { path: 'profile', ...auth('profile') },
     ]),
   },
-  { path: 'staff', ...cabinet('StaffLayout') },
+  {
+    path: 'staff',
+    ...cabinet('StaffLayout', [
+      { index: true, ...staff('desk') },
+      { path: 'clients', ...staff('clients') },
+      { path: 'clients/:id', ...staff('client') },
+      { path: 'tours', ...staff('tours') },
+      { path: 'tours/:id', ...staff('tour') },
+      { path: 'departures', ...staff('departures') },
+      { path: 'bookings', ...staff('bookings') },
+      { path: 'bookings/new', ...staff('newBooking') },
+      { path: 'bookings/:id', ...staff('bookings') },
+      { path: 'stay-bookings', ...staff('stayBookings') },
+      { path: 'stay-bookings/:id', ...staff('stayBookings') },
+      { path: 'debtors', ...staff('debtors') },
+      { path: 'stay-occupancy', ...staff('stayOccupancy') },
+    ]),
+  },
   { path: 'admin', ...cabinet('StaffLayout') },
   { path: 'partner', ...cabinet('PartnerLayout') },
 ]);

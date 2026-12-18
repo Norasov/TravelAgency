@@ -7,13 +7,16 @@
     "profile": "Профиль",
     "desk": "Рабочий стол",
     "clients": "Клиенты",
-    "tours": "Туры и выезды",
+    "tours": "Туры",
     "staffBookings": "Брони",
     "debtors": "Должники",
     "partnerHome": "Главная",
     "partnerStays": "Гостевые дома",
     "payouts": "Выплаты",
-    "admin": "Администрирование"
+    "admin": "Администрирование",
+    "departures": "Выезды и загрузка",
+    "stayBookings": "Брони домов",
+    "stayOccupancy": "Загрузка домов"
   },
   "status": {
     "New": "Ждёт предоплату",

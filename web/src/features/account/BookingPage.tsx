@@ -242,10 +242,11 @@ function Money({ label, value, strong, testId }: { label: string; value: string;
 }
 
 /** Туристы: смотреть всегда, исправлять — до полной оплаты (ФФ-2.5). */
-function TouristsSection({ booking: b }: { booking: Booking }) {
+/** Туристы брони; staff — менеджер правит и в статусе «Оплачена» (DECISIONS 121), onEditing — открыта ли форма. */
+export function TouristsSection({ booking: b, staff, onEditing }: { booking: Booking; staff?: boolean; onEditing?: (editing: boolean) => void }) {
   const { t } = useTranslation();
   const language = usePrefs((s) => s.language);
-  const editable = b.status === 'New' || b.status === 'Confirmed';
+  const editable = b.status === 'New' || b.status === 'Confirmed' || (staff && b.status === 'Paid');
   const counts = { adults: b.adultsCount ?? 0, children: b.childrenCount ?? 0, infants: b.infantsCount ?? 0 };
   const size = counts.adults + counts.children + counts.infants;
   const initial = (): TouristDraft[] => {
@@ -258,7 +259,11 @@ function TouristsSection({ booking: b }: { booking: Booking }) {
     }));
     return [...list, ...Array.from({ length: Math.max(0, size - list.length) }, emptyTourist)].slice(0, size);
   };
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditingState] = useState(false);
+  const setEditing = (v: boolean) => {
+    setEditingState(v);
+    onEditing?.(v);
+  };
   const [list, setList] = useState<TouristDraft[]>(initial);
   const [showErrors, setShowErrors] = useState(false);
   const check = validateTourists(list, counts, b.startDate!, b.endDate!, true);

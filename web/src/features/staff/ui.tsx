@@ -1,0 +1,236 @@
+import { createContext, forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { ArrowDown, ArrowUp, ArrowUpDown, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useBlocker, useSearchParams } from 'react-router';
+import { ApiError } from '@/api/client';
+import { Button } from '@/components/ui/Button';
+import { FieldError, fieldShellClass } from '@/components/ui/Field';
+import { cn } from '@/lib/cn';
+
+/** Общие детали панели менеджера: тёмные поверхности dark-*, таблицы на #0E2238 с разделителями #2C4259 (ТЗ 11.4). */
+
+export function PageHead({ title, lead, actions }: { title: string; lead?: ReactNode; actions?: ReactNode }) {
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex min-w-0 flex-col gap-1">
+        <h1 className="font-headline text-headline-md uppercase">{title}</h1>
+        {lead ? <p className="font-body text-body-md text-dark-on-surface-variant">{lead}</p> : null}
+      </div>
+      {actions ? <div className="flex flex-wrap items-center gap-3">{actions}</div> : null}
+    </header>
+  );
+}
+
+export const panel = 'flex flex-col gap-4 rounded-pill border border-dark-outline-variant bg-dark-surface-container-low p-6';
+
+export function Panel({ title, children, className, actions }: { title?: string; children: ReactNode; className?: string; actions?: ReactNode }) {
+  return (
+    <section className={cn(panel, className)} aria-label={title}>
+      {title || actions ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {title ? <h2 className="font-title text-title-lg">{title}</h2> : <span />}
+          {actions}
+        </div>
+      ) : null}
+      {children}
+    </section>
+  );
+}
+
+export const table = 'w-full border-collapse bg-dark-surface-container-low font-body text-body-md';
+export const th = 'border-b border-dark-outline-variant px-4 py-3 text-left font-label text-label-md font-normal text-dark-on-surface-variant whitespace-nowrap';
+export const td = 'border-b border-dark-outline-variant px-4 py-3 align-middle';
+export const rowHover = 'cursor-pointer transition-colors duration-state-change hover:bg-dark-surface-container';
+
+/** Заголовок колонки с сортировкой: aria-sort говорит программе чтения, как отсортировано. */
+export function SortTh({ label, field, sortBy, desc, onSort, className }: { label: string; field: string; sortBy?: string; desc?: boolean; onSort: (field: string, desc: boolean) => void; className?: string }) {
+  const active = sortBy === field;
+  const Icon = active ? (desc ? ArrowDown : ArrowUp) : ArrowUpDown;
+  return (
+    <th scope="col" className={cn(th, className)} aria-sort={active ? (desc ? 'descending' : 'ascending') : 'none'}>
+      <button type="button" className="inline-flex items-center gap-1.5 hover:text-sky-accent" onClick={() => onSort(field, active ? !desc : true)}>
+        {label}
+        <Icon className={cn('size-4', !active && 'opacity-50')} aria-hidden />
+      </button>
+    </th>
+  );
+}
+
+/** Строки-заглушки той же формы, пока список грузится (ТЗ 6.4). */
+export function SkeletonRows({ cols, rows = 6 }: { cols: number; rows?: number }) {
+  return Array.from({ length: rows }, (_, i) => (
+    <tr key={i} aria-hidden>
+      {Array.from({ length: cols }, (_, j) => (
+        <td key={j} className={td}>
+          <span className="block h-4 animate-pulse rounded bg-dark-surface-container-high" />
+        </td>
+      ))}
+    </tr>
+  ));
+}
+
+/** «/» ставит курсор в поиск (ТЗ 3.2), если человек сейчас не печатает в другом поле. */
+export function useSlashFocus(ref: RefObject<HTMLInputElement | null>) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (e.key !== '/' || target.closest('input, textarea, select, [contenteditable]')) return;
+      e.preventDefault();
+      ref.current?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [ref]);
+}
+
+export interface DialogHandle {
+  open: () => void;
+  close: () => void;
+}
+
+/** Окно по центру с затемнением (ТЗ 3.1); Esc закрывает его — это умеет сам <dialog>. */
+export const Dialog = forwardRef<DialogHandle, { title: string; children: ReactNode; wide?: boolean; onClose?: () => void }>(function Dialog(
+  { title, children, wide, onClose },
+  handle,
+) {
+  const { t } = useTranslation();
+  const ref = useRef<HTMLDialogElement>(null);
+  useImperativeHandle(handle, () => ({ open: () => ref.current?.showModal(), close: () => ref.current?.close() }), []);
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onClose={onClose}
+      className={cn(
+        'm-auto max-h-[calc(100vh-48px)] rounded-pill border border-dark-outline-variant bg-dark-surface-container-high p-0 text-dark-on-surface backdrop:bg-black/60',
+        wide ? 'w-[min(840px,calc(100vw-48px))]' : 'w-[min(600px,calc(100vw-48px))]',
+      )}
+    >
+      <div className="flex flex-col gap-4 p-6">
+        <div className="flex items-start justify-between gap-4">
+          <h2 className="font-headline text-headline-sm uppercase">{title}</h2>
+          <button type="button" aria-label={t('staff.close')} className="flex size-11 shrink-0 items-center justify-center rounded-field hover:bg-white/10" onClick={() => ref.current?.close()}>
+            <X className="size-5" aria-hidden />
+          </button>
+        </div>
+        {children}
+      </div>
+    </dialog>
+  );
+});
+
+export function TextArea({ label, value, onChange, error, rows = 3, maxLength = 1000, required, id }: { label: string; value: string; onChange: (v: string) => void; error?: string; rows?: number; maxLength?: number; required?: boolean; id: string }) {
+  return (
+    <label className="flex flex-col gap-1" htmlFor={id}>
+      <span className="font-label text-label-md text-dark-on-surface-variant">{label}</span>
+      <textarea
+        id={id}
+        value={value}
+        rows={rows}
+        maxLength={maxLength}
+        required={required}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        onChange={(e) => onChange(e.target.value)}
+        className={cn(fieldShellClass(Boolean(error), 'h-auto py-3'), 'w-full resize-y font-body text-body-md text-on-lapis outline-none')}
+      />
+      <FieldError id={`${id}-error`} message={error} />
+    </label>
+  );
+}
+
+/** Ошибка записи: текст сервера и список errors, при сбое сети — общий текст (ТЗ 6.3). */
+export function SaveError({ error }: { error: unknown }) {
+  const { t } = useTranslation();
+  if (!error) return null;
+  const known = error instanceof ApiError && !error.isNetwork && error.status < 500 ? error : null;
+  return (
+    <div role="alert" className="rounded-field border border-dashed border-ice-blue/60 bg-white/5 p-4 font-body text-body-md">
+      <p>{known ? known.message : t(error instanceof ApiError && error.isNetwork ? 'errors.network' : 'errors.generic')}</p>
+      {known?.errors.length ? (
+        <ul className="mt-1 list-disc pl-5">
+          {known.errors.map((e) => (
+            <li key={e}>{e}</li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+/** Пустой список объясняет, что делать (ТЗ 6.4). */
+export function Empty({ children }: { children: ReactNode }) {
+  return <p className="rounded-lg border border-dashed border-dark-outline-variant p-8 text-center font-body text-body-lg text-dark-on-surface-variant">{children}</p>;
+}
+
+/** Фильтры, сортировка и страница — в адресе (ТЗ 3.2): «Назад» возвращает к тому же списку. Любое изменение фильтра сбрасывает страницу. */
+export function useUrlState() {
+  const [params, setParams] = useSearchParams();
+  const get = (key: string) => params.get(key) ?? undefined;
+  const set = (patch: Record<string, string | number | boolean | undefined>) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (!('page' in patch)) next.delete('page');
+        for (const [k, v] of Object.entries(patch)) {
+          if (v === undefined || v === '' || v === false) next.delete(k);
+          else next.set(k, String(v));
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  return { params, get, set, page: Math.max(1, Number(params.get('page')) || 1) };
+}
+
+/** Несохранённые формы страницы: пока хоть одна открыта, уход на другую бронь спрашивает подтверждение (чек-лист 10.3). */
+const DirtyContext = createContext<(key: string, dirty: boolean) => void>(() => undefined);
+
+export function useReportDirty(key: string, dirty: boolean) {
+  const report = useContext(DirtyContext);
+  useEffect(() => {
+    report(key, dirty);
+    return () => report(key, false);
+  }, [report, key, dirty]);
+}
+
+export function LeaveGuard({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  const [dirty, setDirty] = useState<Set<string>>(() => new Set());
+  const report = useCallback((key: string, value: boolean) => {
+    setDirty((prev) => {
+      if (prev.has(key) === value) return prev;
+      const next = new Set(prev);
+      if (value) next.add(key);
+      else next.delete(key);
+      return next;
+    });
+  }, []);
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty.size > 0 && currentLocation.pathname !== nextLocation.pathname);
+  const dialog = useRef<DialogHandle>(null);
+  useEffect(() => {
+    if (blocker.state === 'blocked') dialog.current?.open();
+  }, [blocker.state]);
+  return (
+    <DirtyContext.Provider value={report}>
+      {children}
+      <Dialog ref={dialog} title={t('staff.leaveTitle')} onClose={() => blocker.state === 'blocked' && blocker.reset()}>
+        <p className="font-body text-body-lg text-dark-on-surface-variant">{t('staff.leaveText')}</p>
+        <div className="flex flex-wrap justify-end gap-3">
+          <Button variant="secondary" onClick={() => dialog.current?.close()}>
+            {t('staff.stay')}
+          </Button>
+          <Button
+            onClick={() => {
+              setDirty(new Set());
+              if (blocker.state === 'blocked') blocker.proceed();
+              dialog.current?.close();
+            }}
+          >
+            {t('staff.leave')}
+          </Button>
+        </div>
+      </Dialog>
+    </DirtyContext.Provider>
+  );
+}

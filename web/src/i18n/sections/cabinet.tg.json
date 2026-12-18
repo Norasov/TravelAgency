@@ -7,13 +7,16 @@
     "profile": "Профил",
     "desk": "Мизи корӣ",
     "clients": "Мизоҷон",
-    "tours": "Сайёҳатҳо ва баромадҳо",
+    "tours": "Турҳо",
     "staffBookings": "Фармоишҳо",
     "debtors": "Қарздорон",
     "partnerHome": "Асосӣ",
     "partnerStays": "Хонаҳои меҳмонӣ",
     "payouts": "Пардохтҳо",
-    "admin": "Маъмурият"
+    "admin": "Маъмурият",
+    "departures": "Сафарҳо ва пуршавӣ",
+    "stayBookings": "Бақайдгирии хонаҳо",
+    "stayOccupancy": "Пуршавии хонаҳо"
   },
   "status": {
     "New": "Пешпардохтро интизор аст",

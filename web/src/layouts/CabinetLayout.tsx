@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import {
   BadgeDollarSign,
   BedDouble,
+  BusFront,
+  ChartColumn,
   CalendarCheck,
   Home,
   LayoutDashboard,
@@ -19,12 +21,15 @@ import { ErrorState } from '@/components/ErrorState';
 import { useToken } from '@/lib/token';
 import { Header } from '@/components/layout/Header';
 import { cn } from '@/lib/cn';
+import { Toaster } from '@/components/Toast';
 
 interface MenuItem {
   to: string;
   label: string;
   icon: ReactNode;
   end?: boolean;
+  /** Пункт только для этих ролей (администрирование — только Admin). */
+  roles?: Role[];
 }
 
 /**
@@ -57,7 +62,9 @@ function Guard({ roles }: { roles: Role[] }) {
 /**
  * Кабинеты на тёмных поверхностях dark-* (ТЗ 11.4): шапка сайта сверху, левое меню 240 px с иконками и подписями.
  */
-function CabinetShell({ title, items, roles }: { title: string; items: MenuItem[]; roles: Role[] }) {
+function CabinetShell({ title, items, roles, toasts }: { title: string; items: MenuItem[]; roles: Role[]; toasts?: boolean }) {
+  const me = useMe();
+  const visible = items.filter((item) => !item.roles || item.roles.some((r) => me.data?.roles.includes(r)));
   return (
     <div className="flex min-h-screen flex-col bg-dark-background text-dark-on-background">
       <Header />
@@ -65,7 +72,7 @@ function CabinetShell({ title, items, roles }: { title: string; items: MenuItem[
         <nav aria-label={title} className="w-56 shrink-0 xl:w-60">
           <p className="mb-3 px-3 font-label text-label-sm uppercase tracking-wider text-dark-on-surface-variant">{title}</p>
           <ul className="flex flex-col gap-1">
-            {items.map((item) => (
+            {visible.map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
@@ -91,6 +98,8 @@ function CabinetShell({ title, items, roles }: { title: string; items: MenuItem[
           <Guard roles={roles} />
         </main>
       </div>
+      {/* Всплывающие подтверждения — только в панели сотрудника; в кабинете клиента сообщения стоят рядом с формой. */}
+      {toasts ? <Toaster /> : null}
       <ScrollRestoration />
     </div>
   );
@@ -115,14 +124,18 @@ export function StaffLayout() {
   return (
     <CabinetShell
       roles={['Admin', 'Manager']}
+      toasts
       title={t('layout.staff')}
       items={[
         { to: '/staff', label: t('layout.desk'), icon: <LayoutDashboard strokeWidth={1.75} />, end: true },
-        { to: '/staff/clients', label: t('layout.clients'), icon: <Users strokeWidth={1.75} /> },
-        { to: '/staff/tours', label: t('layout.tours'), icon: <Map strokeWidth={1.75} /> },
         { to: '/staff/bookings', label: t('layout.staffBookings'), icon: <CalendarCheck strokeWidth={1.75} /> },
+        { to: '/staff/stay-bookings', label: t('layout.stayBookings'), icon: <BedDouble strokeWidth={1.75} /> },
+        { to: '/staff/clients', label: t('layout.clients'), icon: <Users strokeWidth={1.75} /> },
         { to: '/staff/debtors', label: t('layout.debtors'), icon: <Wallet strokeWidth={1.75} /> },
-        { to: '/admin/users', label: t('layout.admin'), icon: <ShieldCheck strokeWidth={1.75} /> },
+        { to: '/staff/tours', label: t('layout.tours'), icon: <Map strokeWidth={1.75} /> },
+        { to: '/staff/departures', label: t('layout.departures'), icon: <BusFront strokeWidth={1.75} /> },
+        { to: '/staff/stay-occupancy', label: t('layout.stayOccupancy'), icon: <ChartColumn strokeWidth={1.75} /> },
+        { to: '/admin/users', label: t('layout.admin'), icon: <ShieldCheck strokeWidth={1.75} />, roles: ['Admin'] },
       ]}
     />
   );

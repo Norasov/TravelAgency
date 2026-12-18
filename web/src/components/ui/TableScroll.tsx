@@ -11,7 +11,7 @@ export function TableScroll({ label, className, children }: { label: string; cla
       role="region"
       aria-label={label}
       tabIndex={0}
-      className={cn('max-w-full overflow-x-auto rounded-lg border border-dark-outline-variant', className)}
+      className={cn('relative max-w-full overflow-x-auto rounded-lg border border-dark-outline-variant', className)}
     >
       {children}
     </div>

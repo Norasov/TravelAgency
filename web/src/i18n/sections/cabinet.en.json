@@ -7,13 +7,16 @@
     "profile": "Profile",
     "desk": "Desk",
     "clients": "Clients",
-    "tours": "Tours and departures",
+    "tours": "Tours",
     "staffBookings": "Bookings",
     "debtors": "Debtors",
     "partnerHome": "Home",
     "partnerStays": "Guesthouses",
     "payouts": "Payouts",
-    "admin": "Administration"
+    "admin": "Administration",
+    "departures": "Departures and load",
+    "stayBookings": "Guesthouse bookings",
+    "stayOccupancy": "Guesthouse occupancy"
   },
   "status": {
     "New": "Awaiting deposit",
