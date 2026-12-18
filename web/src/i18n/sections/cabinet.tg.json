@@ -16,7 +16,14 @@
     "admin": "Маъмурият",
     "departures": "Сафарҳо ва пуршавӣ",
     "stayBookings": "Бақайдгирии хонаҳо",
-    "stayOccupancy": "Пуршавии хонаҳо"
+    "stayOccupancy": "Пуршавии хонаҳо",
+    "users": "Корбарон",
+    "partners": "Шарикон",
+    "moderation": "Модератсия",
+    "dictionaries": "Маълумотномаҳо",
+    "currencies": "Асъор ва қурбҳо",
+    "reports": "Ҳисоботҳо",
+    "adminPayouts": "Пардохт ба шарикон"
   },
   "status": {
     "New": "Пешпардохтро интизор аст",

@@ -6,6 +6,11 @@ export function formatNumber(value: number, lang: Language): string {
   return new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'ru-RU', { maximumFractionDigits: 0 }).format(Math.round(value));
 }
 
+/** Число с дробной частью (курс, комиссия, коэффициент): «12,5» для ru и tg, «12.5» для en; лишние нули не пишутся. */
+export function formatDecimal(value: number, lang: Language, digits = 2): string {
+  return new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'ru-RU', { maximumFractionDigits: digits }).format(value);
+}
+
 /** Короткая сумма в сомони для таблиц (ТЗ 6.1): «1 215 сом.» для ru и tg, «TJS 1,215» для en. */
 export function formatSomoni(value: number, lang: Language): string {
   const n = formatNumber(value, lang);

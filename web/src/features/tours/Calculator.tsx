@@ -10,7 +10,7 @@ import { ApproxPriceTag, useMoney } from '@/components/Money';
 import { ApiError } from '@/api/client';
 import type { TourDetails } from '@/api/catalog';
 import { useExtraServices, useMealPlans, usePriceCalculation, useRoomTypes, type Departure } from '@/api/tours';
-import { formatDay, formatNumber, parseDateOnly } from '@/lib/format';
+import { formatDay, formatDecimal, formatNumber, parseDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 import { useToken } from '@/lib/token';
 import { cn } from '@/lib/cn';
@@ -54,10 +54,6 @@ export function calcInput(state: CalcState, hasHotel: boolean) {
 }
 
 /** Число в разбивке: «1,15», «2,7» — запятая для ru и tg, точка для en. */
-function factor(value: number, lang: string) {
-  return new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'ru-RU', { maximumFractionDigits: 2 }).format(value);
-}
-
 function Line({ label, hint, amount, muted, negative }: { label: string; hint?: string; amount: string; muted?: boolean; negative?: boolean }) {
   return (
     <div className={cn('flex items-start justify-between gap-4 py-1.5', muted && 'text-light-on-surface-variant')}>
@@ -123,10 +119,10 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
       ? [
           result.basePriceCurrency === 'TJS'
             ? formatNumber(result.basePriceOriginal ?? 0, language)
-            : `${formatNumber(result.basePriceOriginal ?? 0, language)} ${result.basePriceCurrency} × ${factor(result.exchangeRate ?? 1, language)}`,
-          factor(departure.seasonCoefficient ?? 1, language),
-          room ? factor(room.priceCoefficient ?? 1, language) : null,
-          factor(persons, language),
+            : `${formatNumber(result.basePriceOriginal ?? 0, language)} ${result.basePriceCurrency} × ${formatDecimal(result.exchangeRate ?? 1, language)}`,
+          formatDecimal(departure.seasonCoefficient ?? 1, language),
+          room ? formatDecimal(room.priceCoefficient ?? 1, language) : null,
+          formatDecimal(persons, language),
         ]
           .filter(Boolean)
           .join(' × ')
@@ -174,7 +170,7 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
                     <input type="radio" name="room" className="accent-lake" checked={state.roomTypeId === r.id} onChange={() => onChange({ roomTypeId: r.id })} />
                     <span className="truncate font-label text-label-md">{r.name}</span>
                   </span>
-                  <span className="shrink-0 font-body text-body-sm text-light-on-surface-variant tabular-nums">{t('calc.coefficient', { value: factor(r.priceCoefficient ?? 1, language) })}</span>
+                  <span className="shrink-0 font-body text-body-sm text-light-on-surface-variant tabular-nums">{t('calc.coefficient', { value: formatDecimal(r.priceCoefficient ?? 1, language) })}</span>
                 </label>
               ))}
           </div>
@@ -243,12 +239,12 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
           <div className={cn('transition-opacity', calc.isFetching && 'opacity-60')}>
             <h3 className="mb-1 font-label text-label-md text-light-on-surface-variant">{t('calc.breakdown')}</h3>
             <dl className="divide-y divide-light-outline-variant/60">
-              <Line label={t('calc.persons')} hint={t('calc.personsHint')} amount={factor(persons, language)} />
+              <Line label={t('calc.persons')} hint={t('calc.personsHint')} amount={formatDecimal(persons, language)} />
               <Line label={hasHotel ? t('calc.base') : t('calc.baseDomestic')} hint={baseHint} amount={money.short(result.baseAmount ?? 0)} />
               {result.mealAmount ? (
                 <Line
                   label={t('calc.mealLine')}
-                  hint={meal ? `${formatNumber(meal.pricePerNight ?? 0, language)} × ${result.nights} × ${factor(persons, language)}` : undefined}
+                  hint={meal ? `${formatNumber(meal.pricePerNight ?? 0, language)} × ${result.nights} × ${formatDecimal(persons, language)}` : undefined}
                   amount={money.short(result.mealAmount)}
                 />
               ) : null}
@@ -259,7 +255,7 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
               {result.discounts?.map((d) => (
                 <Line
                   key={d.code}
-                  label={`${t(`calc.${d.code}`, { defaultValue: d.name })} · ${factor(d.percent ?? 0, language)} %`}
+                  label={`${t(`calc.${d.code}`, { defaultValue: d.name })} · ${formatDecimal(d.percent ?? 0, language)} %`}
                   hint={d.applied ? undefined : t('calc.notApplied')}
                   // Сумму скидки даёт сервер; если сработала одна скидка, она стоит в её строке.
                   amount={d.applied ? (appliedCount === 1 ? `−${money.short(result.discountAmount ?? 0)}` : '✓') : '—'}
@@ -268,7 +264,7 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
                 />
               ))}
               {appliedCount > 1 ? (
-                <Line label={`${t('calc.discount')} · ${factor(result.discountPercent ?? 0, language)} %`} amount={`−${money.short(result.discountAmount ?? 0)}`} negative />
+                <Line label={`${t('calc.discount')} · ${formatDecimal(result.discountPercent ?? 0, language)} %`} amount={`−${money.short(result.discountAmount ?? 0)}`} negative />
               ) : null}
             </dl>
             <div className="mt-3 flex items-end justify-between gap-4 border-t border-light-outline-variant pt-3">
@@ -281,7 +277,7 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
               </span>
             </div>
             <div className="mt-2 flex items-center justify-between gap-4 font-body text-body-md">
-              <span>{t('calc.prepayment', { percent: factor(result.prepaymentPercent ?? 30, language) })}</span>
+              <span>{t('calc.prepayment', { percent: formatDecimal(result.prepaymentPercent ?? 30, language) })}</span>
               <span className="tabular-nums" data-testid="calc-prepayment">
                 {money.short(result.prepayment ?? 0)}
               </span>

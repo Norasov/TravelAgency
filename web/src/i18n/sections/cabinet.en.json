@@ -16,7 +16,14 @@
     "admin": "Administration",
     "departures": "Departures and load",
     "stayBookings": "Guesthouse bookings",
-    "stayOccupancy": "Guesthouse occupancy"
+    "stayOccupancy": "Guesthouse occupancy",
+    "users": "Users",
+    "partners": "Partners",
+    "moderation": "Moderation",
+    "dictionaries": "Dictionaries",
+    "currencies": "Currencies",
+    "reports": "Reports",
+    "adminPayouts": "Partner payouts"
   },
   "status": {
     "New": "Awaiting deposit",

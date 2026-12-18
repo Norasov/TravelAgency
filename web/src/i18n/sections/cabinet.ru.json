@@ -16,7 +16,14 @@
     "admin": "Администрирование",
     "departures": "Выезды и загрузка",
     "stayBookings": "Брони домов",
-    "stayOccupancy": "Загрузка домов"
+    "stayOccupancy": "Загрузка домов",
+    "users": "Пользователи",
+    "partners": "Партнёры",
+    "moderation": "Модерация",
+    "dictionaries": "Справочники",
+    "currencies": "Валюты и курсы",
+    "reports": "Отчёты",
+    "adminPayouts": "Выплаты партнёрам"
   },
   "status": {
     "New": "Ждёт предоплату",

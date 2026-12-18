@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
-import { BusFront, CalendarPlus, Hourglass, Plus, Wallet } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AlertTriangle, BusFront, CalendarPlus, Hourglass, Plus, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { isStale, useRates } from '@/api/admin';
+import { useMe } from '@/api/auth';
 import { useDebtors, useOccupancy, useStaffBookings, useStaffStayBookings } from '@/api/staff';
 import { ErrorState } from '@/components/ErrorState';
 import { useMoney } from '@/components/Money';
@@ -55,6 +57,7 @@ export function DeskPage() {
           </ButtonLink>
         }
       />
+      <StaleRates />
       <ul className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Counter to="/staff/bookings?status=New" icon={<CalendarPlus />} label={t('staff.desk.newToday')} value={newToday?.length} />
         <Counter
@@ -126,5 +129,26 @@ export function DeskPage() {
         </Panel>
       </div>
     </div>
+  );
+}
+
+/** Курс старше 48 часов виден и на рабочем столе (ФФ-5.4): менеджер предупреждён, администратор сразу идёт его обновить. */
+function StaleRates() {
+  const { t } = useTranslation();
+  const me = useMe();
+  const rates = useRates();
+  const [now] = useState(() => Date.now());
+  const stale = rates.data?.filter((c) => isStale(c, now)) ?? [];
+  if (!stale.length) return null;
+  return (
+    <p role="alert" className="flex flex-wrap items-center gap-3 rounded-field border border-dashed border-ice-blue/70 bg-white/5 p-4 font-body text-body-md" data-testid="stale-rates">
+      <AlertTriangle className="size-5 shrink-0 text-ice-blue" aria-hidden />
+      {t('staff.desk.staleRates', { codes: stale.map((c) => c.code).join(', ') })}
+      {me.data?.roles.includes('Admin') ? (
+        <Link to="/admin/currencies" className="font-label text-label-md text-sky-accent hover:underline">
+          {t('staff.desk.updateRates')}
+        </Link>
+      ) : null}
+    </p>
   );
 }

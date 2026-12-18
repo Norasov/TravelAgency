@@ -40,7 +40,8 @@ export class ApiError extends Error {
 export const api = axios.create({ baseURL: '/api/v1', timeout: 20_000 });
 
 api.interceptors.request.use((config) => {
-  config.headers.set('Accept-Language', usePrefs.getState().language);
+  // Запрос может сам попросить язык: редакторы читают русскую и английскую версии одной записи.
+  if (!config.headers.has('Accept-Language')) config.headers.set('Accept-Language', usePrefs.getState().language);
   const token = getToken();
   if (token) config.headers.set('Authorization', `Bearer ${token}`);
   return config;

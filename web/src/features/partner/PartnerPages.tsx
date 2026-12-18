@@ -17,7 +17,7 @@ import { Pagination } from '@/components/ui/Pagination';
 import { Select } from '@/components/ui/Select';
 import { TableScroll } from '@/components/ui/TableScroll';
 import { cn } from '@/lib/cn';
-import { formatDay, parseDateOnly, toDateOnly } from '@/lib/format';
+import { formatDay, formatDecimal, parseDateOnly, toDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 import { Counter, Empty, LeaveGuard, PageHead, Panel, rowHover, SaveError, SkeletonRows, table, td, TextArea, th, useReportDirty, useUrlState } from '../staff/ui';
 import { ModerationBadge } from './Moderation';
@@ -42,12 +42,13 @@ function MeError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
 /** Полоса статуса проверки партнёра (ФФ-4.1). */
 function StatusBand({ me }: { me: PartnerMe }) {
   const { t } = useTranslation();
+  const language = usePrefs((s) => s.language);
   const approved = me.status === 'Approved';
   return (
     <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 rounded-pill border p-5', approved ? 'border-dark-outline-variant bg-dark-surface-container-low' : 'border-dashed border-ice-blue bg-dark-surface-container')} data-testid="partner-status">
       <ModerationBadge status={approved ? 'Approved' : 'Pending'} />
       <p className="min-w-0 flex-1 font-body text-body-md">
-        {approved ? t('partner.status.approved', { percent: me.commissionPercent }) : t('partner.status.pending')}
+        {approved ? t('partner.status.approved', { percent: formatDecimal(me.commissionPercent ?? 0, language) }) : t('partner.status.pending')}
       </p>
       {approved ? null : (
         <Link to="/partner/profile" className="font-label text-label-lg text-sky-accent hover:underline">
@@ -490,7 +491,7 @@ function ProfileForm({ me }: { me: PartnerMe }) {
             <dt className="text-dark-on-surface-variant">{t('partner.profile.type')}</dt>
             <dd>{t(`partner.type.${me.type}`)}</dd>
             <dt className="text-dark-on-surface-variant">{t('partner.profile.commission')}</dt>
-            <dd className="tabular-nums">{me.commissionPercent} %</dd>
+            <dd className="tabular-nums">{formatDecimal(me.commissionPercent ?? 0, language)} %</dd>
             <dt className="text-dark-on-surface-variant">{t('partner.profile.since')}</dt>
             <dd>{formatDay(new Date(me.createdAt!), language)}</dd>
           </dl>

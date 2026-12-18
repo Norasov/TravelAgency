@@ -2,6 +2,11 @@ import type { ReactNode } from 'react';
 import {
   BadgeDollarSign,
   BedDouble,
+  BookOpen,
+  ChartLine,
+  ClipboardCheck,
+  Coins,
+  Handshake,
   BusFront,
   ChartColumn,
   CalendarCheck,
@@ -30,6 +35,8 @@ interface MenuItem {
   end?: boolean;
   /** Пункт только для этих ролей (администрирование — только Admin). */
   roles?: Role[];
+  /** Подзаголовок группы: ставится над первым пунктом группы. */
+  section?: string;
 }
 
 /**
@@ -72,8 +79,11 @@ function CabinetShell({ title, items, roles, toasts }: { title: string; items: M
         <nav aria-label={title} className="w-56 shrink-0 xl:w-60">
           <p className="mb-3 px-3 font-label text-label-sm uppercase tracking-wider text-dark-on-surface-variant">{title}</p>
           <ul className="flex flex-col gap-1">
-            {visible.map((item) => (
+            {visible.map((item, i) => (
               <li key={item.to}>
+                {item.section && item.section !== visible[i - 1]?.section ? (
+                  <p className="mb-2 mt-5 px-3 font-label text-label-sm uppercase tracking-wider text-dark-on-surface-variant">{item.section}</p>
+                ) : null}
                 <NavLink
                   to={item.to}
                   end={item.end}
@@ -119,11 +129,13 @@ export function AccountLayout() {
   );
 }
 
-export function StaffLayout() {
+/** Администратор видит и экраны менеджера; разделы администрирования — отдельной группой. */
+function StaffShell({ roles }: { roles: Role[] }) {
   const { t } = useTranslation();
+  const admin = { roles: ['Admin'] as Role[], section: t('layout.admin') };
   return (
     <CabinetShell
-      roles={['Admin', 'Manager']}
+      roles={roles}
       toasts
       title={t('layout.staff')}
       items={[
@@ -135,11 +147,20 @@ export function StaffLayout() {
         { to: '/staff/tours', label: t('layout.tours'), icon: <Map strokeWidth={1.75} /> },
         { to: '/staff/departures', label: t('layout.departures'), icon: <BusFront strokeWidth={1.75} /> },
         { to: '/staff/stay-occupancy', label: t('layout.stayOccupancy'), icon: <ChartColumn strokeWidth={1.75} /> },
-        { to: '/admin/users', label: t('layout.admin'), icon: <ShieldCheck strokeWidth={1.75} />, roles: ['Admin'] },
+        { to: '/admin/users', label: t('layout.users'), icon: <ShieldCheck strokeWidth={1.75} />, ...admin },
+        { to: '/admin/partners', label: t('layout.partners'), icon: <Handshake strokeWidth={1.75} />, ...admin },
+        { to: '/admin/moderation', label: t('layout.moderation'), icon: <ClipboardCheck strokeWidth={1.75} />, ...admin },
+        { to: '/admin/dictionaries', label: t('layout.dictionaries'), icon: <BookOpen strokeWidth={1.75} />, ...admin },
+        { to: '/admin/currencies', label: t('layout.currencies'), icon: <Coins strokeWidth={1.75} />, ...admin },
+        { to: '/admin/reports', label: t('layout.reports'), icon: <ChartLine strokeWidth={1.75} />, ...admin },
+        { to: '/admin/payouts', label: t('layout.adminPayouts'), icon: <BadgeDollarSign strokeWidth={1.75} />, ...admin },
       ]}
     />
   );
 }
+
+export const StaffLayout = () => <StaffShell roles={['Admin', 'Manager']} />;
+export const AdminLayout = () => <StaffShell roles={['Admin']} />;
 
 export function PartnerLayout() {
   const { t } = useTranslation();

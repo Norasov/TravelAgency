@@ -80,6 +80,23 @@ const staff = (name: keyof typeof staffPages) => ({
   },
 });
 
+// Панель администратора (Э-5.1…5.7): свои тексты (admin) плюс тексты панели менеджера и кабинета партнёра.
+const adminPages = {
+  users: async () => (await import('@/features/admin/AdminPages')).UsersPage,
+  partners: async () => (await import('@/features/admin/AdminPages')).PartnersPage,
+  payouts: async () => (await import('@/features/admin/AdminPages')).PayoutsPage,
+  currencies: async () => (await import('@/features/admin/AdminPages')).CurrenciesPage,
+  moderation: async () => (await import('@/features/admin/ModerationPage')).ModerationPage,
+  dictionaries: async () => (await import('@/features/admin/DictionariesPage')).DictionariesPage,
+  reports: async () => (await import('@/features/admin/ReportsPage')).ReportsPage,
+};
+const admin = (name: keyof typeof adminPages) => ({
+  lazy: async () => {
+    const [Component] = await Promise.all([adminPages[name](), loadSection('admin'), loadSection('partner'), loadSection('staff'), loadSection('booking'), loadSection('tours'), loadSection('stays')]);
+    return { Component };
+  },
+});
+
 // Кабинет партнёра: свои тексты (partner) и тексты панели менеджера — редактор тура и таблицы общие.
 const partnerPages = {
   home: async () => (await import('@/features/partner/PartnerPages')).PartnerHomePage,
@@ -103,7 +120,7 @@ const partner = (name: keyof typeof partnerPages) => ({
 });
 
 // Кабинеты грузятся отдельно и только тем, кто в них заходит: турист их код не скачивает (ТЗ 8.2).
-const cabinet = (name: 'AccountLayout' | 'StaffLayout' | 'PartnerLayout', pages: RouteObject[] = []) => ({
+const cabinet = (name: 'AccountLayout' | 'StaffLayout' | 'PartnerLayout' | 'AdminLayout', pages: RouteObject[] = []) => ({
   lazy: async () => {
     const [layouts] = await Promise.all([import('@/layouts/CabinetLayout'), loadSection('cabinet')]);
     return { Component: layouts[name] };
@@ -166,7 +183,13 @@ export const router = createBrowserRouter([
       { path: 'stay-occupancy', ...staff('stayOccupancy') },
     ]),
   },
-  { path: 'admin', ...cabinet('StaffLayout') },
+  {
+    path: 'admin',
+    ...cabinet('AdminLayout', [
+      { index: true, element: <Navigate to="/admin/users" replace /> },
+      ...(Object.keys(adminPages) as (keyof typeof adminPages)[]).map((name) => ({ path: name, ...admin(name) })),
+    ]),
+  },
   {
     path: 'partner',
     ...cabinet('PartnerLayout', [

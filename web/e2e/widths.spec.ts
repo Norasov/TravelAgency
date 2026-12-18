@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { mockAdmin } from './admin';
 import { DEMO, loginResult } from './session';
 
 /**
@@ -55,7 +56,6 @@ const PAGES = [
   '/staff/departures?days=30',
   '/staff/debtors',
   '/staff/stay-occupancy',
-  '/admin/users',
   '/partner',
   '/partner/tours',
   '/partner/tours/80000000-0000-0000-0000-000000000010',
@@ -65,6 +65,17 @@ const PAGES = [
   '/partner/bookings',
   '/partner/payouts',
   '/partner/profile',
+  // Панель администратора — последней: подмена роли (e2e/admin.ts) включается на первой её странице.
+  '/admin/users',
+  '/admin/partners',
+  '/admin/moderation?kind=tour&id=80000000-0000-0000-0000-000000000010',
+  '/admin/moderation?kind=stay&id=90000000-0000-0000-0000-000000000005',
+  '/admin/dictionaries',
+  '/admin/dictionaries?tab=hotels',
+  '/admin/dictionaries?tab=extra-services',
+  '/admin/currencies',
+  '/admin/reports?p=year',
+  '/admin/payouts?status=all',
 ];
 
 /** Кабинеты открываются под своей ролью (демо-пользователи из README), остальное — без входа. */
@@ -132,9 +143,14 @@ for (const width of WIDTHS) {
     const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
     const values: Record<string, string> = { first: firstDestination, client, tourBooking, stayBooking, room, checkIn: day(30), checkOut: day(33) };
 
+    let adminMocked = false;
     for (const template of PAGES) {
       const url = template.replace(/:(first|tourBooking|stayBooking|room|checkIn|checkOut)\b/g, (_, k: string) => values[k]);
       const account = accountFor(url);
+      if (url.startsWith('/admin') && !adminMocked) {
+        await mockAdmin(page);
+        adminMocked = true;
+      }
       const token = account ? (await loginResult(page.request, account)).token : null;
       if (page.url().startsWith('http')) {
         await page.evaluate((t) => (t ? localStorage.setItem('ta.token', t) : localStorage.removeItem('ta.token')), token);

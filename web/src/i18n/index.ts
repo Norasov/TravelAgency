@@ -25,6 +25,7 @@ const sections = {
   cabinet: { ru: () => import('./sections/cabinet.ru.json'), tg: () => import('./sections/cabinet.tg.json'), en: () => import('./sections/cabinet.en.json') },
   auth: { ru: () => import('./sections/auth.ru.json'), tg: () => import('./sections/auth.tg.json'), en: () => import('./sections/auth.en.json') },
   stays: { ru: () => import('./sections/stays.ru.json'), tg: () => import('./sections/stays.tg.json'), en: () => import('./sections/stays.en.json') },
+  admin: { ru: () => import('./sections/admin.ru.json'), tg: () => import('./sections/admin.tg.json'), en: () => import('./sections/admin.en.json') },
   partner: { ru: () => import('./sections/partner.ru.json'), tg: () => import('./sections/partner.tg.json'), en: () => import('./sections/partner.en.json') },
   staff: { ru: () => import('./sections/staff.ru.json'), tg: () => import('./sections/staff.tg.json'), en: () => import('./sections/staff.en.json') },
   booking: { ru: () => import('./sections/booking.ru.json'), tg: () => import('./sections/booking.tg.json'), en: () => import('./sections/booking.en.json') },

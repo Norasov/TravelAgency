@@ -79,7 +79,9 @@
       "noExpiring": "No booking expires today.",
       "departuresList": "Upcoming departures",
       "noDepartures": "No departures this week.",
-      "allDepartures": "All departures this week ({{count}})"
+      "allDepartures": "All departures this week ({{count}})",
+      "staleRates": "Exchange rates not updated for over 48 hours: {{codes}}. Prices shown in these currencies may be off.",
+      "updateRates": "Update rates"
     },
     "client": {
       "new": "New client",
