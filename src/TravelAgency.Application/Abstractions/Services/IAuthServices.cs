@@ -12,6 +12,8 @@ public interface IAuthService
     Task<GenericResponse> ForgotPasswordAsync(ForgotPasswordDto dto, CancellationToken ct);
     Task<GenericResponse> ResetPasswordAsync(ResetPasswordDto dto, CancellationToken ct);
     Task<GenericResponse<CurrentUserDto>> GetMeAsync(CancellationToken ct);
+    Task<GenericResponse<CurrentUserDto>> UpdateMeAsync(UpdateMyProfileDto dto, CancellationToken ct);
+    Task<GenericResponse> ChangePasswordAsync(ChangePasswordDto dto, CancellationToken ct);
 }
 
 public interface IUserService

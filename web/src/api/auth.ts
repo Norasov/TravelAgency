@@ -12,6 +12,10 @@ export interface CurrentUser {
   id: string;
   email: string;
   fullName: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  middleName?: string | null;
+  phone?: string | null;
   isActive: boolean;
   roles: Role[];
   clientId?: string | null;

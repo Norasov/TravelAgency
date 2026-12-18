@@ -46,12 +46,34 @@ public class ResetPasswordDto
     public string NewPassword { get; set; } = string.Empty;
 }
 
+/// <summary>Редактирование собственной анкеты. Для клиента используются отдельные части ФИО.</summary>
+public class UpdateMyProfileDto
+{
+    [MaxLength(150)] public string? FullName { get; set; }
+    [MaxLength(100)] public string? LastName { get; set; }
+    [MaxLength(100)] public string? FirstName { get; set; }
+    [MaxLength(100)] public string? MiddleName { get; set; }
+    [Required, MaxLength(30)] public string Phone { get; set; } = string.Empty;
+    [MaxLength(10)] public string? PreferredLanguage { get; set; }
+    [MaxLength(3)] public string? DisplayCurrency { get; set; }
+}
+
+public class ChangePasswordDto
+{
+    [Required] public string CurrentPassword { get; set; } = string.Empty;
+    [Required, MaxLength(100)] public string NewPassword { get; set; } = string.Empty;
+}
+
 /// <summary>Текущий пользователь и его роли (GET /auth/me).</summary>
 public class CurrentUserDto
 {
     public Guid Id { get; set; }
     public string Email { get; set; } = string.Empty;
     public string FullName { get; set; } = string.Empty;
+    public string? FirstName { get; set; }
+    public string? LastName { get; set; }
+    public string? MiddleName { get; set; }
+    public string? Phone { get; set; }
     public bool IsActive { get; set; }
     public List<string> Roles { get; set; } = [];
     /// <summary>Карточка клиента (для роли Client).</summary>

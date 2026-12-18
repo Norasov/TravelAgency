@@ -299,8 +299,94 @@ export interface paths {
                 };
             };
         };
-        put?: never;
+        /** Собственные ФИО, телефон, язык писем и валюта ориентировочных цен. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateMyProfileDto"];
+                    "text/json": components["schemas"]["UpdateMyProfileDto"];
+                    "application/*+json": components["schemas"]["UpdateMyProfileDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CurrentUserDtoGenericResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GenericResponse"];
+                    };
+                };
+            };
+        };
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Смена пароля вошедшего пользователя с проверкой текущего пароля. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ChangePasswordDto"];
+                    "text/json": components["schemas"]["ChangePasswordDto"];
+                    "application/*+json": components["schemas"]["ChangePasswordDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GenericResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GenericResponse"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -5575,6 +5661,10 @@ export interface components {
             /** Format: double */
             commissionPercent?: number | null;
         };
+        ChangePasswordDto: {
+            currentPassword: string;
+            newPassword: string;
+        };
         ClientDto: {
             /** Format: uuid */
             id?: string;
@@ -5882,6 +5972,10 @@ export interface components {
             id?: string;
             email?: string;
             fullName?: string;
+            firstName?: string | null;
+            lastName?: string | null;
+            middleName?: string | null;
+            phone?: string | null;
             isActive?: boolean;
             roles?: string[];
             /** Format: uuid */
@@ -7171,6 +7265,15 @@ export interface components {
             name: string;
             /** Format: double */
             pricePerNight?: number;
+        };
+        UpdateMyProfileDto: {
+            fullName?: string | null;
+            lastName?: string | null;
+            firstName?: string | null;
+            middleName?: string | null;
+            phone: string;
+            preferredLanguage?: string | null;
+            displayCurrency?: string | null;
         };
         UpdatePartnerProfileDto: {
             companyName: string;

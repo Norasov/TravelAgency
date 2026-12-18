@@ -116,7 +116,7 @@ const partnerPages = {
 };
 const partner = (name: keyof typeof partnerPages) => ({
   lazy: async () => {
-    const [Component] = await Promise.all([partnerPages[name](), loadSection('partner'), loadSection('staff'), loadSection('booking'), loadSection('tours'), loadSection('stays')]);
+    const [Component] = await Promise.all([partnerPages[name](), loadSection('partner'), loadSection('staff'), loadSection('booking'), loadSection('tours'), loadSection('stays'), ...(name === 'profile' ? [loadSection('auth')] : [])]);
     return { Component };
   },
 });

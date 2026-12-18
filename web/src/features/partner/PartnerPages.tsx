@@ -3,7 +3,8 @@ import { useMutation } from '@tanstack/react-query';
 import { CalendarPlus, ChevronRight, MapPinned, Phone, Plus, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
-import { ApiError } from '@/api/client';
+import { api, ApiError } from '@/api/client';
+import { queryClient } from '@/api/queryClient';
 import { refreshPartner, updatePartnerMe, useMyTours, usePartnerBookings, usePartnerMe, usePayouts, type PartnerBooking, type PartnerMe } from '@/api/partner';
 import { useHomeDestinations } from '@/api/tours';
 import { DatesField } from '@/components/DatesField';
@@ -19,6 +20,7 @@ import { TableScroll } from '@/components/ui/TableScroll';
 import { cn } from '@/lib/cn';
 import { formatDay, formatDecimal, parseDateOnly, toDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
+import { PasswordCard } from '@/features/account/ProfilePage';
 import { Counter, Empty, LeaveGuard, PageHead, Panel, rowHover, SaveError, SkeletonRows, table, td, TextArea, th, useReportDirty, useUrlState } from '../staff/ui';
 import { ModerationBadge } from './Moderation';
 
@@ -483,9 +485,8 @@ function ProfileForm({ me }: { me: PartnerMe }) {
           </Panel>
         </form>
         <Panel title={t('partner.profile.account')}>
+          <AccountNameForm fullName={me.fullName ?? ''} phone={me.phone ?? ''} />
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-3 font-body text-body-md [overflow-wrap:anywhere]">
-            <dt className="text-dark-on-surface-variant">{t('partner.profile.contact')}</dt>
-            <dd>{me.fullName}</dd>
             <dt className="text-dark-on-surface-variant">Email</dt>
             <dd className="break-all">{me.email}</dd>
             <dt className="text-dark-on-surface-variant">{t('partner.profile.type')}</dt>
@@ -497,7 +498,27 @@ function ProfileForm({ me }: { me: PartnerMe }) {
           </dl>
           <p className="font-body text-body-sm text-dark-on-surface-variant">{t('partner.profile.adminOnly')}</p>
         </Panel>
+        <PasswordCard />
       </div>
     </div>
+  );
+}
+
+function AccountNameForm({ fullName, phone }: { fullName: string; phone: string }) {
+  const { t } = useTranslation();
+  const [name, setName] = useState(fullName);
+  const save = useMutation({
+    mutationFn: () => api.put('/auth/me', { fullName: name.trim(), phone }),
+    onSuccess: async () => {
+      await Promise.all([refreshPartner(), queryClient.invalidateQueries({ queryKey: ['auth', 'me'] })]);
+    },
+  });
+  return (
+    <form className="mb-5 flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (name.trim()) save.mutate(); }}>
+      <Field label={t('partner.profile.contact')} required maxLength={150} value={name} onChange={(e) => setName(e.target.value)} />
+      <SaveError error={save.error} />
+      {save.isSuccess ? <p role="status">{t('account.saved')}</p> : null}
+      <Button type="submit" disabled={save.isPending || !name.trim() || name.trim() === fullName} className="self-start">{t('partner.profile.saveContact')}</Button>
+    </form>
   );
 }

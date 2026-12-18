@@ -164,23 +164,44 @@ test.describe('Пароль Э-1.11', () => {
   });
 });
 
-test('Профиль Э-2.5: язык писем и валюта уходят на сервер', async ({ page }, info) => {
+test('Профиль Э-2.5: ФИО, телефон, язык писем и валюта уходят на сервер', async ({ page }, info) => {
   await signIn(page, DEMO.client);
   // Ответ на сохранение подменяется: тест не меняет демо-клиента в базе разработчика.
   let body: Record<string, unknown> = {};
-  await page.route('**/api/v1/auth/me/preferences', async (route) => {
+  await page.route('**/api/v1/auth/me', async (route) => {
+    if (route.request().method() !== 'PUT') return route.continue();
     body = route.request().postDataJSON();
     await route.fulfill({ status: 200, json: { success: true, code: 200, message: 'Успешно', data: body, errors: [] } });
   });
   const { user } = await loginResult(page.request, DEMO.client);
   await page.goto('/account/profile');
   await expect(page.getByText(user.fullName, { exact: true })).toBeVisible();
+  await page.getByLabel('Имя', { exact: true }).fill('Новое имя');
+  await page.getByLabel('Телефон', { exact: true }).fill('+992 90 123 4567');
   await page.getByLabel('Язык писем').selectOption('en');
   await page.getByLabel('Валюта в кабинете и письмах').selectOption('EUR');
   await page.getByRole('button', { name: 'Сохранить' }).click();
   await expect(page.getByRole('status')).toHaveText('Сохранено');
-  expect(body).toEqual({ preferredLanguage: 'en', displayCurrency: 'EUR' });
+  expect(body).toMatchObject({ firstName: 'Новое имя', phone: '+992 90 123 4567', preferredLanguage: 'en', displayCurrency: 'EUR' });
   // Валюта сайта тоже переключилась — цены в шапке и карточках в евро.
   await expect(page.getByRole('button', { name: /Валюта цен: евро/ })).toBeVisible();
   await page.screenshot({ path: shot('profile', info.project.name), fullPage: true });
+});
+
+test('Профиль Э-2.5: смена пароля требует текущий пароль и подтверждение', async ({ page }) => {
+  await signIn(page, DEMO.client);
+  let body: Record<string, unknown> = {};
+  await page.route('**/api/v1/auth/change-password', async (route) => {
+    body = route.request().postDataJSON();
+    await route.fulfill({ status: 200, json: { success: true, code: 200, message: 'Пароль изменён', errors: [] } });
+  });
+  await page.goto('/account/profile');
+  await page.getByLabel('Текущий пароль').fill('old-password');
+  await page.getByLabel('Новый пароль', { exact: true }).fill('new-password1');
+  await page.getByLabel('Повторите новый пароль').fill('different1');
+  await expect(page.getByText('Пароли не совпадают')).toBeVisible();
+  await page.getByLabel('Повторите новый пароль').fill('new-password1');
+  await page.getByRole('button', { name: 'Сменить пароль' }).click();
+  await expect(page.getByText('Пароль изменён')).toBeVisible();
+  expect(body).toEqual({ currentPassword: 'old-password', newPassword: 'new-password1' });
 });

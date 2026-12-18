@@ -60,6 +60,22 @@ public class AuthController(IAuthService auth, IClientService clients) : ApiCont
     public async Task<ActionResult<GenericResponse<CurrentUserDto>>> Me(CancellationToken ct) =>
         Reply(await auth.GetMeAsync(ct));
 
+    /// <summary>Собственные ФИО, телефон, язык писем и валюта ориентировочных цен.</summary>
+    [Authorize(Roles = Roles.Client + "," + Roles.Partner)]
+    [HttpPut("me")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<GenericResponse<CurrentUserDto>>> UpdateMe(UpdateMyProfileDto dto, CancellationToken ct) =>
+        Reply(await auth.UpdateMeAsync(dto, ct));
+
+    /// <summary>Смена пароля вошедшего пользователя с проверкой текущего пароля.</summary>
+    [Authorize]
+    [HttpPost("change-password")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<GenericResponse>> ChangePassword(ChangePasswordDto dto, CancellationToken ct) =>
+        Reply(await auth.ChangePasswordAsync(dto, ct));
+
     /// <summary>
     /// Язык писем (ru / en) и валюта ориентировочных цен (TJS, USD, RUB, EUR) клиента. Карточка — из токена.
     /// Без DisplayCurrency валюта показа выбирается по языку запроса: en → USD, ru → TJS.

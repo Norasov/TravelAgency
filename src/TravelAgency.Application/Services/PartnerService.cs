@@ -158,6 +158,8 @@ public class PartnerService(
 
         partner.CompanyName = dto.CompanyName.Trim();
         partner.Phone = phone.E164!;
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Id == partner.UserId, ct);
+        if (user is not null) user.PhoneNumber = partner.Phone;
         partner.DestinationId = dto.DestinationId;
         partner.PayoutDetails = dto.PayoutDetails?.Trim();
         await db.SaveChangesAsync(ct);

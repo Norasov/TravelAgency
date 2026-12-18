@@ -163,6 +163,7 @@
       "payoutHint": "Bank, account or card number. Only the administrator who makes payouts sees them.",
       "account": "Account",
       "contact": "Contact person",
+      "saveContact": "Save contact",
       "type": "Partner type",
       "commission": "Agency commission",
       "since": "Partner since",

@@ -155,7 +155,7 @@ test('профиль партнёра: реквизиты сохраняются
   await signIn(page, DEMO.host);
   await page.goto('/partner/profile');
   await expect(page.getByText('Статус и комиссию меняет администратор агентства.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Сохранить' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Сохранить', exact: true })).toBeDisabled();
   await shot(page, 'profile', info.project.name);
   let sent: Record<string, unknown> | null = null;
   await page.route('**/api/v1/partners/me', async (route) => {
@@ -164,7 +164,22 @@ test('профиль партнёра: реквизиты сохраняются
     await route.fulfill({ json: { success: true, code: 200, message: 'Профиль сохранён', data: {} } });
   });
   await page.getByLabel('Реквизиты для выплат').fill('Амонатбонк, счёт 2020 0000 0000');
-  await page.getByRole('button', { name: 'Сохранить' }).click();
+  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Профиль сохранён' })).toBeVisible();
   expect(sent).toMatchObject({ payoutDetails: 'Амонатбонк, счёт 2020 0000 0000' });
+});
+
+test('профиль партнёра: контактное лицо сохраняется через свой аккаунт', async ({ page }) => {
+  await signIn(page, DEMO.host);
+  let sent: Record<string, unknown> = {};
+  await page.route('**/api/v1/auth/me', async (route) => {
+    if (route.request().method() !== 'PUT') return route.continue();
+    sent = route.request().postDataJSON();
+    await route.fulfill({ json: { success: true, code: 200, message: 'Профиль сохранён', data: {} } });
+  });
+  await page.goto('/partner/profile');
+  await page.getByLabel('Контактное лицо').fill('Новое контактное лицо');
+  await page.getByRole('button', { name: 'Сохранить контакт' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Сохранено' })).toBeVisible();
+  expect(sent).toMatchObject({ fullName: 'Новое контактное лицо' });
 });
