@@ -32,6 +32,36 @@ public class BookingCancellationService(
     private readonly PenaltyPolicy _policy = new(penaltyOptions.Value);
     private readonly string _home = localization.Value.HomeCountry;
 
+    /// <summary>Предварительный расчёт без записи в БД; право доступа и правила те же, что у отмены.</summary>
+    public async Task<GenericResponse<CancelBookingResultDto>> PreviewCancelAsync(Guid bookingId, CancellationToken ct)
+    {
+        var booking = await (await access.VisibleBookingsAsync(ct))
+            .AsNoTracking()
+            .Include(b => b.TourDeparture)
+            .FirstOrDefaultAsync(b => b.Id == bookingId, ct);
+        if (booking is null)
+            return GenericResponse<CancelBookingResultDto>.NotFound("Бронь не найдена");
+        if (!BookingStateMachine.CanTransition(booking.Status, BookingStatus.Cancelled))
+            return GenericResponse<CancelBookingResultDto>.Conflict($"Бронь в статусе {booking.Status} отменить нельзя");
+
+        var daysBefore = rules.DaysBefore(booking.TourDeparture!.StartDate);
+        var isDomestic = await db.Tours.Where(t => t.Id == booking.TourDeparture.TourId)
+            .AnyAsync(TourRules.Domestic(_home), ct);
+        var result = _policy.Calculate(isDomestic ? PenaltyKind.Domestic : PenaltyKind.Foreign,
+            daysBefore, booking.TotalAmount, booking.PaidAmount, noPenalty: booking.Status == BookingStatus.New);
+        return GenericResponse<CancelBookingResultDto>.Ok(new CancelBookingResultDto
+        {
+            Id = booking.Id,
+            Number = booking.Number,
+            Status = booking.Status,
+            DaysBeforeStart = daysBefore,
+            PenaltyPercent = result.Percent,
+            PenaltyAmount = result.Penalty,
+            PaidAmount = booking.PaidAmount,
+            RefundAmount = result.Refund
+        });
+    }
+
     public async Task<GenericResponse<CancelBookingResultDto>> CancelBookingAsync(Guid bookingId, CancelBookingDto dto, CancellationToken ct)
     {
         var booking = await (await access.VisibleBookingsAsync(ct))

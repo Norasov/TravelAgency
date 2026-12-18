@@ -57,6 +57,14 @@ public class GuesthouseBookingsController(IGuesthouseBookingService bookings) : 
     public async Task<ActionResult<GenericResponse<GuesthouseBookingDto>>> AddPayment(Guid id, CreatePaymentDto dto, CancellationToken ct) =>
         Reply(await bookings.AddPaymentAsync(id, dto, ct));
 
+    /// <summary>Штраф и возврат до отмены (Manager; Client — только своя бронь). Без записи в БД.</summary>
+    [HttpGet("{id:guid}/cancel-preview")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<GenericResponse<CancelBookingResultDto>>> CancelPreview(Guid id, CancellationToken ct) =>
+        Reply(await bookings.PreviewCancelAsync(id, ct));
+
     /// <summary>Отмена (Manager или клиент — своя): штраф ≥7 дн. 0%, 2–6 дн. 30%, &lt;2 дн. 100%; комнаты возвращаются.</summary>
     [HttpPost("{id:guid}/cancel")]
     [ProducesResponseType(StatusCodes.Status200OK)]

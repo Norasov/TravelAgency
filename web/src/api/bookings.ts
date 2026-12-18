@@ -86,6 +86,11 @@ export async function cancelBooking(id: string, reason: string) {
   return (await postData<CancelResult>(`/bookings/${id}/cancel`, { reason })).data!;
 }
 
+/** Точный расчёт до подтверждения: те же правила и права доступа, что у серверной отмены. */
+export function previewBookingCancel(id: string, stay: boolean) {
+  return getData<CancelResult>(`${stay ? '/guesthouse-bookings' : '/bookings'}/${id}/cancel-preview`);
+}
+
 export const MY_BOOKINGS_KEY = MY;
 
 /** Вкладки «Моих броней»: активные, прошедшие, отменённые (ФФ-2.4). */

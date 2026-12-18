@@ -190,12 +190,10 @@ function View({ booking: b }: { booking: StayBooking }) {
           ) : null}
           {ACTIVE.includes(status) && !cancelled ? (
             <CancelDialog
+              id={b.id!}
+              stay
               number={b.number!}
-              start={b.checkIn!}
-              total={b.totalAmount ?? 0}
-              paid={b.paidAmount ?? 0}
               isNew={status === 'New'}
-              kind="Guesthouse"
               cancel={(reason) => cancelStayBooking(b.id!, reason)}
               queryKey={['stay-booking', b.id]}
               onDone={setCancelled}

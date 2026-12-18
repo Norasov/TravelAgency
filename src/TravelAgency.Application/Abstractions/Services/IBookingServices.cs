@@ -34,6 +34,7 @@ public interface IPaymentService
 
 public interface IBookingCancellationService
 {
+    Task<GenericResponse<CancelBookingResultDto>> PreviewCancelAsync(Guid bookingId, CancellationToken ct);
     Task<GenericResponse<CancelBookingResultDto>> CancelBookingAsync(Guid bookingId, CancelBookingDto dto, CancellationToken ct);
     /// <summary>ФТ-4.6: отмена выезда — все активные брони → Cancelled без штрафа, полный возврат, письма.</summary>
     Task<GenericResponse<DepartureDto>> CancelDepartureAsync(Guid departureId, CancelDepartureDto dto, CancellationToken ct);

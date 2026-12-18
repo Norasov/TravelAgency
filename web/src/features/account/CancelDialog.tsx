@@ -1,43 +1,46 @@
 import { useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '@/api/client';
-import { MY_BOOKINGS_KEY, type CancelResult } from '@/api/bookings';
+import { MY_BOOKINGS_KEY, previewBookingCancel, type CancelResult } from '@/api/bookings';
 import { queryClient } from '@/api/queryClient';
 import { useMoney } from '@/components/Money';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { FieldError, fieldShellClass } from '@/components/ui/Field';
 import { cn } from '@/lib/cn';
-import { penaltyEstimate, type PenaltyKind } from '@/lib/penalties';
 
 /**
  * Отмена (ФФ-2.6): диалог заранее показывает штраф и возврат цифрами и просит причину.
- * Пока нет Б-3, цифры считаются здесь по тем же правилам, что и на сервере; итог после отмены — от сервера.
+ * Цифры до подтверждения приходят из backend. При самой отмене сервер пересчитывает их заново.
  */
 interface Props {
+  id: string;
+  stay?: boolean;
   number: string;
-  start: string;
-  total: number;
-  paid: number;
   isNew: boolean;
-  /** Таблица штрафов; пока неизвестна (тур ещё грузится) — расчёт не показывается. */
-  kind?: PenaltyKind;
   cancel: (reason: string) => Promise<CancelResult>;
   /** Что перечитать после отмены: сама бронь. */
   queryKey: readonly unknown[];
   onDone: (r: CancelResult) => void;
 }
 
-export function CancelDialog({ number, start, total, paid, isNew, kind, cancel, queryKey, onDone }: Props) {
+export function CancelDialog({ id, stay = false, number, isNew, cancel, queryKey, onDone }: Props) {
   const { t } = useTranslation();
   const money = useMoney();
   const ref = useRef<HTMLDialogElement>(null);
   const [reason, setReason] = useState('');
   const [agree, setAgree] = useState(false);
   const [touched, setTouched] = useState(false);
-  const estimate = kind ? penaltyEstimate(kind, start, total, paid, isNew) : null;
+  const [open, setOpen] = useState(false);
+  const preview = useQuery({
+    queryKey: ['cancel-preview', stay ? 'stay' : 'tour', id],
+    queryFn: () => previewBookingCancel(id, stay),
+    enabled: open,
+    retry: false,
+  });
+  const estimate = preview.isFetching ? null : preview.data;
   const send = useMutation({
     mutationFn: () => cancel(reason.trim()),
     onSuccess: async (result) => {
@@ -53,12 +56,13 @@ export function CancelDialog({ number, start, total, paid, isNew, kind, cancel, 
 
   return (
     <>
-      <Button variant="secondary" icon={<X strokeWidth={2} />} onClick={() => ref.current?.showModal()}>
+      <Button variant="secondary" icon={<X strokeWidth={2} />} onClick={() => { setOpen(true); ref.current?.showModal(); }}>
         {t('myBookings.cancel')}
       </Button>
       <dialog
         ref={ref}
         aria-labelledby="cancel-title"
+        onClose={() => setOpen(false)}
         className="m-auto w-[min(600px,calc(100vw-48px))] rounded-pill border border-dark-outline-variant bg-dark-surface-container-high p-0 text-dark-on-surface backdrop:bg-black/60"
       >
         <form
@@ -67,7 +71,7 @@ export function CancelDialog({ number, start, total, paid, isNew, kind, cancel, 
           onSubmit={(e) => {
             e.preventDefault();
             setTouched(true);
-            if (reason.trim() && agree) send.mutate();
+            if (reason.trim() && agree && estimate) send.mutate();
           }}
         >
           <h2 id="cancel-title" className="font-headline text-headline-sm uppercase">
@@ -79,19 +83,25 @@ export function CancelDialog({ number, start, total, paid, isNew, kind, cancel, 
               data-testid="cancel-estimate"
             >
               <dt className="text-dark-on-surface-variant">{t('myBookings.daysLeft')}</dt>
-              <dd className="text-right tabular-nums">{estimate.days}</dd>
+              <dd className="text-right tabular-nums">{estimate.daysBeforeStart}</dd>
               <dt className="text-dark-on-surface-variant">{t('myBookings.penalty')}</dt>
               <dd className="text-right tabular-nums">
-                {estimate.percent} % · {money.short(estimate.penalty)}
+                {estimate.penaltyPercent} % · {money.short(estimate.penaltyAmount ?? 0)}
               </dd>
               <dt className="text-dark-on-surface-variant">{t('myBookings.paid')}</dt>
-              <dd className="text-right tabular-nums">{money.short(paid)}</dd>
+              <dd className="text-right tabular-nums">{money.short(estimate.paidAmount ?? 0)}</dd>
               <dt className="font-label text-label-lg">{t('myBookings.refund')}</dt>
-              <dd className="text-right font-label text-label-lg tabular-nums">{money.short(estimate.refund)}</dd>
+              <dd className="text-right font-label text-label-lg tabular-nums">{money.short(estimate.refundAmount ?? 0)}</dd>
             </dl>
-          ) : (
+          ) : !preview.isError ? (
             <div className="h-28 animate-pulse rounded-field bg-dark-surface-container" aria-busy />
-          )}
+          ) : null}
+          {preview.isError ? (
+            <div role="alert" className="flex items-center gap-3 font-body text-body-md">
+              <span>{preview.error instanceof ApiError && preview.error.status < 500 ? preview.error.message : t('errors.generic')}</span>
+              <Button variant="secondary" onClick={() => void preview.refetch()}>{t('errors.retry')}</Button>
+            </div>
+          ) : null}
           <p className="font-body text-body-sm text-dark-on-surface-variant">
             {isNew ? t('myBookings.newNoPenalty') : t('myBookings.estimateHint')}
           </p>
@@ -126,8 +136,8 @@ export function CancelDialog({ number, start, total, paid, isNew, kind, cancel, 
               {t('myBookings.keep')}
             </Button>
             <Button type="submit" disabled={send.isPending || !agree || !estimate}>
-              {estimate && estimate.refund > 0
-                ? t('myBookings.cancelRefund', { amount: money.short(estimate.refund) })
+              {estimate && (estimate.refundAmount ?? 0) > 0
+                ? t('myBookings.cancelRefund', { amount: money.short(estimate.refundAmount ?? 0) })
                 : t('myBookings.cancelConfirm')}
             </Button>
           </div>

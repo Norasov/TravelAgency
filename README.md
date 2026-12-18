@@ -216,6 +216,6 @@ npm run api:types  # обновить типы из Swagger
 npx playwright test
 ```
 
-Для другого адреса API при разработке задайте `VITE_API_PROXY`. Для браузерных тестов на собранном сайте задайте `E2E_BASE_URL`. Проекты Playwright охватывают Chrome, Firefox и WebKit на 1280 и 1440 px и отдельную проверку ширин 1024–1920 px в Chrome; перед запуском установите браузеры командой `npx playwright install firefox webkit`.
+Для другого адреса API при разработке задайте `VITE_API_PROXY`. Для браузерных тестов на собранном сайте задайте `E2E_BASE_URL`. По текущему решению владельца стандартный `npx playwright test` запускает Chrome на 1440 px. Ранее выполненная проверка Ф-10 в Firefox, WebKit и на ширинах 1024–1920 px сохранена в `docs/PLAN.md`; повторять её для каждого следующего этапа не требуется.
 
 Контакты на странице `/about`, в подвале и в карточках броней читает публичный `GET /api/v1/settings/public`. В разделе `PublicSettings` конфигурации API задайте `Phone`, `WhatsApp`, `Telegram` (имя пользователя), `Email`, `Address` и `WorkingHours`. Пока поля пусты, сайт не создаёт ссылки на вымышленные контакты. При локальном запуске используйте user-secrets или переменные окружения вида `PublicSettings__Phone`. Для Docker Compose передайте эти переменные сервису `api` через локальный override-файл, который не добавляется в Git.

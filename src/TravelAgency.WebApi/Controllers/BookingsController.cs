@@ -86,6 +86,14 @@ public class BookingsController(
     public async Task<ActionResult<GenericResponse<BookingDto>>> AddPayment(Guid id, CreatePaymentDto dto, CancellationToken ct) =>
         Reply(await payments.AddPaymentAsync(id, dto, ct));
 
+    /// <summary>Штраф и возврат до отмены (Manager; Client — только своя бронь). Без записи в БД.</summary>
+    [HttpGet("{id:guid}/cancel-preview")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<GenericResponse<CancelBookingResultDto>>> CancelPreview(Guid id, CancellationToken ct) =>
+        Reply(await cancellation.PreviewCancelAsync(id, ct));
+
     /// <summary>Отмена с причиной (Manager; Client — своя): штраф по дням до выезда и возврат.</summary>
     [HttpPost("{id:guid}/cancel")]
     [ProducesResponseType(StatusCodes.Status200OK)]

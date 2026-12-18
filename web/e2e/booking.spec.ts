@@ -211,6 +211,9 @@ test.describe('Мои брони Э-2.3 и детали Э-2.4', () => {
     };
     let reason = '';
     await page.route(`**/api/v1/bookings/${id}`, (route) => route.fulfill({ json: { success: true, data: booking } }));
+    await page.route(`**/api/v1/bookings/${id}/cancel-preview`, (route) => route.fulfill({
+      json: { success: true, data: { id, number: booking.number, status: 'Paid', daysBeforeStart: 10, penaltyPercent: 50, penaltyAmount: 500_000, paidAmount: 1_000_000, refundAmount: 500_000 } },
+    }));
     await page.route(`**/api/v1/bookings/${id}/cancel`, async (route) => {
       reason = route.request().postDataJSON().reason;
       await route.fulfill({

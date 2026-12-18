@@ -176,6 +176,9 @@ test.describe('Бронь дома в «Моих бронях»', () => {
       history: [{ toStatus: 'New', changedAt: new Date().toISOString() }],
     };
     await page.route(`**/api/v1/guesthouse-bookings/${id}`, (route) => route.fulfill({ json: { success: true, data: booking } }));
+    await page.route(`**/api/v1/guesthouse-bookings/${id}/cancel-preview`, (route) => route.fulfill({
+      json: { success: true, data: { id, number: booking.number, status: 'New', daysBeforeStart: 3, penaltyPercent: 0, penaltyAmount: 0, paidAmount: 0, refundAmount: 0 } },
+    }));
     await page.route(`**/api/v1/guesthouse-bookings/${id}/cancel`, (route) =>
       route.fulfill({ json: { success: true, data: { id, number: booking.number, status: 'Cancelled', daysBeforeStart: 3, penaltyPercent: 0, penaltyAmount: 0, paidAmount: 0, refundAmount: 0 } } }),
     );

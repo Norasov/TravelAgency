@@ -7,7 +7,7 @@ import { cancelBooking, useBooking, type Booking } from '@/api/bookings';
 import { ApiError } from '@/api/client';
 import { queryClient } from '@/api/queryClient';
 import { addPayment, refreshStaff, updateBooking, useClient } from '@/api/staff';
-import { useMealPlans, usePriceCalculation, useRoomTypes, useTour } from '@/api/tours';
+import { useMealPlans, usePriceCalculation, useRoomTypes } from '@/api/tours';
 import { ErrorState } from '@/components/ErrorState';
 import { useMoney } from '@/components/Money';
 import { StatusBadge, type BookingStatus } from '@/components/StatusBadge';
@@ -54,7 +54,6 @@ function View({ b }: { b: Booking }) {
   const language = usePrefs((s) => s.language);
   const money = useMoney();
   const dateTime = useDateTime();
-  const tour = useTour(b.tourId!);
   const client = useClient(b.clientId!);
   const [editingTourists, setEditingTourists] = useState(false);
   useReportDirty('tourists', editingTourists);
@@ -158,12 +157,9 @@ function View({ b }: { b: Booking }) {
       {ACTIVE.includes(status) ? (
         <div className="self-start">
           <CancelDialog
+            id={b.id!}
             number={b.number!}
-            start={b.startDate!}
-            total={b.totalAmount ?? 0}
-            paid={b.paidAmount ?? 0}
             isNew={status === 'New'}
-            kind={tour.data ? (tour.data.isDomestic ? 'Domestic' : 'Foreign') : undefined}
             cancel={(reason) => cancelBooking(b.id!, reason)}
             queryKey={['booking', b.id]}
             onDone={(r) => {

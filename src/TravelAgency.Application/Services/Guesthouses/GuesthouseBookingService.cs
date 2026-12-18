@@ -271,6 +271,30 @@ public class GuesthouseBookingService(
         return GenericResponse<GuesthouseBookingDto>.Created((await LoadAsync(id, ct))!, "Оплата принята");
     }
 
+    /// <summary>Предварительный расчёт отмены гостевого дома без записи в БД.</summary>
+    public async Task<GenericResponse<CancelBookingResultDto>> PreviewCancelAsync(Guid id, CancellationToken ct)
+    {
+        if (!await IsVisibleAsync(id, ct))
+            return GenericResponse<CancelBookingResultDto>.NotFound(NotFound);
+        var booking = await db.GuesthouseBookings.AsNoTracking().FirstAsync(b => b.Id == id, ct);
+        if (!BookingStateMachine.CanTransition(booking.Status, BookingStatus.Cancelled))
+            return GenericResponse<CancelBookingResultDto>.Conflict($"Бронь в статусе {booking.Status} отменить нельзя");
+        var daysBefore = booking.CheckIn.DayNumber - clock.Today.DayNumber;
+        var result = _penalties.Calculate(PenaltyKind.Guesthouse, daysBefore, booking.TotalAmount,
+            booking.PaidAmount, noPenalty: booking.Status == BookingStatus.New);
+        return GenericResponse<CancelBookingResultDto>.Ok(new CancelBookingResultDto
+        {
+            Id = booking.Id,
+            Number = booking.Number,
+            Status = booking.Status,
+            DaysBeforeStart = daysBefore,
+            PenaltyPercent = result.Percent,
+            PenaltyAmount = result.Penalty,
+            PaidAmount = booking.PaidAmount,
+            RefundAmount = result.Refund
+        });
+    }
+
     /// <summary>ФТ-13.8: штраф по дням до заезда (Penalties:Guesthouse); New — без штрафа; комнаты возвращаются.</summary>
     public async Task<GenericResponse<CancelBookingResultDto>> CancelAsync(Guid id, CancelBookingDto dto, CancellationToken ct)
     {

@@ -31,6 +31,7 @@ public interface IGuesthouseBookingService
     Task<PagedResponse<GuesthouseBookingListItemDto>> GetMyAsync(PagedFilter filter, CancellationToken ct);
     Task<GenericResponse<GuesthouseBookingDto>> GetByIdAsync(Guid id, CancellationToken ct);
     Task<GenericResponse<GuesthouseBookingDto>> AddPaymentAsync(Guid id, CreatePaymentDto dto, CancellationToken ct);
+    Task<GenericResponse<CancelBookingResultDto>> PreviewCancelAsync(Guid id, CancellationToken ct);
     Task<GenericResponse<CancelBookingResultDto>> CancelAsync(Guid id, CancelBookingDto dto, CancellationToken ct);
     Task<int> ExpireOverdueAsync(CancellationToken ct);
     Task<int> CompleteFinishedAsync(CancellationToken ct);

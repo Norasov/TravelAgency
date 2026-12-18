@@ -6,7 +6,6 @@ import { Link, useParams } from 'react-router';
 import { ApiError } from '@/api/client';
 import { cancelBooking, updateTourists, useBooking, type Booking, type CancelResult } from '@/api/bookings';
 import { queryClient } from '@/api/queryClient';
-import { useTour } from '@/api/tours';
 import { ErrorState } from '@/components/ErrorState';
 import { AgencyContactLinks } from '@/components/AgencyContactLinks';
 import { useMoney } from '@/components/Money';
@@ -64,7 +63,6 @@ function BookingView({ booking: b }: { booking: Booking }) {
   const money = useMoney();
   const status = b.status as BookingStatus;
   const [cancelled, setCancelled] = useState<CancelResult | null>(null);
-  const tour = useTour(b.tourId!);
   const day = (v: string) => formatDay(parseDateOnly(v), language);
   const dateTime = (v: string) =>
     `${formatDay(new Date(v), language)} ${new Date(v).toLocaleTimeString(language === 'en' ? 'en-GB' : 'ru-RU', { hour: '2-digit', minute: '2-digit' })}`;
@@ -207,12 +205,9 @@ function BookingView({ booking: b }: { booking: Booking }) {
           ) : null}
           {ACTIVE.includes(status) && !cancelled ? (
             <CancelDialog
+              id={b.id!}
               number={b.number!}
-              start={b.startDate!}
-              total={b.totalAmount ?? 0}
-              paid={b.paidAmount ?? 0}
               isNew={status === 'New'}
-              kind={tour.data ? (tour.data.isDomestic ? 'Domestic' : 'Foreign') : undefined}
               cancel={(reason) => cancelBooking(b.id!, reason)}
               queryKey={['booking', b.id]}
               onDone={setCancelled}
