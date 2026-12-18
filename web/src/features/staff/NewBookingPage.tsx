@@ -20,7 +20,7 @@ import { cn } from '@/lib/cn';
 import { formatDay, parseDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 import { ClientForm } from './ClientForm';
-import { Dialog, LeaveGuard, PageHead, Panel, SaveError, TextArea, useReportDirty, type DialogHandle } from './ui';
+import { Dialog, LeaveGuard, PageHead, Panel, SaveError, TextArea, useAllowSavedNavigation, useReportDirty, type DialogHandle } from './ui';
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -63,6 +63,7 @@ function Wizard({ clientId, tourId, urlStep, go }: { clientId: string; tourId: s
   const language = usePrefs((s) => s.language);
   const money = useMoney();
   const navigate = useNavigate();
+  const allowSavedNavigation = useAllowSavedNavigation();
   const client = useClient(clientId);
   const tour = useTour(tourId);
   const departures = useTourDepartures(tourId);
@@ -113,6 +114,7 @@ function Wizard({ clientId, tourId, urlStep, go }: { clientId: string; tourId: s
       toast(t('staff.created', { number: booking.number }));
       setTourists([]);
       await refreshStaff();
+      allowSavedNavigation();
       navigate(`/staff/bookings/${booking.id}`);
     },
   });

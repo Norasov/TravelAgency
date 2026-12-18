@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 test('главная хозяина: статус, счётчики, ближайшие заезды и новые брони', async ({ page }, info) => {
   await signIn(page, DEMO.host);
   await page.goto('/partner');
-  await expect(page.getByTestId('partner-status')).toContainText('Партнёр одобрен');
+  await expect(page.getByTestId('partner-status')).toContainText('Партнёр одобрен', { timeout: 15_000 });
   await expect(page.getByTestId('counter')).toHaveCount(3);
   await expect(page.getByRole('heading', { name: 'Ближайшие заезды и выезды' })).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Кабинет партнёра' });

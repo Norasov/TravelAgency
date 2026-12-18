@@ -185,6 +185,9 @@ export function useUrlState() {
 
 /** Несохранённые формы страницы: пока хоть одна открыта, уход на другую бронь спрашивает подтверждение (чек-лист 10.3). */
 const DirtyContext = createContext<(key: string, dirty: boolean) => void>(() => undefined);
+const SavedNavigationContext = createContext<() => void>(() => undefined);
+
+export const useAllowSavedNavigation = () => useContext(SavedNavigationContext);
 
 export function useReportDirty(key: string, dirty: boolean) {
   const report = useContext(DirtyContext);
@@ -197,6 +200,8 @@ export function useReportDirty(key: string, dirty: boolean) {
 export function LeaveGuard({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const [dirty, setDirty] = useState<Set<string>>(() => new Set());
+  const savedNavigation = useRef(false);
+  const allowSavedNavigation = useCallback(() => { savedNavigation.current = true; }, []);
   const report = useCallback((key: string, value: boolean) => {
     setDirty((prev) => {
       if (prev.has(key) === value) return prev;
@@ -206,14 +211,16 @@ export function LeaveGuard({ children }: { children: ReactNode }) {
       return next;
     });
   }, []);
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty.size > 0 && currentLocation.pathname !== nextLocation.pathname);
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => !savedNavigation.current && dirty.size > 0 && currentLocation.pathname !== nextLocation.pathname);
   const dialog = useRef<DialogHandle>(null);
   useEffect(() => {
     if (blocker.state === 'blocked') dialog.current?.open();
   }, [blocker.state]);
   return (
     <DirtyContext.Provider value={report}>
-      {children}
+      <SavedNavigationContext.Provider value={allowSavedNavigation}>
+        {children}
+      </SavedNavigationContext.Provider>
       <Dialog ref={dialog} title={t('staff.leaveTitle')} onClose={() => blocker.state === 'blocked' && blocker.reset()}>
         <p className="font-body text-body-lg text-dark-on-surface-variant">{t('staff.leaveText')}</p>
         <div className="flex flex-wrap justify-end gap-3">

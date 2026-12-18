@@ -26,6 +26,7 @@ docker compose up --build
 |---|---|
 | Swagger | http://localhost:5000/swagger |
 | API | http://localhost:5000/api/v1/... |
+| Сайт | http://localhost |
 | Письма (smtp4dev) | http://localhost:3000 |
 
 В Swagger: `POST /api/v1/auth/login` → скопируйте `data.token` → кнопка **Authorize** → вставьте токен.
@@ -77,13 +78,13 @@ docker compose up --build
 
 ## Локальная разработка без контейнера API
 
-Нужен .NET SDK 10. База и SMTP — в Docker с открытыми портами (`5433` и `2525`):
+Нужен .NET SDK 10. База и SMTP — в Docker с открытыми портами (`5432` и `2525`):
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d database smtp4dev
 dotnet tool restore
 cd src/TravelAgency.WebApi
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5433;Database=travelagency;Username=postgres;Password=<DB_PASSWORD>"
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=travelagency;Username=postgres;Password=<DB_PASSWORD>"
 dotnet user-secrets set "Jwt:Key" "<ключ не короче 32 символов>"
 dotnet user-secrets set "Seed:AdminPassword" "<пароль администратора>"
 dotnet run
@@ -203,12 +204,16 @@ Cron и бизнес-даты считаются по часовому пояс�
 
 ## Фронтенд (web/)
 
-Сайт для компьютера на React + TypeScript + Vite. Нужен Node.js 22+ и запущенный backend на http://localhost:5000.
+Сайт для компьютера на React + TypeScript + Vite. `docker compose up --build` собирает фронтенд в `web/Dockerfile` и запускает Nginx на http://localhost. Nginx отдаёт SPA-маршруты при прямом открытии и обновлении страницы и проксирует `/api` в контейнер API. Порты можно переопределить переменными `WEB_PORT` (по умолчанию 80), `API_PORT` (5000) и `SMTP_UI_PORT` (3000).
+
+Для локальной разработки нужны Node.js 22+ и запущенный backend на http://localhost:5000:
 
 ```
 cd web
-npm install
+npm ci
 npm run dev        # http://localhost:5173, /api проксируется в backend
 npm run api:types  # обновить типы из Swagger
 npx playwright test
 ```
+
+Для другого адреса API при разработке задайте `VITE_API_PROXY`. Для браузерных тестов на собранном сайте задайте `E2E_BASE_URL`. Проекты Playwright охватывают Chrome, Firefox и WebKit на 1280 и 1440 px и отдельную проверку ширин 1024–1920 px в Chrome; перед запуском установите браузеры командой `npx playwright install firefox webkit`.

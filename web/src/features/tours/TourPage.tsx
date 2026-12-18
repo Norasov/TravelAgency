@@ -343,7 +343,7 @@ export function TourPage() {
                     </div>
                   </div>
                   {data.hotelStars ? (
-                    <span className="flex shrink-0 items-center gap-0.5" aria-label={t('catalog.stars', { count: data.hotelStars })}>
+                    <span role="img" className="flex shrink-0 items-center gap-0.5" aria-label={t('catalog.stars', { count: data.hotelStars })}>
                       {Array.from({ length: data.hotelStars }, (_, i) => (
                         <Star key={i} className="size-4 fill-ice-blue text-ice-blue" aria-hidden />
                       ))}

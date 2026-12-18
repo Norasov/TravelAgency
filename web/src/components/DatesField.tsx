@@ -40,7 +40,7 @@ export function DatesField({ label, placeholder, from, to, onChange, className }
           <CalendarDays className="size-5 shrink-0 text-ice-blue" strokeWidth={1.75} aria-hidden />
           <span className="flex min-w-0 flex-1 flex-col justify-center">
             <span className="mb-1 font-label text-label-sm leading-none text-sky-light">{label}</span>
-            <span className={cn('truncate font-body text-body-md', text ? 'text-on-lapis' : 'text-white/80')}>{text || placeholder}</span>
+            <span className={cn('truncate font-body text-body-md', text ? 'text-on-lapis' : 'text-on-lake')}>{text || placeholder}</span>
           </span>
         </button>
       </Popover.Trigger>

@@ -181,7 +181,7 @@ test('должники, выезды и загрузка домов', async ({ p
 
 test('брони гостевых домов: список и карточка с оплатой', async ({ page }, info) => {
   await page.goto('/staff/stay-bookings?status=Confirmed');
-  await page.locator('tbody tr').first().click();
+  await page.locator('tbody tr').first().getByRole('link').click();
   await expect(page).toHaveURL(/\/staff\/stay-bookings\/[0-9a-f-]{36}/);
   await expect(page.getByTestId('details-number')).toHaveText(/^GH-/);
   await expect(page.getByLabel('Сумма, сомони')).not.toHaveValue('');

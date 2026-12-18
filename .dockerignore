@@ -14,3 +14,6 @@ deploy
 tz_1.pdf
 docker-compose*.yml
 **/Dockerfile
+web/node_modules
+web/dist
+web/e2e/.results
