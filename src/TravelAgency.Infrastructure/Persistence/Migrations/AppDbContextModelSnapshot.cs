@@ -705,6 +705,9 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int?>("AltitudeMeters")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("CountryId")
                         .HasColumnType("uuid");
 
@@ -780,6 +783,9 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                     b.Property<string>("Address")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
+
+                    b.Property<int?>("AltitudeMeters")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("BreakfastIncluded")
                         .HasColumnType("boolean");

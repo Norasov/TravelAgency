@@ -103,6 +103,25 @@ test('дом хозяина: комнаты с ценами, новая комн
   expect(sent).toMatchObject({ name: 'Семейная', capacity: 4, quantity: 1, pricePerNight: 600, isActive: true });
 });
 
+test('хозяин задаёт высоту дома: диапазон проверяется до отправки', async ({ page }) => {
+  await signIn(page, DEMO.host);
+  await page.goto(`/partner/stays/${KARAKUL}`);
+  const altitude = page.getByLabel('Высота над уровнем моря, м');
+  await altitude.fill('9001');
+  await page.getByRole('button', { name: 'Сохранить', exact: true }).first().click();
+  await expect(page.getByText('Укажите целое число от 0 до 9000')).toBeVisible();
+  let sent: Record<string, unknown> | null = null;
+  await page.route(`**/api/v1/guesthouses/${KARAKUL}`, async (route) => {
+    if (route.request().method() !== 'PUT') return route.fallback();
+    sent = route.request().postDataJSON();
+    await route.fulfill({ json: { success: true, code: 200, message: 'Гостевой дом изменён', data: {} } });
+  });
+  await altitude.fill('4050');
+  await page.getByRole('button', { name: 'Сохранить', exact: true }).first().click();
+  await expect(page.getByRole('status').filter({ hasText: 'Гостевой дом изменён' })).toBeVisible();
+  expect(sent).toMatchObject({ altitudeMeters: 4050 });
+});
+
 test('календарь: ночи с бронями мешают закрыть даты, свободные закрываются', async ({ page }, info) => {
   // Ищем ночь, где комната занята полностью: демо-брони стоят на разных датах в разных базах.
   const today = new Date().toISOString().slice(0, 10);

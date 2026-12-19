@@ -7,7 +7,7 @@
     "country": "TravelAgency · Тоҷикистон",
     "address": "Душанбе, хиёбони Рӯдакӣ, 48"
   },
-  "map": { "open": "Дар харита кушоед", "latitude": "Арз", "longitude": "Тӯл" },
+  "map": { "open": "Дар харита кушоед", "latitude": "Арз", "longitude": "Тӯл", "altitude": "Баландӣ аз сатҳи баҳр, м", "altitudeError": "Адади бутун аз 0 то 9000 ворид кунед" },
   "publicPartner": { "type": { "Guide": "Роҳбалад", "TourOperator": "Ширкати сайёҳӣ", "GuesthouseOwner": "Соҳиби меҳмонхона" }, "about": "Дар бораи шарик", "tours": "Сафарҳо", "stays": "Меҳмонхонаҳо", "noTours": "Ҳоло сафари нашршуда нест.", "noStays": "Ҳоло меҳмонхонаи нашршуда нест.", "notFound": "Шарик ёфт нашуд", "toCatalog": "Ба феҳристи сафарҳо" },
   "nav": {
     "main": "Менюи асосӣ",

@@ -6263,6 +6263,8 @@ export interface components {
             descriptionEn?: string | null;
             /** Format: uri */
             imageUrl?: string | null;
+            /** Format: int32 */
+            altitudeMeters?: number | null;
             isActive?: boolean;
         };
         CreateExtraServiceDto: {
@@ -6297,6 +6299,8 @@ export interface components {
             description?: string | null;
             descriptionEn?: string | null;
             address?: string | null;
+            /** Format: int32 */
+            altitudeMeters?: number | null;
             /** Format: double */
             latitude?: number | null;
             /** Format: double */
@@ -6572,6 +6576,8 @@ export interface components {
         DestinationDto: {
             /** Format: uuid */
             id?: string;
+            /** Format: int32 */
+            altitudeMeters?: number | null;
             /** Format: uuid */
             countryId?: string;
             countryName?: string;
@@ -6593,6 +6599,8 @@ export interface components {
         DestinationListItemDto: {
             /** Format: uuid */
             id?: string;
+            /** Format: int32 */
+            altitudeMeters?: number | null;
             /** Format: uuid */
             countryId?: string;
             countryName?: string;
@@ -6818,6 +6826,10 @@ export interface components {
         GuesthouseDto: {
             /** Format: uuid */
             id?: string;
+            /** Format: int32 */
+            altitudeMeters?: number | null;
+            /** Format: int32 */
+            destinationAltitudeMeters?: number | null;
             /** Format: uuid */
             partnerId?: string;
             partnerName?: string;
@@ -6858,6 +6870,8 @@ export interface components {
         GuesthouseListItemDto: {
             /** Format: uuid */
             id?: string;
+            /** Format: int32 */
+            altitudeMeters?: number | null;
             name?: string;
             /** Format: uuid */
             destinationId?: string;
@@ -7654,6 +7668,8 @@ export interface components {
         TourDto: {
             /** Format: uuid */
             id?: string;
+            /** Format: int32 */
+            altitudeMeters?: number | null;
             title?: string;
             /** Format: uuid */
             destinationId?: string;
@@ -7703,6 +7719,8 @@ export interface components {
         TourListItemDto: {
             /** Format: uuid */
             id?: string;
+            /** Format: int32 */
+            altitudeMeters?: number | null;
             isActive?: boolean;
             moderationStatus?: components["schemas"]["ModerationStatus"];
             title?: string;
@@ -7878,6 +7896,8 @@ export interface components {
             descriptionEn?: string | null;
             /** Format: uri */
             imageUrl?: string | null;
+            /** Format: int32 */
+            altitudeMeters?: number | null;
             isActive?: boolean;
         };
         UpdateExtraServiceDto: {
@@ -7895,6 +7915,8 @@ export interface components {
             description?: string | null;
             descriptionEn?: string | null;
             address?: string | null;
+            /** Format: int32 */
+            altitudeMeters?: number | null;
             /** Format: double */
             latitude?: number | null;
             /** Format: double */

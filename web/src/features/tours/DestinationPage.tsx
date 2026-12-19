@@ -54,7 +54,7 @@ export function DestinationPage() {
   }
 
   const d = destination.data;
-  const altitude = altitudeOf(d.name);
+  const altitude = d.altitudeMeters ?? altitudeOf(d.name);
   const tours = d.tours ?? [];
   const hotels = (d.hotels ?? []).filter((h) => h.isActive !== false);
 

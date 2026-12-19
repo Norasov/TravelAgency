@@ -56,7 +56,7 @@ function toBody(kind: DictKind, v: Values) {
     case 'countries':
       return { name: s('name'), nameEn: opt('nameEn'), visaRequired: Boolean(v.visaRequired) };
     case 'destinations':
-      return { countryId: s('countryId'), name: s('name'), nameEn: opt('nameEn'), description: opt('description'), descriptionEn: opt('descriptionEn'), imageUrl: opt('imageUrl'), isActive: Boolean(v.isActive) };
+      return { countryId: s('countryId'), name: s('name'), nameEn: opt('nameEn'), description: opt('description'), descriptionEn: opt('descriptionEn'), imageUrl: opt('imageUrl'), altitudeMeters: s('altitudeMeters') ? num('altitudeMeters') : null, isActive: Boolean(v.isActive) };
     case 'hotels':
       return { destinationId: s('destinationId'), name: s('name'), nameEn: opt('nameEn'), stars: num('stars'), address: opt('address'), description: opt('description'), descriptionEn: opt('descriptionEn'), isActive: Boolean(v.isActive) };
     case 'meal-plans':
@@ -70,7 +70,7 @@ function toBody(kind: DictKind, v: Values) {
 
 const EMPTY: Record<DictKind, Values> = {
   countries: { name: '', nameEn: '', visaRequired: false },
-  destinations: { countryId: '', name: '', nameEn: '', description: '', descriptionEn: '', imageUrl: '', isActive: true },
+  destinations: { countryId: '', name: '', nameEn: '', description: '', descriptionEn: '', imageUrl: '', altitudeMeters: '', isActive: true },
   hotels: { destinationId: '', name: '', nameEn: '', stars: '3', address: '', description: '', descriptionEn: '', isActive: true },
   'meal-plans': { code: 'BB', name: '', pricePerNight: '0' },
   'room-types': { name: '', priceCoefficient: '1' },
@@ -307,6 +307,7 @@ function DictForm({ kind, initial, onSubmit }: { kind: DictKind; initial: Values
     countryId: kind === 'destinations' && !s('countryId') ? t('admin.dict.pick') : undefined,
     destinationId: kind === 'hotels' && !s('destinationId') ? t('admin.dict.pick') : undefined,
     imageUrl: kind === 'destinations' && !isPhotoUrl(s('imageUrl').trim()) ? t('staff.tours.urlError') : undefined,
+    altitudeMeters: kind === 'destinations' && s('altitudeMeters') && (!Number.isInteger(num('altitudeMeters')) || num('altitudeMeters') < 0 || num('altitudeMeters') > 9000) ? t('map.altitudeError') : undefined,
     pricePerNight: kind === 'meal-plans' && !(s('pricePerNight') !== '' && num('pricePerNight') >= 0) ? t('admin.dict.priceError') : undefined,
     price: kind === 'extra-services' && !(s('price') !== '' && num('price') >= 0) ? t('admin.dict.priceError') : undefined,
     priceCoefficient: kind === 'room-types' && !(num('priceCoefficient') >= 1 && num('priceCoefficient') <= 3) ? t('admin.dict.coefficientError') : undefined,
@@ -354,6 +355,7 @@ function DictForm({ kind, initial, onSubmit }: { kind: DictKind; initial: Values
         {text('name', t('admin.dict.name'), { maxLength: kind === 'hotels' ? 150 : kind === 'meal-plans' || kind === 'room-types' ? 50 : 100, autoFocus: true })}
         {kind === 'countries' || kind === 'destinations' || kind === 'hotels' ? text('nameEn', t('admin.dict.nameEn'), { maxLength: 150, lang: 'en' }) : null}
         {kind === 'destinations' ? pick('countryId', t('admin.dict.country'), countries.data) : null}
+        {kind === 'destinations' ? text('altitudeMeters', t('map.altitude'), { type: 'number', min: 0, max: 9000, step: 1, inputMode: 'numeric' }) : null}
         {kind === 'hotels' ? pick('destinationId', t('admin.dict.destination'), destinations.data) : null}
         {kind === 'hotels' ? (
           <Select label={t('admin.dict.stars')} value={s('stars')} onChange={(e) => setV((p) => ({ ...p, stars: e.target.value }))}>

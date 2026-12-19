@@ -173,6 +173,21 @@ test('справочники: направление с турами сразу 
   await expect(form.getByText('Коэффициент — от 1 до 3')).toBeVisible();
 });
 
+test('администратор задаёт высоту направления с проверкой диапазона', async ({ page }) => {
+  await page.goto('/admin/dictionaries');
+  await page.getByRole('button', { name: 'Изменить: Искандеркуль' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Изменить: Искандеркуль' });
+  const altitude = dialog.getByLabel('Высота над уровнем моря, м');
+  await altitude.fill('9001');
+  await dialog.getByRole('button', { name: 'Сохранить' }).click();
+  await expect(dialog.getByText('Укажите целое число от 0 до 9000')).toBeVisible();
+  const sent = await capture(page, 'PUT', /\/api\/v1\/destinations\/.+/);
+  await altitude.fill('2500');
+  await dialog.getByRole('button', { name: 'Сохранить' }).click();
+  await expect(dialog).toBeHidden();
+  expect(sent.body).toMatchObject({ altitudeMeters: 2500 });
+});
+
 test('валюты: устаревший курс подсвечен, новый курс с подсказкой пересчёта', async ({ page }, info) => {
   await page.goto('/admin/currencies');
   await expect(page.getByRole('alert')).toContainText('Курсы не обновлялись больше 48 часов');

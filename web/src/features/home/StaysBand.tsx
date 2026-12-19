@@ -44,7 +44,7 @@ export function StaysBand() {
           ) : (
             <ul className="grid grid-cols-3 items-stretch gap-4 xl:gap-5">
               {stays.data.map((stay, i) => {
-                const altitude = altitudeOf(stay.destinationName);
+                const altitude = stay.altitudeMeters ?? altitudeOf(stay.destinationName);
                 const meta = [altitude ? t('profile.meters', { value: formatNumber(altitude, language) }) : null, stay.destinationName]
                   .filter(Boolean)
                   .join(' · ');

@@ -69,7 +69,7 @@ export function WeekendBand() {
                   title={tour.title ?? ''}
                   meta={meta(tour)}
                   imageUrl={tour.imageUrl}
-                  altitude={altitudeOf(tour.destinationName)}
+                  altitude={tour.altitudeMeters ?? altitudeOf(tour.destinationName)}
                   priceFrom={tour.priceFrom}
                   approxPrices={tour.approxPrices}
                   seatsLeft={seatsOf(details[i]?.data)}

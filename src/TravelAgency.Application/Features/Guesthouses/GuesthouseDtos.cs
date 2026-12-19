@@ -13,6 +13,7 @@ public class CreateGuesthouseDto
     public string? Description { get; set; }
     public string? DescriptionEn { get; set; }
     [MaxLength(300)] public string? Address { get; set; }
+    [Range(0, 9000)] public int? AltitudeMeters { get; set; }
     [Range(typeof(decimal), "-90", "90", ParseLimitsInInvariantCulture = true)] public decimal? Latitude { get; set; }
     [Range(typeof(decimal), "-180", "180", ParseLimitsInInvariantCulture = true)] public decimal? Longitude { get; set; }
     /// <summary>Телефон дома; клиент видит его только после оплаты брони.</summary>
@@ -28,6 +29,8 @@ public class UpdateGuesthouseDto : CreateGuesthouseDto;
 public class GuesthouseDto
 {
     public Guid Id { get; set; }
+    public int? AltitudeMeters { get; set; }
+    public int? DestinationAltitudeMeters { get; set; }
     public Guid PartnerId { get; set; }
     public string PartnerName { get; set; } = string.Empty;
     public Guid DestinationId { get; set; }
@@ -56,6 +59,7 @@ public class GuesthouseDto
 public class GuesthouseListItemDto
 {
     public Guid Id { get; set; }
+    public int? AltitudeMeters { get; set; }
     public string Name { get; set; } = string.Empty;
     public Guid DestinationId { get; set; }
     public string DestinationName { get; set; } = string.Empty;

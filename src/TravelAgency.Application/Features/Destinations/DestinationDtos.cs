@@ -14,6 +14,7 @@ public class CreateDestinationDto
     [MaxLength(4000)] public string? Description { get; set; }
     [MaxLength(4000)] public string? DescriptionEn { get; set; }
     [MaxLength(500), Url] public string? ImageUrl { get; set; }
+    [Range(0, 9000)] public int? AltitudeMeters { get; set; }
     public bool IsActive { get; set; } = true;
 }
 
@@ -23,6 +24,7 @@ public class UpdateDestinationDto : CreateDestinationDto;
 public class DestinationDto
 {
     public Guid Id { get; set; }
+    public int? AltitudeMeters { get; set; }
     public Guid CountryId { get; set; }
     public string CountryName { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
@@ -36,6 +38,7 @@ public class DestinationDto
 public class DestinationListItemDto
 {
     public Guid Id { get; set; }
+    public int? AltitudeMeters { get; set; }
     public Guid CountryId { get; set; }
     public string CountryName { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;

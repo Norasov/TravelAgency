@@ -229,7 +229,7 @@ export function TourPage() {
   }
 
   const data = tour.data;
-  const altitude = data.isDomestic ? altitudeOf(data.destinationName) : undefined;
+  const altitude = data.isDomestic ? (data.altitudeMeters ?? altitudeOf(data.destinationName)) : undefined;
   const included = (data.included ?? '')
     .split(/[\n;]|,(?![^(]*\))/)
     .map((s) => s.trim())

@@ -86,6 +86,7 @@ public class TourDto
     public TourDto Copy() => (TourDto)MemberwiseClone();
 
     public Guid Id { get; set; }
+    public int? AltitudeMeters { get; set; }
     public string Title { get; set; } = string.Empty;
     public Guid DestinationId { get; set; }
     public string DestinationName { get; set; } = string.Empty;
@@ -123,6 +124,7 @@ public class TourDto
 public class TourListItemDto
 {
     public Guid Id { get; set; }
+    public int? AltitudeMeters { get; set; }
     public bool IsActive { get; set; }
     public ModerationStatus ModerationStatus { get; set; }
     public string Title { get; set; } = string.Empty;

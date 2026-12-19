@@ -162,7 +162,7 @@ export function CatalogPage({ weekend = false }: { weekend?: boolean }) {
                       title={tour.title ?? ''}
                       meta={meta(tour)}
                       imageUrl={tour.imageUrl}
-                      altitude={tour.isDomestic ? altitudeOf(tour.destinationName) : undefined}
+                      altitude={tour.isDomestic ? (tour.altitudeMeters ?? altitudeOf(tour.destinationName)) : undefined}
                       priceFrom={tour.priceFrom}
                       approxPrices={tour.approxPrices}
                       badge={tour.tourType === 'Weekend' ? t('catalog.weekendBadge') : undefined}

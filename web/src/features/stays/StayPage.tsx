@@ -73,7 +73,7 @@ export function StayPage() {
   const datesError = datesProblem ? t(datesProblem, { count: 30 }) : stay.isError && stay.error instanceof ApiError ? stay.error.message : null;
   const datesSet = Boolean(query.checkIn && query.checkOut) && !datesError;
   const nights = datesSet ? nightsBetween(query.checkIn!, query.checkOut!) : 0;
-  const altitude = altitudeOf(data.destinationName);
+  const altitude = data.altitudeMeters ?? data.destinationAltitudeMeters ?? altitudeOf(data.destinationName);
   const facts = [
     { icon: <MapPin />, text: data.address || data.destinationName || '' },
     altitude ? { icon: <MapPin />, text: t('profile.meters', { value: formatNumber(altitude, language) }) } : null,

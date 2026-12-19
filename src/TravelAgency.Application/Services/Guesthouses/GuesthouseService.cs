@@ -112,6 +112,7 @@ public class GuesthouseService(
             .Select(g => new GuesthouseListItemDto
             {
                 Id = g.Id,
+                AltitudeMeters = g.AltitudeMeters ?? g.Destination!.AltitudeMeters,
                 Name = en && g.NameEn != null ? g.NameEn : g.Name,
                 DestinationId = g.DestinationId,
                 DestinationName = en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name,
@@ -146,6 +147,8 @@ public class GuesthouseService(
             {
                 Dto = new GuesthouseDto
                 {
+                    AltitudeMeters = g.AltitudeMeters,
+                    DestinationAltitudeMeters = g.Destination!.AltitudeMeters,
                     Id = g.Id,
                     PartnerId = g.PartnerId,
                     PartnerName = g.Partner!.CompanyName,
@@ -527,6 +530,7 @@ public class GuesthouseService(
         house.Description = dto.Description;
         house.DescriptionEn = dto.DescriptionEn;
         house.Address = dto.Address?.Trim();
+        house.AltitudeMeters = dto.AltitudeMeters;
         house.Latitude = dto.Latitude;
         house.Longitude = dto.Longitude;
         house.Phone = phone;

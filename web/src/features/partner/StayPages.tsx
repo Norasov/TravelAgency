@@ -130,7 +130,7 @@ export function PartnerStaysPage() {
   );
 }
 
-const emptyStay: StayInput = { destinationId: '', name: '', nameEn: '', description: '', descriptionEn: '', address: '', latitude: null, longitude: null, phone: '', imageUrl: '', breakfastIncluded: false, isActive: true };
+const emptyStay: StayInput = { destinationId: '', name: '', nameEn: '', description: '', descriptionEn: '', address: '', altitudeMeters: null, latitude: null, longitude: null, phone: '', imageUrl: '', breakfastIncluded: false, isActive: true };
 
 const fromStay = (s: StayFull): StayInput => ({
   destinationId: s.destinationId ?? '',
@@ -139,6 +139,7 @@ const fromStay = (s: StayFull): StayInput => ({
   description: s.description ?? '',
   descriptionEn: s.descriptionEn ?? '',
   address: s.address ?? '',
+  altitudeMeters: s.altitudeMeters ?? null,
   latitude: s.latitude ?? null,
   longitude: s.longitude ?? null,
   phone: s.phone ?? '',
@@ -193,6 +194,7 @@ function StayEditor({ id, initial, own, rooms }: { id?: string; initial: StayInp
     name: v.name.trim() ? undefined : t('staff.required'),
     destinationId: v.destinationId ? undefined : t('staff.required'),
     imageUrl: isPhotoUrl(v.imageUrl) ? undefined : t('staff.tours.urlError'),
+    altitudeMeters: v.altitudeMeters != null && (!Number.isInteger(v.altitudeMeters) || v.altitudeMeters < 0 || v.altitudeMeters > 9000) ? t('map.altitudeError') : undefined,
   };
   const valid = !Object.values(errors).some(Boolean);
   const show = (key: keyof typeof errors) => (touched ? errors[key] : undefined);
@@ -283,6 +285,7 @@ function StayEditor({ id, initial, own, rooms }: { id?: string; initial: StayInp
             </Select>
             <Field label={t('partner.stays.phone')} type="tel" autoComplete="tel" maxLength={30} value={v.phone ?? ''} onChange={(e) => set({ phone: e.target.value })} />
             <Field label={t('partner.stays.address')} className="col-span-2" maxLength={300} value={v.address ?? ''} onChange={(e) => set({ address: e.target.value })} />
+            <Field label={t('map.altitude')} type="number" min={0} max={9000} step={1} value={v.altitudeMeters ?? ''} onChange={(e) => set({ altitudeMeters: e.target.value === '' ? null : Number(e.target.value) })} error={show('altitudeMeters')} />
             <Field label={t('map.latitude')} type="number" step="0.000001" min={-90} max={90} value={v.latitude ?? ''} onChange={(e) => set({ latitude: e.target.value === '' ? null : Number(e.target.value) })} />
             <Field label={t('map.longitude')} type="number" step="0.000001" min={-180} max={180} value={v.longitude ?? ''} onChange={(e) => set({ longitude: e.target.value === '' ? null : Number(e.target.value) })} />
           </div>

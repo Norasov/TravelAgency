@@ -10,6 +10,8 @@ public class Destination
     public string? Description { get; set; }
     public string? DescriptionEn { get; set; }
     public string? ImageUrl { get; set; }
+    /// <summary>Высота населённого пункта над уровнем моря в метрах; пусто, если значение не проверено.</summary>
+    public int? AltitudeMeters { get; set; }
     public bool IsActive { get; set; } = true;
 
     public Country? Country { get; set; }

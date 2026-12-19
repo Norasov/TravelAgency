@@ -154,7 +154,7 @@ export function StaysPage() {
             ) : (
               <ul className={cn('grid grid-cols-3 items-stretch gap-4 transition-opacity xl:gap-6', stays.isFetching && 'opacity-60')} aria-busy={stays.isFetching}>
                 {stays.data.data?.map((stay) => {
-                  const altitude = altitudeOf(stay.destinationName);
+                  const altitude = stay.altitudeMeters ?? altitudeOf(stay.destinationName);
                   const meta = [stay.destinationName, altitude ? t('profile.meters', { value: formatNumber(altitude, language) }) : null].filter(Boolean).join(' · ');
                   const breakfast = stay.breakfastIncluded ? t('stays.breakfast') : t('stays.noBreakfast');
                   return (

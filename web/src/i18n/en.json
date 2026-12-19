@@ -7,7 +7,7 @@
     "country": "TravelAgency · Tajikistan",
     "address": "48 Rudaki Ave, Dushanbe"
   },
-  "map": { "open": "Open map", "latitude": "Latitude", "longitude": "Longitude" },
+  "map": { "open": "Open map", "latitude": "Latitude", "longitude": "Longitude", "altitude": "Elevation above sea level, m", "altitudeError": "Enter an integer from 0 to 9000" },
   "publicPartner": { "type": { "Guide": "Guide", "TourOperator": "Tour operator", "GuesthouseOwner": "Guesthouse host" }, "about": "About this partner", "tours": "Tours", "stays": "Guesthouses", "noTours": "No published tours yet.", "noStays": "No published guesthouses yet.", "notFound": "Partner not found", "toCatalog": "Browse tours" },
   "nav": {
     "main": "Main navigation",
