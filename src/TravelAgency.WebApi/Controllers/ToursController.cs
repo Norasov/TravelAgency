@@ -15,6 +15,11 @@ namespace TravelAgency.WebApi.Controllers;
 [Route("api/v{version:apiVersion}/tours")]
 public class ToursController(ITourService tours, IDepartureService departures) : ApiControllerBase
 {
+    /// <summary>Все туры с поиском и пагинацией, включая неактивные. Только сотрудники.</summary>
+    [Authorize(Policy = Policies.ActiveStaffOnly)]
+    [HttpGet("staff")]
+    public async Task<ActionResult<PagedResponse<TourListItemDto>>> GetStaffList([FromQuery] StaffTourFilter filter, CancellationToken ct) =>
+        Reply(await tours.GetStaffListAsync(filter, ct));
     /// <summary>Очередь туров на модерации. Только активный администратор.</summary>
     [Authorize(Policy = Policies.ActiveStaffOnly, Roles = Roles.Admin)]
     [HttpGet("pending")]

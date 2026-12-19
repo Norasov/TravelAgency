@@ -123,6 +123,8 @@ public class TourDto
 public class TourListItemDto
 {
     public Guid Id { get; set; }
+    public bool IsActive { get; set; }
+    public ModerationStatus ModerationStatus { get; set; }
     public string Title { get; set; } = string.Empty;
     public Guid DestinationId { get; set; }
     public string DestinationName { get; set; } = string.Empty;
@@ -141,6 +143,12 @@ public class TourListItemDto
     public List<Currencies.ApproxPriceDto> ApproxPrices { get; set; } = [];
     public DateOnly? NearestDeparture { get; set; }
     public string? ImageUrl { get; set; }
+}
+
+/// <summary>Поиск для списка сотрудника, включая неактивные туры и объекты на модерации.</summary>
+public class StaffTourFilter : Common.Filters.PagedFilter
+{
+    [MaxLength(150)] public string? Search { get; set; }
 }
 
 /// <summary>

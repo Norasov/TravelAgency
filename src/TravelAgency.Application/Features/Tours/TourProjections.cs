@@ -17,6 +17,8 @@ public static class TourProjections
     public static Expression<Func<Tour, TourListItemDto>> ToListItem(DateOnly today, string homeCountry, bool en) => t => new TourListItemDto
     {
         Id = t.Id,
+        IsActive = t.IsActive,
+        ModerationStatus = t.ModerationStatus,
         Title = en && t.TitleEn != null ? t.TitleEn : t.Title,
         DestinationId = t.DestinationId,
         DestinationName = en && t.Destination!.NameEn != null ? t.Destination.NameEn : t.Destination!.Name,

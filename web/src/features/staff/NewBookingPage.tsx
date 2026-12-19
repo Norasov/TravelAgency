@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Check, Plus, Search, UserRound } from 'lucide-re
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { createBooking } from '@/api/bookings';
-import { refreshStaff, useClient, useClients, useStaffTours } from '@/api/staff';
+import { refreshStaff, useBookableTours, useClient, useClients } from '@/api/staff';
 import { SEARCH_DELAY, useDebounced, useMealPlans, usePriceCalculation, useRoomTypes, useTour, useTourDepartures } from '@/api/tours';
 import { ErrorState } from '@/components/ErrorState';
 import { useMoney } from '@/components/Money';
@@ -363,7 +363,7 @@ function ClientStep({ selected, onPick }: { selected: string; onPick: (id: strin
 
 function TourPicker({ value, onChange }: { value: string; onChange: (id: string) => void }) {
   const { t } = useTranslation();
-  const tours = useStaffTours();
+  const tours = useBookableTours();
   return (
     <Select label={t('staff.col.tour')} value={value} onChange={(e) => onChange(e.target.value)}>
       <option value="">{t('staff.tours.pick')}</option>

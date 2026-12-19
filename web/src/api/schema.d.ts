@@ -5205,6 +5205,48 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/v1/tours/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Все туры с поиском и пагинацией, включая неактивные. Только сотрудники. */
+        get: {
+            parameters: {
+                query?: {
+                    Search?: string;
+                    PageNumber?: number;
+                    PageSize?: number;
+                    SortBy?: string;
+                    SortDesc?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TourListItemDtoPagedResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tours/pending": {
         parameters: {
             query?: never;
@@ -7661,6 +7703,8 @@ export interface components {
         TourListItemDto: {
             /** Format: uuid */
             id?: string;
+            isActive?: boolean;
+            moderationStatus?: components["schemas"]["ModerationStatus"];
             title?: string;
             /** Format: uuid */
             destinationId?: string;

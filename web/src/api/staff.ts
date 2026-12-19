@@ -131,14 +131,21 @@ export function useStayOccupancy(from?: string, to?: string) {
   });
 }
 
-/**
- * Туры каталога для панели. Поиска по названию в API нет — фильтруем на странице.
- * shortcut: берём первые 100 туров каталога (неактивных и туров на модерации тут нет); когда туров станет больше — нужен поиск в API.
- */
-export function useStaffTours() {
+/** Все туры для сотрудника: поиск и пагинация выполняются сервером до выдачи страницы. */
+export function useStaffTours(search: string, page: number) {
   const language = usePrefs((s) => s.language);
   return useQuery({
-    queryKey: ['staff', 'tours', language],
+    queryKey: ['staff', 'tours', language, search, page],
+    queryFn: ({ signal }) => getPaged<Schemas['TourListItemDto']>('/tours/staff', { Search: search || undefined, PageNumber: page, PageSize: 20 }, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Выбор для создания брони: только опубликованные доступные туры. */
+export function useBookableTours() {
+  const language = usePrefs((s) => s.language);
+  return useQuery({
+    queryKey: ['staff', 'bookable-tours', language],
     queryFn: () => getPaged<Schemas['TourListItemDto']>('/tours', { SortBy: 'title', PageNumber: 1, PageSize: 100 }),
   });
 }

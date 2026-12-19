@@ -34,6 +34,22 @@ public class TourService(
     private const string NotFound = "Тур не найден";
     private readonly string _home = localization.Value.HomeCountry;
 
+    public async Task<PagedResponse<TourListItemDto>> GetStaffListAsync(StaffTourFilter filter, CancellationToken ct)
+    {
+        var search = filter.Search?.Trim().ToLowerInvariant();
+        var query = db.Tours.AsNoTracking();
+        if (!string.IsNullOrEmpty(search))
+            query = query.Where(t => t.Title.ToLower().Contains(search) ||
+                (t.TitleEn != null && t.TitleEn.ToLower().Contains(search)) ||
+                t.Destination!.Name.ToLower().Contains(search) ||
+                (t.Destination.NameEn != null && t.Destination.NameEn.ToLower().Contains(search)));
+        var total = await query.CountAsync(ct);
+        var items = (await query.OrderBy(t => t.Title).ThenBy(t => t.Id).Page(filter)
+            .Select(TourProjections.ToListItem(clock.Today, _home, AppLanguage.IsEnglish))
+            .ToListAsync(ct)).RoundPrices(await currencies.GetPricerAsync(ct));
+        return PagedResponse<TourListItemDto>.Create(items, total, filter);
+    }
+
     public async Task<PagedResponse<PendingModerationItemDto>> GetPendingAsync(PagedFilter filter, CancellationToken ct)
     {
         var query = db.Tours.AsNoTracking().Where(t => t.ModerationStatus == ModerationStatus.Pending);

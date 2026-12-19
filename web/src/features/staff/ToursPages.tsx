@@ -4,6 +4,7 @@ import { ChevronRight, ExternalLink, Pencil, Plus, Search, X } from 'lucide-reac
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ApiError } from '@/api/client';
+import type { ModerationStatus } from '@/api/partner';
 import { queryClient } from '@/api/queryClient';
 import {
   cancelDeparture,
@@ -21,46 +22,47 @@ import {
   type TourInput,
 } from '@/api/staff';
 import { refreshPartner, useMyTours, type PartnerTour } from '@/api/partner';
-import { TOUR_TYPES, useDestinations, useHomeDestinations, useTourDepartures, type Departure } from '@/api/tours';
+import { SEARCH_DELAY, useDebounced, TOUR_TYPES, useDestinations, useHomeDestinations, useTourDepartures, type Departure } from '@/api/tours';
 import { ErrorState } from '@/components/ErrorState';
 import { useMoney } from '@/components/Money';
 import { toast } from '@/components/Toast';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Field } from '@/components/ui/Field';
+import { Pagination } from '@/components/ui/Pagination';
 import { Select } from '@/components/ui/Select';
 import { TableScroll } from '@/components/ui/TableScroll';
 import { cn } from '@/lib/cn';
 import { formatDay, parseDateOnly, toDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
-import { ModerationNote } from '@/features/partner/Moderation';
+import { ModerationBadge, ModerationNote } from '@/features/partner/Moderation';
 import { Load } from './ReportsPages';
 import { Dialog, Empty, isPhotoUrl, LangTabs, LeaveGuard, PhotoField, type TextLang, PageHead, Panel, rowHover, SaveError, SkeletonRows, table, td, TextArea, th, useReportDirty, useSlashFocus, useUrlState, type DialogHandle } from './ui';
 
-/** Туры Э-3.3: список каталога с поиском по названию и направлению; «/» ставит курсор в поиск. */
+/** Туры Э-3.3: все туры агентства и партнёров, серверный поиск и пагинация. */
 export function ToursPage() {
   const { t } = useTranslation();
   const language = usePrefs((s) => s.language);
   const money = useMoney();
   const navigate = useNavigate();
-  const { get, set } = useUrlState();
+  const { get, set, page } = useUrlState();
   const text = get('q') ?? '';
+  const searchText = useDebounced(text.trim(), SEARCH_DELAY);
   const search = useRef<HTMLInputElement>(null);
   useSlashFocus(search);
-  const tours = useStaffTours();
+  const tours = useStaffTours(searchText, page);
 
   useEffect(() => {
     document.title = `${t('layout.tours')} — TravelAgency`;
   }, [t]);
 
-  const needle = text.trim().toLowerCase();
-  const rows = tours.data?.data?.filter((x) => !needle || `${x.title} ${x.destinationName} ${x.countryName}`.toLowerCase().includes(needle));
+  const rows = tours.data?.data;
 
   return (
     <div className="flex flex-col gap-6">
       <PageHead
         title={t('layout.tours')}
-        lead={rows ? t('staff.tours.found', { count: rows.length }) : undefined}
+        lead={tours.data ? t('staff.tours.found', { count: tours.data.totalRecords }) : undefined}
         actions={
           <ButtonLink to="/staff/tours/new">
             <Plus className="size-5" strokeWidth={2} aria-hidden />
@@ -69,7 +71,7 @@ export function ToursPage() {
         }
       />
       <Field ref={search} type="search" label={t('staff.tours.search')} icon={<Search />} value={text} onChange={(e) => set({ q: e.target.value })} />
-      <p className="font-body text-body-sm text-dark-on-surface-variant">{t('staff.tours.onlyCatalog')}</p>
+      <p className="font-body text-body-sm text-dark-on-surface-variant">{t('staff.tours.allTours')}</p>
       {tours.isError ? (
         <ErrorState error={tours.error} onRetry={() => void tours.refetch()} />
       ) : rows && rows.length === 0 ? (
@@ -105,6 +107,8 @@ export function ToursPage() {
                           {x.destinationName}, {x.countryName}
                           {x.hotelName ? ` · ${x.hotelName}` : ''}
                         </span>
+                        {!x.isActive ? <span className="block text-body-sm text-dark-on-surface-variant">{t('staff.tours.inactive')}</span> : null}
+                        {x.moderationStatus && x.moderationStatus !== 'Approved' ? <ModerationBadge status={x.moderationStatus as ModerationStatus} className="mt-1" /> : null}
                       </td>
                       <td className={td}>
                         {t(`tourTypes.${x.tourType}`)}
@@ -126,6 +130,7 @@ export function ToursPage() {
           </table>
         </TableScroll>
       )}
+      <Pagination page={page} total={tours.data?.totalPages ?? 1} onChange={(p) => set({ page: p })} />
     </div>
   );
 }
