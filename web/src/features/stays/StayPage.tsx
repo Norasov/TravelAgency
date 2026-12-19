@@ -117,7 +117,7 @@ export function StayPage() {
                 ))}
               </ul>
             </div>
-            <ShareButtons title={data.name ?? ''} price={data.priceFrom != null ? t('money.perNight', { price: money.long(data.priceFrom) }) : ''} />
+            <ShareButtons title={data.name ?? ''} price={data.priceFrom != null ? t('money.perNight', { price: money.long(data.priceFrom) }) : ''} sharePath={`/share/stays/${data.id}`} />
           </div>
           <Gallery photos={data.imageUrl ? [data.imageUrl] : []} title={data.name ?? ''} />
           {data.description ? <p className="max-w-prose font-body text-body-lg">{data.description}</p> : null}

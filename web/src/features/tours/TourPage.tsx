@@ -58,10 +58,10 @@ function useCalcState(departures: Departure[] | undefined, hasHotel: boolean, do
   return { state, update };
 }
 
-export function ShareButtons({ title, price }: { title: string; price: string }) {
+export function ShareButtons({ title, price, sharePath }: { title: string; price: string; sharePath: string }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
-  const url = window.location.href.split('?')[0];
+  const url = `${window.location.origin}${sharePath}`;
   const text = t('tourPage.shareText', { title, price });
   const btn = 'inline-flex min-h-[44px] items-center gap-2 rounded-field border border-white/20 bg-white/10 px-3.5 font-label text-label-md hover:bg-white/15 transition-colors';
   useEffect(() => {
@@ -285,7 +285,7 @@ export function TourPage() {
                 ))}
               </ul>
             </div>
-            <ShareButtons title={data.title ?? ''} price={data.priceFrom != null ? t('money.from', { price: money.long(data.priceFrom) }) : ''} />
+            <ShareButtons title={data.title ?? ''} price={data.priceFrom != null ? t('money.from', { price: money.long(data.priceFrom) }) : ''} sharePath={`/share/tours/${data.id}`} />
           </div>
 
           <div className="relative">
