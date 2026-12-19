@@ -138,8 +138,9 @@ public class BookingLifecycleService(
                         b.TourDeparture!.StartDate >= today && b.TourDeparture.StartDate < limit)
             .Select(b => new BookingEmailInfo(
                 b.Client!.Email, b.Client.FirstName + " " + b.Client.LastName, b.Number,
-                b.Client.PreferredLanguage == AppLanguage.English && b.TourDeparture!.Tour!.TitleEn != null
-                    ? b.TourDeparture.Tour.TitleEn : b.TourDeparture!.Tour!.Title,
+                b.Client.PreferredLanguage == AppLanguage.Tajik && b.TourDeparture!.Tour!.TitleTg != null
+                    ? b.TourDeparture!.Tour!.TitleTg : b.Client.PreferredLanguage == AppLanguage.English && b.TourDeparture!.Tour!.TitleEn != null
+                    ? b.TourDeparture!.Tour!.TitleEn : b.TourDeparture!.Tour!.Title,
                 b.TourDeparture.StartDate, b.TourDeparture.EndDate, b.TotalAmount, b.PaidAmount, b.PrepaymentAmount, b.ExpiresAt,
                 false, b.Client.PreferredLanguage))
             .ToListAsync(ct);

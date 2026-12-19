@@ -49,11 +49,12 @@ public class GuesthouseService(
         var query = db.Guesthouses.AsNoTracking().Where(g => g.ModerationStatus == ModerationStatus.Pending);
         var total = await query.CountAsync(ct);
         var en = AppLanguage.IsEnglish;
+        var tg = AppLanguage.IsTajik;
         var items = await query.OrderBy(g => g.CreatedAt).ThenBy(g => g.Id).Page(filter)
             .Select(g => new PendingModerationItemDto
             {
                 Id = g.Id,
-                Title = en && g.NameEn != null ? g.NameEn : g.Name,
+                Title = tg && g.NameTg != null ? g.NameTg : en && g.NameEn != null ? g.NameEn : g.Name,
                 PartnerName = g.Partner!.CompanyName,
                 DestinationName = en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name,
                 CreatedAt = g.CreatedAt
@@ -99,9 +100,10 @@ public class GuesthouseService(
 
         var total = await query.CountAsync(ct);
         var en = AppLanguage.IsEnglish;
+        var tg = AppLanguage.IsTajik;
         var ordered = filter.SortBy?.ToLowerInvariant() switch
         {
-            "name" => query.OrderByDir(g => en && g.NameEn != null ? g.NameEn : g.Name, filter.SortDesc),
+            "name" => query.OrderByDir(g => tg && g.NameTg != null ? g.NameTg : en && g.NameEn != null ? g.NameEn : g.Name, filter.SortDesc),
             "date" => query.OrderByDescending(g => g.CreatedAt),
             "popularity" => query.OrderByDescending(g => db.GuesthouseBookings.Count(b =>
                 b.Room!.GuesthouseId == g.Id && b.Status != BookingStatus.Cancelled && b.Status != BookingStatus.Expired)),
@@ -113,7 +115,7 @@ public class GuesthouseService(
             {
                 Id = g.Id,
                 AltitudeMeters = g.AltitudeMeters ?? g.Destination!.AltitudeMeters,
-                Name = en && g.NameEn != null ? g.NameEn : g.Name,
+                Name = tg && g.NameTg != null ? g.NameTg : en && g.NameEn != null ? g.NameEn : g.Name,
                 DestinationId = g.DestinationId,
                 DestinationName = en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name,
                 ImageUrl = g.ImageUrl,
@@ -141,6 +143,7 @@ public class GuesthouseService(
 
         var visible = GuesthouseRules.PubliclyVisible;
         var en = AppLanguage.IsEnglish;
+        var tg = AppLanguage.IsTajik;
         var house = await db.Guesthouses.AsNoTracking()
             .Where(g => g.Id == id)
             .Select(g => new
@@ -155,10 +158,12 @@ public class GuesthouseService(
                     DestinationId = g.DestinationId,
                     DestinationName = en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name,
                     // ФТ-14.2: при en — английский текст, если перевод есть; *En — исходные поля для правки хозяином.
-                    Name = en && g.NameEn != null ? g.NameEn : g.Name,
+                    Name = tg && g.NameTg != null ? g.NameTg : en && g.NameEn != null ? g.NameEn : g.Name,
                     NameEn = g.NameEn,
-                    Description = en && g.DescriptionEn != null ? g.DescriptionEn : g.Description,
+                    NameTg = g.NameTg,
+                    Description = tg && g.DescriptionTg != null ? g.DescriptionTg : en && g.DescriptionEn != null ? g.DescriptionEn : g.Description,
                     DescriptionEn = g.DescriptionEn,
+                    DescriptionTg = g.DescriptionTg,
                     Address = g.Address,
                     Latitude = g.Latitude,
                     Longitude = g.Longitude,
@@ -475,14 +480,16 @@ public class GuesthouseService(
         var from = checkIn ?? default;
         var to = checkOut ?? default;
         var en = AppLanguage.IsEnglish;
+        var tg = AppLanguage.IsTajik;
         return db.GuesthouseRooms.AsNoTracking()
             .Where(r => r.GuesthouseId == guesthouseId)
             .Select(r => new GuesthouseRoomDto
             {
                 Id = r.Id,
                 GuesthouseId = r.GuesthouseId,
-                Name = en && r.NameEn != null ? r.NameEn : r.Name,
+                Name = tg && r.NameTg != null ? r.NameTg : en && r.NameEn != null ? r.NameEn : r.Name,
                 NameEn = r.NameEn,
+                NameTg = r.NameTg,
                 Capacity = r.Capacity,
                 Quantity = r.Quantity,
                 PricePerNight = r.PricePerNight,
@@ -527,8 +534,10 @@ public class GuesthouseService(
         house.DestinationId = dto.DestinationId;
         house.Name = dto.Name.Trim();
         house.NameEn = dto.NameEn?.Trim();
+        house.NameTg = dto.NameTg?.Trim();
         house.Description = dto.Description;
         house.DescriptionEn = dto.DescriptionEn;
+        house.DescriptionTg = dto.DescriptionTg;
         house.Address = dto.Address?.Trim();
         house.AltitudeMeters = dto.AltitudeMeters;
         house.Latitude = dto.Latitude;
@@ -543,6 +552,7 @@ public class GuesthouseService(
     {
         room.Name = dto.Name.Trim();
         room.NameEn = dto.NameEn?.Trim();
+        room.NameTg = dto.NameTg?.Trim();
         room.Capacity = dto.Capacity;
         room.Quantity = dto.Quantity;
         room.PricePerNight = dto.PricePerNight;

@@ -87,8 +87,9 @@ public class BookingWorkflow(
                 x.Status, x.Number, x.TotalAmount, x.PaidAmount, x.PrepaymentAmount, x.PenaltyAmount, x.ExpiresAt, x.CancelReason,
                 x.Client!.Email, ClientName = x.Client.FirstName + " " + x.Client.LastName, x.Client.PreferredLanguage,
                 // ФТ-14.7: письмо на языке аккаунта клиента; без перевода — русское название.
-                Title = x.Client.PreferredLanguage == AppLanguage.English && x.TourDeparture!.Tour!.TitleEn != null
-                    ? x.TourDeparture.Tour.TitleEn : x.TourDeparture!.Tour!.Title,
+                Title = x.Client.PreferredLanguage == AppLanguage.Tajik && x.TourDeparture!.Tour!.TitleTg != null
+                    ? x.TourDeparture!.Tour!.TitleTg : x.Client.PreferredLanguage == AppLanguage.English && x.TourDeparture!.Tour!.TitleEn != null
+                    ? x.TourDeparture!.Tour!.TitleEn : x.TourDeparture!.Tour!.Title,
                 x.TourDeparture.StartDate, x.TourDeparture.EndDate,
                 x.TourDeparture.Tour.MeetingPoint,
                 GuidePhone = x.TourDeparture.Tour.Partner != null ? x.TourDeparture.Tour.Partner.Phone : null

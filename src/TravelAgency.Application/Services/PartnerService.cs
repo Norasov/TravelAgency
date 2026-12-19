@@ -140,6 +140,7 @@ public class PartnerService(
     public async Task<GenericResponse<PublicPartnerDto>> GetPublicAsync(Guid id, CancellationToken ct)
     {
         var en = AppLanguage.IsEnglish;
+        var tg = AppLanguage.IsTajik;
         var partner = await db.Partners.AsNoTracking()
             .Where(p => p.Id == id && p.Status == PartnerStatus.Approved)
             .Select(p => new PublicPartnerDto
@@ -157,14 +158,14 @@ public class PartnerService(
         partner.Tours = await db.Tours.AsNoTracking().Where(TourRules.PubliclyVisible).Where(t => t.PartnerId == id)
             .OrderBy(t => t.Title).Select(t => new PublicPartnerObjectDto
             {
-                Id = t.Id, Title = en && t.TitleEn != null ? t.TitleEn : t.Title,
+                Id = t.Id, Title = tg && t.TitleTg != null ? t.TitleTg : en && t.TitleEn != null ? t.TitleEn : t.Title,
                 ImageUrl = t.ImageUrl,
                 DestinationName = en && t.Destination!.NameEn != null ? t.Destination.NameEn : t.Destination!.Name
             }).ToListAsync(ct);
         partner.Guesthouses = await db.Guesthouses.AsNoTracking().Where(GuesthouseRules.PubliclyVisible).Where(g => g.PartnerId == id)
             .OrderBy(g => g.Name).Select(g => new PublicPartnerObjectDto
             {
-                Id = g.Id, Title = en && g.NameEn != null ? g.NameEn : g.Name,
+                Id = g.Id, Title = tg && g.NameTg != null ? g.NameTg : en && g.NameEn != null ? g.NameEn : g.Name,
                 ImageUrl = g.ImageUrl,
                 DestinationName = en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name
             }).ToListAsync(ct);

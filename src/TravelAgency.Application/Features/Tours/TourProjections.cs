@@ -14,13 +14,13 @@ public static class TourProjections
     /// При <paramref name="en"/> названия берутся из *En, если перевод есть (ФТ-14.2).
     /// Округление до целого и ориентировочные цены — после загрузки (<see cref="RoundPrices"/>).
     /// </summary>
-    public static Expression<Func<Tour, TourListItemDto>> ToListItem(DateOnly today, string homeCountry, bool en) => t => new TourListItemDto
+    public static Expression<Func<Tour, TourListItemDto>> ToListItem(DateOnly today, string homeCountry, bool en, bool tg) => t => new TourListItemDto
     {
         Id = t.Id,
         AltitudeMeters = t.Destination!.AltitudeMeters,
         IsActive = t.IsActive,
         ModerationStatus = t.ModerationStatus,
-        Title = en && t.TitleEn != null ? t.TitleEn : t.Title,
+        Title = tg && t.TitleTg != null ? t.TitleTg : en && t.TitleEn != null ? t.TitleEn : t.Title,
         DestinationId = t.DestinationId,
         DestinationName = en && t.Destination!.NameEn != null ? t.Destination.NameEn : t.Destination!.Name,
         CountryName = en && t.Destination.Country!.NameEn != null ? t.Destination.Country.NameEn : t.Destination.Country!.Name,

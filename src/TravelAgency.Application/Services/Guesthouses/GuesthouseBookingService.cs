@@ -569,9 +569,11 @@ public class GuesthouseBookingService(
             {
                 x.Status, x.Number, x.TotalAmount, x.PaidAmount, x.PrepaymentAmount, x.PenaltyAmount, x.ExpiresAt, x.CancelReason,
                 x.CheckIn, x.CheckOut, x.Client!.Email, ClientName = x.Client.FirstName + " " + x.Client.LastName, x.Client.PreferredLanguage,
-                House = x.Client.PreferredLanguage == AppLanguage.English && x.Room!.Guesthouse!.NameEn != null
-                    ? x.Room.Guesthouse.NameEn : x.Room!.Guesthouse!.Name,
-                Room = x.Client.PreferredLanguage == AppLanguage.English && x.Room.NameEn != null ? x.Room.NameEn : x.Room.Name,
+                House = x.Client.PreferredLanguage == AppLanguage.Tajik && x.Room!.Guesthouse!.NameTg != null
+                    ? x.Room!.Guesthouse!.NameTg : x.Client.PreferredLanguage == AppLanguage.English && x.Room!.Guesthouse!.NameEn != null
+                    ? x.Room!.Guesthouse!.NameEn : x.Room!.Guesthouse!.Name,
+                Room = x.Client.PreferredLanguage == AppLanguage.Tajik && x.Room.NameTg != null ? x.Room.NameTg
+                    : x.Client.PreferredLanguage == AppLanguage.English && x.Room.NameEn != null ? x.Room.NameEn : x.Room.Name,
                 x.Room.Guesthouse.Address,
                 Phone = x.Room.Guesthouse.Phone ?? x.Room.Guesthouse.Partner!.Phone
             })

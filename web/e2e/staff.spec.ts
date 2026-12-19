@@ -152,7 +152,8 @@ test('туры: редактор с вкладками языков и выез�
   await page.locator('tbody tr').first().click();
   await expect(page).toHaveURL(/\/staff\/tours\/[0-9a-f-]{36}$/);
   await page.getByRole('tab', { name: 'TJ' }).click();
-  await expect(page.getByText(/Таджикского текста в API пока нет/)).toBeVisible();
+  await expect(page.getByText(/Таджикский необязателен/)).toBeVisible();
+  await expect(page.getByLabel('Название', { exact: true })).toHaveValue('');
   await page.getByRole('tab', { name: 'RU' }).click();
   await expect(page.getByLabel('Название', { exact: true })).not.toHaveValue('');
   await expect(page.getByRole('button', { name: 'Сохранить' })).toBeDisabled();

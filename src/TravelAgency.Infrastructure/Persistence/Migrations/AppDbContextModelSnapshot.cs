@@ -799,6 +799,9 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                     b.Property<string>("DescriptionEn")
                         .HasColumnType("text");
 
+                    b.Property<string>("DescriptionTg")
+                        .HasColumnType("text");
+
                     b.Property<Guid>("DestinationId")
                         .HasColumnType("uuid");
 
@@ -832,6 +835,10 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(150)");
 
                     b.Property<string>("NameEn")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("NameTg")
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
@@ -1000,6 +1007,10 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(100)");
 
                     b.Property<string>("NameEn")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("NameTg")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
@@ -1370,6 +1381,9 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                     b.Property<string>("DescriptionEn")
                         .HasColumnType("text");
 
+                    b.Property<string>("DescriptionTg")
+                        .HasColumnType("text");
+
                     b.Property<Guid>("DestinationId")
                         .HasColumnType("uuid");
 
@@ -1388,6 +1402,9 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("IncludedEn")
+                        .HasColumnType("text");
+
+                    b.Property<string>("IncludedTg")
                         .HasColumnType("text");
 
                     b.Property<bool>("IsActive")
@@ -1429,6 +1446,10 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(150)");
 
                     b.Property<string>("TitleEn")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("TitleTg")
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 

@@ -48,7 +48,7 @@ public class DestinationService(IAppDbContext db, IMapper mapper, IAppCache cach
                 .Where(t => t.DestinationId == id)
                 .Where(TourRules.PubliclyVisible)
                 .OrderBy(t => t.BasePrice * t.Currency!.RateToTjs)
-                .Select(TourProjections.ToListItem(clock.Today, home.Value.HomeCountry, Common.AppLanguage.IsEnglish))
+                .Select(TourProjections.ToListItem(clock.Today, home.Value.HomeCountry, Common.AppLanguage.IsEnglish, Common.AppLanguage.IsTajik))
                 .ToListAsync(ct))
             .RoundPrices(pricer);
 

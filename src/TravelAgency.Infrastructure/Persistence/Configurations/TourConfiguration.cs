@@ -19,8 +19,11 @@ public class TourConfiguration : IEntityTypeConfiguration<Tour>
         builder.HasKey(t => t.Id);
         builder.Property(t => t.Title).HasMaxLength(150).IsRequired();
         builder.Property(t => t.TitleEn).HasMaxLength(150);
+        builder.Property(t => t.TitleTg).HasMaxLength(150);
         builder.Property(t => t.DescriptionEn).HasColumnType("text");
+        builder.Property(t => t.DescriptionTg).HasColumnType("text");
         builder.Property(t => t.IncludedEn).HasColumnType("text");
+        builder.Property(t => t.IncludedTg).HasColumnType("text");
         builder.Property(t => t.BasePriceCurrency).HasMaxLength(3).IsRequired().HasDefaultValue("TJS");
         builder.HasOne(t => t.Currency).WithMany().HasForeignKey(t => t.BasePriceCurrency).OnDelete(DeleteBehavior.Restrict);
         builder.Property(t => t.TourType).HasConversion<string>().HasMaxLength(20);

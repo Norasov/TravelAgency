@@ -8,6 +8,7 @@ public class Tour
     public Guid Id { get; set; }
     public string Title { get; set; } = string.Empty;
     public string? TitleEn { get; set; }
+    public string? TitleTg { get; set; }
     public Guid DestinationId { get; set; }
     /// <summary>Отель; у тура выходного дня может не быть (12.3).</summary>
     public Guid? HotelId { get; set; }
@@ -21,8 +22,10 @@ public class Tour
     public string BasePriceCurrency { get; set; } = "TJS";
     public string? Description { get; set; }
     public string? DescriptionEn { get; set; }
+    public string? DescriptionTg { get; set; }
     public string? Included { get; set; }
     public string? IncludedEn { get; set; }
+    public string? IncludedTg { get; set; }
     public string? ImageUrl { get; set; }
     /// <summary>Место сбора — приходит клиенту в письме после оплаты (ФТ-12.7).</summary>
     public string? MeetingPoint { get; set; }

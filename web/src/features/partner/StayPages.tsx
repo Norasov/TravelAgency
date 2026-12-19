@@ -130,14 +130,16 @@ export function PartnerStaysPage() {
   );
 }
 
-const emptyStay: StayInput = { destinationId: '', name: '', nameEn: '', description: '', descriptionEn: '', address: '', altitudeMeters: null, latitude: null, longitude: null, phone: '', imageUrl: '', breakfastIncluded: false, isActive: true };
+const emptyStay: StayInput = { destinationId: '', name: '', nameEn: '', nameTg: '', description: '', descriptionEn: '', descriptionTg: '', address: '', altitudeMeters: null, latitude: null, longitude: null, phone: '', imageUrl: '', breakfastIncluded: false, isActive: true };
 
 const fromStay = (s: StayFull): StayInput => ({
   destinationId: s.destinationId ?? '',
   name: s.name ?? '',
   nameEn: s.nameEn ?? '',
+  nameTg: s.nameTg ?? '',
   description: s.description ?? '',
   descriptionEn: s.descriptionEn ?? '',
+  descriptionTg: s.descriptionTg ?? '',
   address: s.address ?? '',
   altitudeMeters: s.altitudeMeters ?? null,
   latitude: s.latitude ?? null,
@@ -148,7 +150,7 @@ const fromStay = (s: StayFull): StayInput => ({
   isActive: s.isActive ?? true,
 });
 
-/** Дом партнёра Э-4.3 (ФФ-4.2): описание на двух языках, фото по ссылке, комнаты с ценами; статус проверки сверху. */
+/** Дом партнёра Э-4.3 (ФФ-4.2): описание на трёх языках, фото по ссылке, комнаты с ценами; статус проверки сверху. */
 export function StayEditorPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams();
@@ -206,8 +208,10 @@ function StayEditor({ id, initial, own, rooms }: { id?: string; initial: StayInp
         ...v,
         name: v.name.trim(),
         nameEn: trim(v.nameEn),
+        nameTg: trim(v.nameTg),
         description: trim(v.description),
         descriptionEn: trim(v.descriptionEn),
+        descriptionTg: trim(v.descriptionTg),
         address: trim(v.address),
         phone: trim(v.phone),
         imageUrl: trim(v.imageUrl),
@@ -258,7 +262,11 @@ function StayEditor({ id, initial, own, rooms }: { id?: string; initial: StayInp
         <Panel title={t('staff.tours.texts')}>
           <LangTabs value={lang} onChange={setLang} />
           {lang === 'tg' ? (
-            <p className="rounded-field border border-dashed border-dark-outline-variant p-4 font-body text-body-md text-dark-on-surface-variant">{t('partner.stays.noTajik')}</p>
+            <>
+              <p className="font-body text-body-sm text-dark-on-surface-variant">{t('staff.tours.optionalTg')}</p>
+              <Field label={t('partner.stays.name')} value={v.nameTg ?? ''} maxLength={150} onChange={(e) => set({ nameTg: e.target.value })} lang="tg" />
+              <TextArea id="stay-desc-tg" label={t('staff.tours.description')} rows={5} maxLength={8000} value={v.descriptionTg ?? ''} onChange={(descriptionTg) => set({ descriptionTg })} />
+            </>
           ) : lang === 'ru' ? (
             <>
               <Field label={t('partner.stays.name')} value={v.name} maxLength={150} onChange={(e) => set({ name: e.target.value })} error={show('name')} />
@@ -445,6 +453,7 @@ function RoomForm({ initial, onSubmit }: { initial?: Room; onSubmit: (b: RoomInp
   const { t } = useTranslation();
   const [name, setName] = useState(initial?.name ?? '');
   const [nameEn, setNameEn] = useState(initial?.nameEn ?? '');
+  const [nameTg, setNameTg] = useState(initial?.nameTg ?? '');
   const [capacity, setCapacity] = useState(String(initial?.capacity ?? 2));
   const [quantity, setQuantity] = useState(String(initial?.quantity ?? 1));
   const [price, setPrice] = useState(initial?.pricePerNight ? String(initial.pricePerNight) : '');
@@ -457,7 +466,7 @@ function RoomForm({ initial, onSubmit }: { initial?: Room; onSubmit: (b: RoomInp
     quantity: Number.isInteger(n.quantity) && n.quantity >= 1 && n.quantity <= 100 ? undefined : t('partner.stays.quantityError'),
     price: n.price > 0 ? undefined : t('staff.tours.priceError'),
   };
-  const send = useMutation({ mutationFn: () => onSubmit({ name: name.trim(), nameEn: nameEn.trim() || null, capacity: n.capacity, quantity: n.quantity, pricePerNight: n.price, isActive: active }) });
+  const send = useMutation({ mutationFn: () => onSubmit({ name: name.trim(), nameEn: nameEn.trim() || null, nameTg: nameTg.trim() || null, capacity: n.capacity, quantity: n.quantity, pricePerNight: n.price, isActive: active }) });
   const show = (k: keyof typeof errors) => (touched ? errors[k] : undefined);
   return (
     <form
@@ -472,6 +481,7 @@ function RoomForm({ initial, onSubmit }: { initial?: Room; onSubmit: (b: RoomInp
       <div className="grid grid-cols-2 gap-3">
         <Field label={t('partner.stays.roomName')} maxLength={100} placeholder={t('partner.stays.roomExample')} value={name} onChange={(e) => setName(e.target.value)} error={show('name')} />
         <Field label={t('partner.stays.roomNameEn')} maxLength={100} lang="en" value={nameEn} onChange={(e) => setNameEn(e.target.value)} />
+        <Field label={t('partner.stays.roomNameTg')} maxLength={100} lang="tg" value={nameTg} onChange={(e) => setNameTg(e.target.value)} />
         <Field label={t('partner.stays.capacity')} type="number" min={1} max={10} value={capacity} onChange={(e) => setCapacity(e.target.value)} error={show('capacity')} />
         <Field label={t('partner.stays.quantity')} type="number" min={1} max={100} value={quantity} onChange={(e) => setQuantity(e.target.value)} error={show('quantity')} />
         <Field label={t('partner.stays.price')} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} error={show('price')} />

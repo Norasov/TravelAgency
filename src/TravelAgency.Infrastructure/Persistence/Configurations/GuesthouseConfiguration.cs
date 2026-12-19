@@ -13,8 +13,10 @@ public class GuesthouseConfiguration : IEntityTypeConfiguration<Guesthouse>
         builder.HasKey(g => g.Id);
         builder.Property(g => g.Name).HasMaxLength(150).IsRequired();
         builder.Property(g => g.NameEn).HasMaxLength(150);
+        builder.Property(g => g.NameTg).HasMaxLength(150);
         builder.Property(g => g.Description).HasColumnType("text");
         builder.Property(g => g.DescriptionEn).HasColumnType("text");
+        builder.Property(g => g.DescriptionTg).HasColumnType("text");
         builder.Property(g => g.Address).HasMaxLength(300);
         builder.Property(g => g.Latitude).HasPrecision(9, 6);
         builder.Property(g => g.Longitude).HasPrecision(9, 6);
@@ -49,6 +51,7 @@ public class GuesthouseRoomConfiguration : IEntityTypeConfiguration<GuesthouseRo
         builder.HasKey(r => r.Id);
         builder.Property(r => r.Name).HasMaxLength(100).IsRequired();
         builder.Property(r => r.NameEn).HasMaxLength(100);
+        builder.Property(r => r.NameTg).HasMaxLength(100);
         builder.Property(r => r.PricePerNight).HasPrecision(12, 2);
 
         builder.HasOne(r => r.Guesthouse)

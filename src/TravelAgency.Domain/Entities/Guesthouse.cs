@@ -10,8 +10,10 @@ public class Guesthouse
     public Guid DestinationId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? NameEn { get; set; }
+    public string? NameTg { get; set; }
     public string? Description { get; set; }
     public string? DescriptionEn { get; set; }
+    public string? DescriptionTg { get; set; }
     public string? Address { get; set; }
     /// <summary>Высота самого дома; при отсутствии используется высота направления.</summary>
     public int? AltitudeMeters { get; set; }
@@ -38,6 +40,7 @@ public class GuesthouseRoom
     public Guid GuesthouseId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? NameEn { get; set; }
+    public string? NameTg { get; set; }
     /// <summary>1–10 мест.</summary>
     public int Capacity { get; set; }
     /// <summary>Сколько таких одинаковых комнат.</summary>

@@ -189,7 +189,7 @@
       "nights_other": "{{count}} nights",
       "texts": "Title and description",
       "language": "Text language",
-      "noTajik": "The API has no Tajik text yet: the Tajik site shows Russian. This tab will work once the backend adds the fields.",
+      "optionalTg": "Tajik is optional: without it the Tajik site shows the Russian text.",
       "optionalEn": "English is optional: without it the English site shows the Russian text.",
       "title": "Title",
       "description": "Description",

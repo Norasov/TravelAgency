@@ -6296,8 +6296,10 @@ export interface components {
             destinationId: string;
             name: string;
             nameEn?: string | null;
+            nameTg?: string | null;
             description?: string | null;
             descriptionEn?: string | null;
+            descriptionTg?: string | null;
             address?: string | null;
             /** Format: int32 */
             altitudeMeters?: number | null;
@@ -6340,6 +6342,7 @@ export interface components {
         CreateRoomDto: {
             name: string;
             nameEn?: string | null;
+            nameTg?: string | null;
             /** Format: int32 */
             capacity?: number;
             /** Format: int32 */
@@ -6364,6 +6367,7 @@ export interface components {
         CreateTourDto: {
             title: string;
             titleEn?: string | null;
+            titleTg?: string | null;
             /** Format: uuid */
             destinationId: string;
             /** Format: uuid */
@@ -6376,8 +6380,10 @@ export interface components {
             basePriceCurrency?: string;
             description?: string | null;
             descriptionEn?: string | null;
+            descriptionTg?: string | null;
             included?: string | null;
             includedEn?: string | null;
+            includedTg?: string | null;
             /** Format: uri */
             imageUrl?: string | null;
             isActive?: boolean;
@@ -6838,8 +6844,10 @@ export interface components {
             destinationName?: string;
             name?: string;
             nameEn?: string | null;
+            nameTg?: string | null;
             description?: string | null;
             descriptionEn?: string | null;
+            descriptionTg?: string | null;
             address?: string | null;
             /** Format: double */
             latitude?: number | null;
@@ -6939,6 +6947,7 @@ export interface components {
             guesthouseId?: string;
             name?: string;
             nameEn?: string | null;
+            nameTg?: string | null;
             /** Format: int32 */
             capacity?: number;
             /** Format: int32 */
@@ -7671,6 +7680,7 @@ export interface components {
             /** Format: int32 */
             altitudeMeters?: number | null;
             title?: string;
+            titleTg?: string | null;
             /** Format: uuid */
             destinationId?: string;
             destinationName?: string;
@@ -7687,7 +7697,9 @@ export interface components {
             basePrice?: number;
             basePriceCurrency?: string;
             description?: string | null;
+            descriptionTg?: string | null;
             included?: string | null;
+            includedTg?: string | null;
             imageUrl?: string | null;
             meetingPoint?: string | null;
             /** Format: double */
@@ -7912,8 +7924,10 @@ export interface components {
             destinationId: string;
             name: string;
             nameEn?: string | null;
+            nameTg?: string | null;
             description?: string | null;
             descriptionEn?: string | null;
+            descriptionTg?: string | null;
             address?: string | null;
             /** Format: int32 */
             altitudeMeters?: number | null;
@@ -7973,6 +7987,7 @@ export interface components {
         UpdateRoomDto: {
             name: string;
             nameEn?: string | null;
+            nameTg?: string | null;
             /** Format: int32 */
             capacity?: number;
             /** Format: int32 */
@@ -7989,6 +8004,7 @@ export interface components {
         UpdateTourDto: {
             title: string;
             titleEn?: string | null;
+            titleTg?: string | null;
             /** Format: uuid */
             destinationId: string;
             /** Format: uuid */
@@ -8001,8 +8017,10 @@ export interface components {
             basePriceCurrency?: string;
             description?: string | null;
             descriptionEn?: string | null;
+            descriptionTg?: string | null;
             included?: string | null;
             includedEn?: string | null;
+            includedTg?: string | null;
             /** Format: uri */
             imageUrl?: string | null;
             isActive?: boolean;

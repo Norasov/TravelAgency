@@ -8,9 +8,10 @@ public class TourProfile : Profile
 {
     public TourProfile()
     {
-        // Параметры проекции (ProjectTo(..., new { en, home })): язык ответа (ФТ-14.2) и домашняя страна (12.1).
-        // Выбор языка идёт в SQL: CASE WHEN TitleEn IS NOT NULL — на стороне БД.
+        // Параметры проекции (ProjectTo(..., new { en, tg, home })): язык ответа и домашняя страна.
+        // Выбор локализованного текста идёт в SQL, до чтения данных.
         var en = false;
+        var tg = false;
         var home = string.Empty;
 
         CreateMap<CreateTourDto, Tour>(MemberList.Source)
@@ -21,9 +22,9 @@ public class TourProfile : Profile
             .ForSourceMember(s => s.BasePriceCurrency, o => o.DoNotValidate());
         CreateMap<Tour, TourDto>()
             .ForMember(d => d.AltitudeMeters, o => o.MapFrom(s => s.Destination!.AltitudeMeters))
-            .ForMember(d => d.Title, o => o.MapFrom(s => en && s.TitleEn != null ? s.TitleEn : s.Title))
-            .ForMember(d => d.Description, o => o.MapFrom(s => en && s.DescriptionEn != null ? s.DescriptionEn : s.Description))
-            .ForMember(d => d.Included, o => o.MapFrom(s => en && s.IncludedEn != null ? s.IncludedEn : s.Included))
+            .ForMember(d => d.Title, o => o.MapFrom(s => tg && s.TitleTg != null ? s.TitleTg : en && s.TitleEn != null ? s.TitleEn : s.Title))
+            .ForMember(d => d.Description, o => o.MapFrom(s => tg && s.DescriptionTg != null ? s.DescriptionTg : en && s.DescriptionEn != null ? s.DescriptionEn : s.Description))
+            .ForMember(d => d.Included, o => o.MapFrom(s => tg && s.IncludedTg != null ? s.IncludedTg : en && s.IncludedEn != null ? s.IncludedEn : s.Included))
             .ForMember(d => d.DestinationName, o => o.MapFrom(s =>
                 en && s.Destination!.NameEn != null ? s.Destination.NameEn : s.Destination!.Name))
             .ForMember(d => d.CountryName, o => o.MapFrom(s =>

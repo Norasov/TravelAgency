@@ -103,7 +103,7 @@ public class PriceCalculator(
             .Select(d => new
             {
                 d.Id, d.TourId, d.StartDate, d.EndDate, d.SeasonCoefficient, d.Status,
-                d.Tour!.Title, d.Tour.TitleEn, d.Tour.Nights, d.Tour.BasePrice, d.Tour.IsActive, d.Tour.HotelId, d.Tour.PartnerId,
+                d.Tour!.Title, d.Tour.TitleEn, d.Tour.TitleTg, d.Tour.Nights, d.Tour.BasePrice, d.Tour.IsActive, d.Tour.HotelId, d.Tour.PartnerId,
                 d.Tour.MeetingPoint, d.Tour.BasePriceCurrency,
                 Rate = d.Tour.Currency!.RateToTjs,
                 RateUpdatedAt = d.Tour.Currency.UpdatedAt,
@@ -201,7 +201,8 @@ public class PriceCalculator(
             departure.Id, breakdown.Persons, breakdown.BaseAmount, breakdown.MealAmount, breakdown.ServicesAmount,
             breakdown.Subtotal, breakdown.DiscountPercent, breakdown.DiscountAmount, breakdown.Total, breakdown.Prepayment);
 
-        var title = AppLanguage.IsEnglish && departure.TitleEn != null ? departure.TitleEn : departure.Title;
+        var title = AppLanguage.IsTajik && departure.TitleTg != null ? departure.TitleTg
+            : AppLanguage.IsEnglish && departure.TitleEn != null ? departure.TitleEn : departure.Title;
         var snapshot = new DepartureSnapshot(departure.Id, departure.TourId, title, departure.StartDate,
             departure.EndDate, departure.Nights, daysBefore, departure.IsDomestic, frozen.Original, frozen.Currency, frozen.ExchangeRate,
             departure.PartnerId, departure.PartnerCommission ?? Commission.AgencyPercent, departure.MeetingPoint);

@@ -10,8 +10,10 @@ public class CreateGuesthouseDto
     [Required] public Guid DestinationId { get; set; }
     [Required(ErrorMessage = "Укажите название"), MaxLength(150)] public string Name { get; set; } = string.Empty;
     [MaxLength(150)] public string? NameEn { get; set; }
+    [MaxLength(150)] public string? NameTg { get; set; }
     public string? Description { get; set; }
     public string? DescriptionEn { get; set; }
+    public string? DescriptionTg { get; set; }
     [MaxLength(300)] public string? Address { get; set; }
     [Range(0, 9000)] public int? AltitudeMeters { get; set; }
     [Range(typeof(decimal), "-90", "90", ParseLimitsInInvariantCulture = true)] public decimal? Latitude { get; set; }
@@ -37,8 +39,10 @@ public class GuesthouseDto
     public string DestinationName { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string? NameEn { get; set; }
+    public string? NameTg { get; set; }
     public string? Description { get; set; }
     public string? DescriptionEn { get; set; }
+    public string? DescriptionTg { get; set; }
     public string? Address { get; set; }
     public decimal? Latitude { get; set; }
     public decimal? Longitude { get; set; }
@@ -92,6 +96,7 @@ public class CreateRoomDto
 {
     [Required(ErrorMessage = "Укажите название комнаты"), MaxLength(100)] public string Name { get; set; } = string.Empty;
     [MaxLength(100)] public string? NameEn { get; set; }
+    [MaxLength(100)] public string? NameTg { get; set; }
     [Range(1, 10, ErrorMessage = "Вместимость — от 1 до 10 мест")] public int Capacity { get; set; }
     [Range(1, 100, ErrorMessage = "Количество комнат — от 1 до 100")] public int Quantity { get; set; }
     /// <summary>Цена за комнату за ночь, сомони.</summary>
@@ -108,6 +113,7 @@ public class GuesthouseRoomDto
     public Guid GuesthouseId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? NameEn { get; set; }
+    public string? NameTg { get; set; }
     public int Capacity { get; set; }
     public int Quantity { get; set; }
     public decimal PricePerNight { get; set; }

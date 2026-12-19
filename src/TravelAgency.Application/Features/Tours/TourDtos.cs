@@ -10,6 +10,7 @@ public class CreateTourDto
     public string Title { get; set; } = string.Empty;
     /// <summary>Английская версия (ФТ-14.2); пусто — при Accept-Language: en отдаётся русский текст.</summary>
     [MaxLength(150)] public string? TitleEn { get; set; }
+    [MaxLength(150)] public string? TitleTg { get; set; }
     [Required] public Guid DestinationId { get; set; }
     /// <summary>Отель; у внутреннего тура выходного дня может не быть (12.3). Для зарубежного тура обязателен.</summary>
     public Guid? HotelId { get; set; }
@@ -25,8 +26,10 @@ public class CreateTourDto
     public string BasePriceCurrency { get; set; } = "TJS";
     public string? Description { get; set; }
     public string? DescriptionEn { get; set; }
+    public string? DescriptionTg { get; set; }
     public string? Included { get; set; }
     public string? IncludedEn { get; set; }
+    public string? IncludedTg { get; set; }
     [MaxLength(500), Url] public string? ImageUrl { get; set; }
     public bool IsActive { get; set; } = true;
     /// <summary>Место сбора: клиент получает его в письме после оплаты (ФТ-12.7).</summary>
@@ -88,6 +91,7 @@ public class TourDto
     public Guid Id { get; set; }
     public int? AltitudeMeters { get; set; }
     public string Title { get; set; } = string.Empty;
+    public string? TitleTg { get; set; }
     public Guid DestinationId { get; set; }
     public string DestinationName { get; set; } = string.Empty;
     public string CountryName { get; set; } = string.Empty;
@@ -100,7 +104,9 @@ public class TourDto
     public decimal BasePrice { get; set; }
     public string BasePriceCurrency { get; set; } = "TJS";
     public string? Description { get; set; }
+    public string? DescriptionTg { get; set; }
     public string? Included { get; set; }
+    public string? IncludedTg { get; set; }
     public string? ImageUrl { get; set; }
     public string? MeetingPoint { get; set; }
     public decimal? Latitude { get; set; }

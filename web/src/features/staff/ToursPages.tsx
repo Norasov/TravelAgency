@@ -140,6 +140,7 @@ const GUIDE_LANGUAGES = ['ru', 'en', 'tg', 'uz', 'de', 'fr'];
 const emptyTour: TourInput = {
   title: '',
   titleEn: '',
+  titleTg: '',
   destinationId: '',
   hotelId: null,
   tourType: 'Excursion',
@@ -148,8 +149,10 @@ const emptyTour: TourInput = {
   basePriceCurrency: 'TJS',
   description: '',
   descriptionEn: '',
+  descriptionTg: '',
   included: '',
   includedEn: '',
+  includedTg: '',
   imageUrl: '',
   isActive: true,
   meetingPoint: '',
@@ -166,6 +169,7 @@ function fromTour(ru: TourFull, en: TourFull, meetingPoint?: string | null): Tou
   return {
     title: ru.title ?? '',
     titleEn: enOrEmpty(en.title, ru.title),
+    titleTg: ru.titleTg ?? '',
     destinationId: ru.destinationId ?? '',
     hotelId: ru.hotelId ?? null,
     tourType: ru.tourType ?? 'Excursion',
@@ -174,8 +178,10 @@ function fromTour(ru: TourFull, en: TourFull, meetingPoint?: string | null): Tou
     basePriceCurrency: ru.basePriceCurrency ?? 'TJS',
     description: ru.description ?? '',
     descriptionEn: enOrEmpty(en.description, ru.description),
+    descriptionTg: ru.descriptionTg ?? '',
     included: ru.included ?? '',
     includedEn: enOrEmpty(en.included, ru.included),
+    includedTg: ru.includedTg ?? '',
     imageUrl: ru.imageUrl ?? '',
     isActive: ru.isActive ?? true,
     meetingPoint: meetingPoint ?? '',
@@ -224,7 +230,7 @@ export function TourEditorPage({ partner = false }: { partner?: boolean }) {
 
 /**
  * Редактор тура (ФФ-3.3): вкладки RU, EN и TJ (TJ и EN необязательны), выбор валюты базовой цены, выезды таблицей.
- * Таджикского текста и загрузки фото в API пока нет — вкладка TJ и фото по ссылке объясняют это прямо в форме.
+ * Таджикский и английский тексты необязательны; фото пока задаётся ссылкой.
  */
 function TourEditor({ id, initial, partner, own }: { id?: string; initial: TourInput; partner: boolean; own?: PartnerTour }) {
   const { t } = useTranslation();
@@ -258,10 +264,13 @@ function TourEditor({ id, initial, partner, own }: { id?: string; initial: TourI
         ...v,
         title: v.title.trim(),
         titleEn: v.titleEn?.trim() || null,
+        titleTg: v.titleTg?.trim() || null,
         description: v.description?.trim() || null,
         descriptionEn: v.descriptionEn?.trim() || null,
+        descriptionTg: v.descriptionTg?.trim() || null,
         included: v.included?.trim() || null,
         includedEn: v.includedEn?.trim() || null,
+        includedTg: v.includedTg?.trim() || null,
         imageUrl: v.imageUrl?.trim() || null,
         meetingPoint: v.meetingPoint?.trim() || null,
         hotelId: v.hotelId || null,
@@ -306,7 +315,12 @@ function TourEditor({ id, initial, partner, own }: { id?: string; initial: TourI
         <Panel title={t('staff.tours.texts')}>
           <LangTabs value={lang} onChange={setLang} />
           {lang === 'tg' ? (
-            <p className="rounded-field border border-dashed border-dark-outline-variant p-4 font-body text-body-md text-dark-on-surface-variant">{t('staff.tours.noTajik')}</p>
+            <>
+              <p className="font-body text-body-sm text-dark-on-surface-variant">{t('staff.tours.optionalTg')}</p>
+              <Field label={t('staff.tours.title')} value={v.titleTg ?? ''} maxLength={150} onChange={(e) => set({ titleTg: e.target.value })} lang="tg" />
+              <TextArea id="desc-tg" label={t('staff.tours.description')} rows={5} maxLength={8000} value={v.descriptionTg ?? ''} onChange={(descriptionTg) => set({ descriptionTg })} />
+              <TextArea id="incl-tg" label={t('staff.tours.included')} rows={3} maxLength={4000} value={v.includedTg ?? ''} onChange={(includedTg) => set({ includedTg })} />
+            </>
           ) : lang === 'ru' ? (
             <>
               <Field label={t('staff.tours.title')} value={v.title} maxLength={150} onChange={(e) => set({ title: e.target.value })} error={show('title')} />

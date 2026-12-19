@@ -41,11 +41,12 @@ public class TourService(
         if (!string.IsNullOrEmpty(search))
             query = query.Where(t => t.Title.ToLower().Contains(search) ||
                 (t.TitleEn != null && t.TitleEn.ToLower().Contains(search)) ||
+                (t.TitleTg != null && t.TitleTg.ToLower().Contains(search)) ||
                 t.Destination!.Name.ToLower().Contains(search) ||
                 (t.Destination.NameEn != null && t.Destination.NameEn.ToLower().Contains(search)));
         var total = await query.CountAsync(ct);
         var items = (await query.OrderBy(t => t.Title).ThenBy(t => t.Id).Page(filter)
-            .Select(TourProjections.ToListItem(clock.Today, _home, AppLanguage.IsEnglish))
+            .Select(TourProjections.ToListItem(clock.Today, _home, AppLanguage.IsEnglish, AppLanguage.IsTajik))
             .ToListAsync(ct)).RoundPrices(await currencies.GetPricerAsync(ct));
         return PagedResponse<TourListItemDto>.Create(items, total, filter);
     }
@@ -55,11 +56,12 @@ public class TourService(
         var query = db.Tours.AsNoTracking().Where(t => t.ModerationStatus == ModerationStatus.Pending);
         var total = await query.CountAsync(ct);
         var en = AppLanguage.IsEnglish;
+        var tg = AppLanguage.IsTajik;
         var items = await query.OrderBy(t => t.CreatedAt).ThenBy(t => t.Id).Page(filter)
             .Select(t => new PendingModerationItemDto
             {
                 Id = t.Id,
-                Title = en && t.TitleEn != null ? t.TitleEn : t.Title,
+                Title = tg && t.TitleTg != null ? t.TitleTg : en && t.TitleEn != null ? t.TitleEn : t.Title,
                 PartnerName = t.Partner!.CompanyName,
                 DestinationName = en && t.Destination!.NameEn != null ? t.Destination.NameEn : t.Destination!.Name,
                 CreatedAt = t.CreatedAt
@@ -120,9 +122,10 @@ public class TourService(
         var total = await query.CountAsync(ct);
 
         var en = AppLanguage.IsEnglish;
+        var tg = AppLanguage.IsTajik;
         var ordered = filter.SortBy?.ToLowerInvariant() switch
         {
-            "title" => query.OrderByDir(t => en && t.TitleEn != null ? t.TitleEn : t.Title, filter.SortDesc),
+            "title" => query.OrderByDir(t => tg && t.TitleTg != null ? t.TitleTg : en && t.TitleEn != null ? t.TitleEn : t.Title, filter.SortDesc),
             "nights" => query.OrderByDir(t => t.Nights, filter.SortDesc),
             "popularity" => query.OrderByDescending(t => db.Bookings.Count(b =>
                 b.TourDeparture!.TourId == t.Id && b.Status != BookingStatus.Cancelled && b.Status != BookingStatus.Expired)),
@@ -135,7 +138,7 @@ public class TourService(
         var pricer = await currencies.GetPricerAsync(ct);
         var items = (await ordered.ThenBy(t => t.Id)
                 .Page(filter)
-                .Select(TourProjections.ToListItem(today, home, en))
+                .Select(TourProjections.ToListItem(today, home, en, tg))
                 .ToListAsync(ct))
             .RoundPrices(pricer);
 
@@ -151,7 +154,7 @@ public class TourService(
         var home = _home;
         var cached = await cache.GetOrCreateTourAsync(id, token => db.Tours.AsNoTracking()
             .Where(t => t.Id == id)
-            .ProjectTo<TourDto>(mapper.ConfigurationProvider, new { en, home })
+            .ProjectTo<TourDto>(mapper.ConfigurationProvider, new { en, tg = AppLanguage.IsTajik, home })
             .FirstOrDefaultAsync(token), ct);
         if (cached is null)
         {
