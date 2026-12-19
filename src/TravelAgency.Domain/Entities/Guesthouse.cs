@@ -13,6 +13,8 @@ public class Guesthouse
     public string? Description { get; set; }
     public string? DescriptionEn { get; set; }
     public string? Address { get; set; }
+    public decimal? Latitude { get; set; }
+    public decimal? Longitude { get; set; }
     /// <summary>E.164; показывается клиенту только после оплаты брони (ФТ-13.3).</summary>
     public string? Phone { get; set; }
     public string? ImageUrl { get; set; }

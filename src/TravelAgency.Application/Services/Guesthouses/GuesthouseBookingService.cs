@@ -472,6 +472,8 @@ public class GuesthouseBookingService(
                 GuesthouseId = b.Room!.GuesthouseId,
                 GuesthouseName = b.Room.Guesthouse!.Name,
                 Address = b.Room.Guesthouse.Address,
+                Latitude = b.Room.Guesthouse.Latitude,
+                Longitude = b.Room.Guesthouse.Longitude,
                 RoomId = b.RoomId,
                 RoomName = b.Room.Name,
                 CheckIn = b.CheckIn,

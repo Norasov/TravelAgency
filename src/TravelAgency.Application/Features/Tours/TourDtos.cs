@@ -31,6 +31,8 @@ public class CreateTourDto
     public bool IsActive { get; set; } = true;
     /// <summary>Место сбора: клиент получает его в письме после оплаты (ФТ-12.7).</summary>
     [MaxLength(300)] public string? MeetingPoint { get; set; }
+    [Range(typeof(decimal), "-90", "90", ParseLimitsInInvariantCulture = true)] public decimal? Latitude { get; set; }
+    [Range(typeof(decimal), "-180", "180", ParseLimitsInInvariantCulture = true)] public decimal? Longitude { get; set; }
     /// <summary>Минимальная группа (ФТ-12.5); 0 — без ограничения.</summary>
     [Range(0, 100, ErrorMessage = "Минимальная группа — от 0 до 100")]
     public int MinParticipants { get; set; }
@@ -58,6 +60,8 @@ public class PartnerTourDto
     public int Nights { get; set; }
     public decimal BasePrice { get; set; }
     public string? MeetingPoint { get; set; }
+    public decimal? Latitude { get; set; }
+    public decimal? Longitude { get; set; }
     public int MinParticipants { get; set; }
     public bool IsActive { get; set; }
     public ModerationStatus ModerationStatus { get; set; }
@@ -87,6 +91,9 @@ public class TourDto
     public string? Description { get; set; }
     public string? Included { get; set; }
     public string? ImageUrl { get; set; }
+    public string? MeetingPoint { get; set; }
+    public decimal? Latitude { get; set; }
+    public decimal? Longitude { get; set; }
     public bool IsActive { get; set; }
     /// <summary>Направление в домашней стране (Localization:HomeCountry).</summary>
     public bool IsDomestic { get; set; }

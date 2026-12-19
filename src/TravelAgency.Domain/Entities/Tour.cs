@@ -26,6 +26,8 @@ public class Tour
     public string? ImageUrl { get; set; }
     /// <summary>Место сбора — приходит клиенту в письме после оплаты (ФТ-12.7).</summary>
     public string? MeetingPoint { get; set; }
+    public decimal? Latitude { get; set; }
+    public decimal? Longitude { get; set; }
     /// <summary>Минимальная группа (ФТ-12.5); 0 — без ограничения.</summary>
     public int MinParticipants { get; set; }
     /// <summary>Языки гида: коды через запятую (ru,en,tg) — DECISIONS п. 16.</summary>

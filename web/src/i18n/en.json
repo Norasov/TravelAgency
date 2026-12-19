@@ -7,6 +7,7 @@
     "country": "TravelAgency · Tajikistan",
     "address": "48 Rudaki Ave, Dushanbe"
   },
+  "map": { "open": "Open map", "latitude": "Latitude", "longitude": "Longitude" },
   "nav": {
     "main": "Main navigation",
     "tours": "Tours",

@@ -124,6 +124,9 @@ public class BookingDto
     public Guid TourId { get; set; }
     public string TourTitle { get; set; } = string.Empty;
     public string DestinationName { get; set; } = string.Empty;
+    public string? MeetingPoint { get; set; }
+    public decimal? Latitude { get; set; }
+    public decimal? Longitude { get; set; }
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
     public string? RoomTypeName { get; set; }

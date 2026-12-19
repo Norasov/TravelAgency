@@ -13,6 +13,8 @@ public class CreateGuesthouseDto
     public string? Description { get; set; }
     public string? DescriptionEn { get; set; }
     [MaxLength(300)] public string? Address { get; set; }
+    [Range(typeof(decimal), "-90", "90", ParseLimitsInInvariantCulture = true)] public decimal? Latitude { get; set; }
+    [Range(typeof(decimal), "-180", "180", ParseLimitsInInvariantCulture = true)] public decimal? Longitude { get; set; }
     /// <summary>Телефон дома; клиент видит его только после оплаты брони.</summary>
     [MaxLength(30)] public string? Phone { get; set; }
     [MaxLength(500), Url] public string? ImageUrl { get; set; }
@@ -35,6 +37,8 @@ public class GuesthouseDto
     public string? Description { get; set; }
     public string? DescriptionEn { get; set; }
     public string? Address { get; set; }
+    public decimal? Latitude { get; set; }
+    public decimal? Longitude { get; set; }
     /// <summary>Телефон дома или партнёра — только сотруднику, партнёру и клиенту с оплаченной бронью (ФТ-13.3).</summary>
     public string? Phone { get; set; }
     public string? ImageUrl { get; set; }
@@ -174,6 +178,8 @@ public class GuesthouseBookingDto
     public Guid GuesthouseId { get; set; }
     public string GuesthouseName { get; set; } = string.Empty;
     public string? Address { get; set; }
+    public decimal? Latitude { get; set; }
+    public decimal? Longitude { get; set; }
     public Guid RoomId { get; set; }
     public string RoomName { get; set; } = string.Empty;
     public DateOnly CheckIn { get; set; }

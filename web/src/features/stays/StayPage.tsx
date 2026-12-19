@@ -7,6 +7,7 @@ import { nightsBetween, stayPrice, useStay, type StayRoom } from '@/api/stays';
 import { ApproxPriceTag, useMoney } from '@/components/Money';
 import { DatesField } from '@/components/DatesField';
 import { ErrorState } from '@/components/ErrorState';
+import { MapLink } from '@/components/MapLink';
 import { buttonClass, ButtonLink } from '@/components/ui/Button';
 import { Stepper } from '@/components/ui/Stepper';
 import { Gallery, ShareButtons } from '@/features/tours/TourPage';
@@ -120,6 +121,7 @@ export function StayPage() {
           </div>
           <Gallery photos={data.imageUrl ? [data.imageUrl] : []} title={data.name ?? ''} />
           {data.description ? <p className="max-w-prose font-body text-body-lg">{data.description}</p> : null}
+          <MapLink latitude={data.latitude} longitude={data.longitude} />
         </div>
       </section>
 

@@ -130,7 +130,7 @@ export function PartnerStaysPage() {
   );
 }
 
-const emptyStay: StayInput = { destinationId: '', name: '', nameEn: '', description: '', descriptionEn: '', address: '', phone: '', imageUrl: '', breakfastIncluded: false, isActive: true };
+const emptyStay: StayInput = { destinationId: '', name: '', nameEn: '', description: '', descriptionEn: '', address: '', latitude: null, longitude: null, phone: '', imageUrl: '', breakfastIncluded: false, isActive: true };
 
 const fromStay = (s: StayFull): StayInput => ({
   destinationId: s.destinationId ?? '',
@@ -139,6 +139,8 @@ const fromStay = (s: StayFull): StayInput => ({
   description: s.description ?? '',
   descriptionEn: s.descriptionEn ?? '',
   address: s.address ?? '',
+  latitude: s.latitude ?? null,
+  longitude: s.longitude ?? null,
   phone: s.phone ?? '',
   imageUrl: s.imageUrl ?? '',
   breakfastIncluded: s.breakfastIncluded ?? false,
@@ -281,6 +283,8 @@ function StayEditor({ id, initial, own, rooms }: { id?: string; initial: StayInp
             </Select>
             <Field label={t('partner.stays.phone')} type="tel" autoComplete="tel" maxLength={30} value={v.phone ?? ''} onChange={(e) => set({ phone: e.target.value })} />
             <Field label={t('partner.stays.address')} className="col-span-2" maxLength={300} value={v.address ?? ''} onChange={(e) => set({ address: e.target.value })} />
+            <Field label={t('map.latitude')} type="number" step="0.000001" min={-90} max={90} value={v.latitude ?? ''} onChange={(e) => set({ latitude: e.target.value === '' ? null : Number(e.target.value) })} />
+            <Field label={t('map.longitude')} type="number" step="0.000001" min={-180} max={180} value={v.longitude ?? ''} onChange={(e) => set({ longitude: e.target.value === '' ? null : Number(e.target.value) })} />
           </div>
           <p className="font-body text-body-sm text-dark-on-surface-variant">{t('partner.stays.phoneHint')}</p>
           <Checkbox label={t('partner.stays.breakfast')} checked={v.breakfastIncluded ?? false} onChange={(e) => set({ breakfastIncluded: e.target.checked })} />

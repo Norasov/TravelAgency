@@ -140,6 +140,8 @@ public class GuesthouseService(
                     Description = en && g.DescriptionEn != null ? g.DescriptionEn : g.Description,
                     DescriptionEn = g.DescriptionEn,
                     Address = g.Address,
+                    Latitude = g.Latitude,
+                    Longitude = g.Longitude,
                     Phone = g.Phone ?? g.Partner.Phone,
                     ImageUrl = g.ImageUrl,
                     BreakfastIncluded = g.BreakfastIncluded,
@@ -481,6 +483,8 @@ public class GuesthouseService(
 
     private async Task<(string? Phone, string? Error)> ValidateAsync(CreateGuesthouseDto dto, CancellationToken ct)
     {
+        if (dto.Latitude.HasValue != dto.Longitude.HasValue)
+            return (null, "Укажите обе координаты или оставьте обе пустыми");
         var country = await db.Destinations.Where(d => d.Id == dto.DestinationId).Select(d => d.Country!.Name).FirstOrDefaultAsync(ct);
         if (country is null)
         {
@@ -506,6 +510,8 @@ public class GuesthouseService(
         house.Description = dto.Description;
         house.DescriptionEn = dto.DescriptionEn;
         house.Address = dto.Address?.Trim();
+        house.Latitude = dto.Latitude;
+        house.Longitude = dto.Longitude;
         house.Phone = phone;
         house.ImageUrl = dto.ImageUrl;
         house.BreakfastIncluded = dto.BreakfastIncluded;

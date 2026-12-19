@@ -131,6 +131,12 @@ public class TourService(
             return GenericResponse<TourDto>.NotFound(NotFound);
         }
         var dto = cached.Copy();
+        if (!CanManage(cached.PartnerId))
+        {
+            dto.MeetingPoint = null;
+            dto.Latitude = null;
+            dto.Longitude = null;
+        }
 
         var today = clock.Today;
         // Курс не кэшируется вместе с туром: цена «от» в сомони всегда по текущему курсу.
@@ -280,6 +286,8 @@ public class TourService(
                 Nights = t.Nights,
                 BasePrice = t.BasePrice,
                 MeetingPoint = t.MeetingPoint,
+                Latitude = t.Latitude,
+                Longitude = t.Longitude,
                 MinParticipants = t.MinParticipants,
                 IsActive = t.IsActive,
                 ModerationStatus = t.ModerationStatus,
@@ -296,6 +304,8 @@ public class TourService(
 
     private async Task<string?> ValidateAsync(CreateTourDto dto, Guid? partnerId, CancellationToken ct)
     {
+        if (dto.Latitude.HasValue != dto.Longitude.HasValue)
+            return "Укажите обе координаты или оставьте обе пустыми";
         var destination = await db.Destinations.Where(d => d.Id == dto.DestinationId)
             .Select(d => new { CountryName = d.Country!.Name })
             .FirstOrDefaultAsync(ct);

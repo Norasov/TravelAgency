@@ -148,6 +148,8 @@ const emptyTour: TourInput = {
   imageUrl: '',
   isActive: true,
   meetingPoint: '',
+  latitude: null,
+  longitude: null,
   minParticipants: 0,
   guideLanguages: 'ru',
 };
@@ -172,6 +174,8 @@ function fromTour(ru: TourFull, en: TourFull, meetingPoint?: string | null): Tou
     imageUrl: ru.imageUrl ?? '',
     isActive: ru.isActive ?? true,
     meetingPoint: meetingPoint ?? '',
+    latitude: ru.latitude ?? null,
+    longitude: ru.longitude ?? null,
     minParticipants: ru.minParticipants ?? 0,
     guideLanguages: ru.guideLanguages ?? 'ru',
   };
@@ -359,6 +363,8 @@ function TourEditor({ id, initial, partner, own }: { id?: string; initial: TourI
               value={v.meetingPoint ?? ''}
               onChange={(e) => set({ meetingPoint: e.target.value })}
             />
+            <Field label={t('map.latitude')} type="number" step="0.000001" min={-90} max={90} value={v.latitude ?? ''} onChange={(e) => set({ latitude: e.target.value === '' ? null : Number(e.target.value) })} />
+            <Field label={t('map.longitude')} type="number" step="0.000001" min={-180} max={180} value={v.longitude ?? ''} onChange={(e) => set({ longitude: e.target.value === '' ? null : Number(e.target.value) })} />
           </div>
           {id && !partner ? <p className="font-body text-body-sm text-dark-on-surface-variant">{t('staff.tours.meetingPointHint')}</p> : null}
           <fieldset className="flex flex-col gap-2">

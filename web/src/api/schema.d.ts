@@ -5663,6 +5663,11 @@ export interface components {
             tourId?: string;
             tourTitle?: string;
             destinationName?: string;
+            meetingPoint?: string | null;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
             /** Format: date */
             startDate?: string;
             /** Format: date */
@@ -6043,6 +6048,10 @@ export interface components {
             description?: string | null;
             descriptionEn?: string | null;
             address?: string | null;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
             phone?: string | null;
             /** Format: uri */
             imageUrl?: string | null;
@@ -6120,6 +6129,10 @@ export interface components {
             imageUrl?: string | null;
             isActive?: boolean;
             meetingPoint?: string | null;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
             /** Format: int32 */
             minParticipants?: number;
             guideLanguages?: string | null;
@@ -6453,6 +6466,10 @@ export interface components {
             guesthouseId?: string;
             guesthouseName?: string;
             address?: string | null;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
             /** Format: uuid */
             roomId?: string;
             roomName?: string;
@@ -6561,6 +6578,10 @@ export interface components {
             description?: string | null;
             descriptionEn?: string | null;
             address?: string | null;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
             phone?: string | null;
             imageUrl?: string | null;
             breakfastIncluded?: boolean;
@@ -7017,6 +7038,10 @@ export interface components {
             /** Format: double */
             basePrice?: number;
             meetingPoint?: string | null;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
             /** Format: int32 */
             minParticipants?: number;
             isActive?: boolean;
@@ -7338,6 +7363,11 @@ export interface components {
             description?: string | null;
             included?: string | null;
             imageUrl?: string | null;
+            meetingPoint?: string | null;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
             isActive?: boolean;
             isDomestic?: boolean;
             /** Format: uuid */
@@ -7553,6 +7583,10 @@ export interface components {
             description?: string | null;
             descriptionEn?: string | null;
             address?: string | null;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
             phone?: string | null;
             /** Format: uri */
             imageUrl?: string | null;
@@ -7634,6 +7668,10 @@ export interface components {
             imageUrl?: string | null;
             isActive?: boolean;
             meetingPoint?: string | null;
+            /** Format: double */
+            latitude?: number | null;
+            /** Format: double */
+            longitude?: number | null;
             /** Format: int32 */
             minParticipants?: number;
             guideLanguages?: string | null;

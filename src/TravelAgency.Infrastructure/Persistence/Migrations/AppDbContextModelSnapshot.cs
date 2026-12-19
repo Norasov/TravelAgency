@@ -803,6 +803,14 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<decimal?>("Latitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)");
+
+                    b.Property<decimal?>("Longitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)");
+
                     b.Property<string>("ModerationComment")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -834,7 +842,10 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("DestinationId", "ModerationStatus", "IsActive");
 
-                    b.ToTable("Guesthouses", (string)null);
+                    b.ToTable("Guesthouses", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Guesthouses_Coordinates", "(\"Latitude\" IS NULL AND \"Longitude\" IS NULL) OR (\"Latitude\" BETWEEN -90 AND 90 AND \"Longitude\" BETWEEN -180 AND 180)");
+                        });
                 });
 
             modelBuilder.Entity("TravelAgency.Domain.Entities.GuesthouseBooking", b =>
@@ -1360,6 +1371,14 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<decimal?>("Latitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)");
+
+                    b.Property<decimal?>("Longitude")
+                        .HasPrecision(9, 6)
+                        .HasColumnType("numeric(9,6)");
+
                     b.Property<string>("MeetingPoint")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
@@ -1414,6 +1433,8 @@ namespace TravelAgency.Infrastructure.Persistence.Migrations
                     b.ToTable("Tours", null, t =>
                         {
                             t.HasCheckConstraint("CK_Tours_BasePrice", "\"BasePrice\" > 0");
+
+                            t.HasCheckConstraint("CK_Tours_Coordinates", "(\"Latitude\" IS NULL AND \"Longitude\" IS NULL) OR (\"Latitude\" BETWEEN -90 AND 90 AND \"Longitude\" BETWEEN -180 AND 180)");
 
                             t.HasCheckConstraint("CK_Tours_MinParticipants", "\"MinParticipants\" >= 0");
 

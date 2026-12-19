@@ -8,6 +8,7 @@ import { cancelBooking, updateTourists, useBooking, type Booking, type CancelRes
 import { queryClient } from '@/api/queryClient';
 import { ErrorState } from '@/components/ErrorState';
 import { AgencyContactLinks } from '@/components/AgencyContactLinks';
+import { MapLink } from '@/components/MapLink';
 import { useMoney } from '@/components/Money';
 import { StatusBadge, type BookingStatus } from '@/components/StatusBadge';
 import { Button, ButtonLink } from '@/components/ui/Button';
@@ -92,6 +93,8 @@ function BookingView({ booking: b }: { booking: Booking }) {
       </header>
 
       <AgencyContactLinks />
+      {b.meetingPoint ? <p className="font-body text-body-md">{b.meetingPoint}</p> : null}
+      <MapLink latitude={b.latitude} longitude={b.longitude} />
 
       {cancelled ? (
         <div

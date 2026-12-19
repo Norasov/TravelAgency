@@ -8,13 +8,16 @@ public class GuesthouseConfiguration : IEntityTypeConfiguration<Guesthouse>
 {
     public void Configure(EntityTypeBuilder<Guesthouse> builder)
     {
-        builder.ToTable("Guesthouses");
+        builder.ToTable("Guesthouses", t =>
+            t.HasCheckConstraint("CK_Guesthouses_Coordinates", "(\"Latitude\" IS NULL AND \"Longitude\" IS NULL) OR (\"Latitude\" BETWEEN -90 AND 90 AND \"Longitude\" BETWEEN -180 AND 180)"));
         builder.HasKey(g => g.Id);
         builder.Property(g => g.Name).HasMaxLength(150).IsRequired();
         builder.Property(g => g.NameEn).HasMaxLength(150);
         builder.Property(g => g.Description).HasColumnType("text");
         builder.Property(g => g.DescriptionEn).HasColumnType("text");
         builder.Property(g => g.Address).HasMaxLength(300);
+        builder.Property(g => g.Latitude).HasPrecision(9, 6);
+        builder.Property(g => g.Longitude).HasPrecision(9, 6);
         builder.Property(g => g.Phone).HasMaxLength(20);
         builder.Property(g => g.ImageUrl).HasMaxLength(500);
         builder.Property(g => g.ModerationStatus).HasConversion<string>().HasMaxLength(20);
