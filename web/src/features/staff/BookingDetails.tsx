@@ -219,10 +219,10 @@ function Composition({ b }: { b: Booking }) {
   const [infants, setInfants] = useState(b.infantsCount ?? 0);
   const [discount, setDiscount] = useState(String(b.discountPercent ?? 0));
   const [comment, setComment] = useState(b.comment ?? '');
-  const roomTypeId = b.roomTypeName ? rooms.data?.find((r) => r.name === b.roomTypeName)?.id : undefined;
-  const mealPlanId = b.mealPlanName ? meals.data?.find((m) => m.name === b.mealPlanName || `${m.code} · ${m.name}` === b.mealPlanName || m.code === b.mealPlanName)?.id : undefined;
+  const roomTypeId = b.roomTypeId ?? undefined;
+  const mealPlanId = b.mealPlanId ?? undefined;
   const ready = rooms.data && meals.data;
-  const resolved = (!b.roomTypeName || roomTypeId) && (!b.mealPlanName || mealPlanId);
+  const resolved = (!roomTypeId || rooms.data?.some((r) => r.id === roomTypeId)) && (!mealPlanId || meals.data?.some((m) => m.id === mealPlanId));
   const percent = Number(discount.replace(',', '.'));
   const discountError = !(percent >= 0 && percent <= 10) ? t('staff.discountRange') : percent > 0 && !comment.trim() ? t('staff.discountComment') : undefined;
   const changed = adults !== b.adultsCount || children !== b.childrenCount || infants !== b.infantsCount || percent !== (b.discountPercent ?? 0) || comment !== (b.comment ?? '');

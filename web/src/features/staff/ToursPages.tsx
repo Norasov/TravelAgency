@@ -481,7 +481,7 @@ function Departures({ tourId, staff }: { tourId: string; staff: boolean }) {
                               <span className="block text-body-sm text-dark-on-surface-variant">{t('staff.departures.free', { count: d.freeSeats })}</span>
                             </>
                           ) : (
-                            d.freeSeats
+                            <>{t('staff.seats', { reserved: (d.totalSeats ?? 0) - (d.freeSeats ?? 0), total: d.totalSeats })}<span className="block text-body-sm text-dark-on-surface-variant">{t('staff.departures.free', { count: d.freeSeats })}</span></>
                           )}
                         </td>
                         {staff ? <td className={td}>{o ? <Load percent={o.loadPercent ?? 0} /> : '—'}</td> : null}

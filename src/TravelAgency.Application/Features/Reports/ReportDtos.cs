@@ -72,6 +72,7 @@ public class ManagerSalesDto
 public class OccupancyDto
 {
     public Guid DepartureId { get; set; }
+    public Guid TourId { get; set; }
     public string TourTitle { get; set; } = string.Empty;
     public string DestinationName { get; set; } = string.Empty;
     public DateOnly StartDate { get; set; }

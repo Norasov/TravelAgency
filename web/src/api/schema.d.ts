@@ -5873,6 +5873,10 @@ export interface components {
             endDate?: string;
             roomTypeName?: string | null;
             mealPlanName?: string | null;
+            /** Format: uuid */
+            roomTypeId?: string | null;
+            /** Format: uuid */
+            mealPlanId?: string | null;
             /** Format: int32 */
             adultsCount?: number;
             /** Format: int32 */
@@ -5949,6 +5953,10 @@ export interface components {
             totalAmount?: number;
             /** Format: double */
             paidAmount?: number;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: double */
+            prepaymentAmount?: number;
             /** Format: date-time */
             createdAt?: string;
         };
@@ -6494,6 +6502,8 @@ export interface components {
         DepartureListItemDto: {
             /** Format: uuid */
             id?: string;
+            /** Format: int32 */
+            totalSeats?: number;
             /** Format: date */
             startDate?: string;
             /** Format: date */
@@ -6997,6 +7007,8 @@ export interface components {
         OccupancyDto: {
             /** Format: uuid */
             departureId?: string;
+            /** Format: uuid */
+            tourId?: string;
             tourTitle?: string;
             destinationName?: string;
             /** Format: date */

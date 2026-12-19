@@ -105,6 +105,8 @@ public class BookingQueryService(IAppDbContext db, IBookingAccess access, Bookin
         EndDate = b.TourDeparture.EndDate,
         RoomTypeName = b.RoomType != null ? b.RoomType.Name : null,
         MealPlanName = b.MealPlan != null ? b.MealPlan.Name : null,
+        RoomTypeId = b.RoomTypeId,
+        MealPlanId = b.MealPlanId,
         AdultsCount = b.AdultsCount,
         ChildrenCount = b.ChildrenCount,
         InfantsCount = b.InfantsCount,

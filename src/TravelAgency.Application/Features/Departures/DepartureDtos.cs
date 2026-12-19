@@ -40,6 +40,7 @@ public class DepartureDto
 public class DepartureListItemDto
 {
     public Guid Id { get; set; }
+    public int TotalSeats { get; set; }
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
     public int FreeSeats { get; set; }

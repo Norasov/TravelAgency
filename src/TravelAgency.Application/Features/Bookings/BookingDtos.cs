@@ -131,6 +131,8 @@ public class BookingDto
     public DateOnly EndDate { get; set; }
     public string? RoomTypeName { get; set; }
     public string? MealPlanName { get; set; }
+    public Guid? RoomTypeId { get; set; }
+    public Guid? MealPlanId { get; set; }
     public int AdultsCount { get; set; }
     public int ChildrenCount { get; set; }
     public int InfantsCount { get; set; }

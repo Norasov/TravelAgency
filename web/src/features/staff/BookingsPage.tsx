@@ -17,7 +17,7 @@ import { TableScroll } from '@/components/ui/TableScroll';
 import { cn } from '@/lib/cn';
 import { formatDay, parseDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
-import { BookingDetails } from './BookingDetails';
+import { BookingDetails, useDateTime } from './BookingDetails';
 import { StayBookingDetails } from './StayBookingDetails';
 import { Empty, LeaveGuard, PageHead, SkeletonRows, SortTh, table, td, th, useSlashFocus, useUrlState } from './ui';
 
@@ -33,6 +33,8 @@ interface Row {
   end: string;
   total: number;
   paid: number;
+  expires?: string;
+  prepay?: number;
 }
 
 /**
@@ -43,6 +45,7 @@ export function BookingsPage({ kind }: { kind: 'tour' | 'stay' }) {
   const { t } = useTranslation();
   const language = usePrefs((s) => s.language);
   const money = useMoney();
+  const dateTime = useDateTime();
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -77,7 +80,7 @@ export function BookingsPage({ kind }: { kind: 'tour' | 'stay' }) {
 
   const rows: Row[] | undefined =
     kind === 'tour'
-      ? tours.data?.data?.map((b) => ({ id: b.id!, number: b.number!, status: b.status as BookingStatus, client: b.clientName!, title: b.tourTitle!, start: b.startDate!, end: b.endDate!, total: b.totalAmount ?? 0, paid: b.paidAmount ?? 0 }))
+      ? tours.data?.data?.map((b) => ({ id: b.id!, number: b.number!, status: b.status as BookingStatus, client: b.clientName!, title: b.tourTitle!, start: b.startDate!, end: b.endDate!, total: b.totalAmount ?? 0, paid: b.paidAmount ?? 0, expires: b.expiresAt, prepay: b.prepaymentAmount }))
       : stays.data?.data?.map((b) => ({ id: b.id!, number: b.number!, status: b.status as BookingStatus, client: b.clientName!, title: `${b.guesthouseName} · ${b.roomName}`, start: b.checkIn!, end: b.checkOut!, total: b.totalAmount ?? 0, paid: b.paidAmount ?? 0 }));
   const open = (rowId: string) => navigate({ pathname: `${base}/${rowId}`, search: location.search });
   const day = (v: string) => formatDay(parseDateOnly(v), language, false);
@@ -184,6 +187,7 @@ export function BookingsPage({ kind }: { kind: 'tour' | 'stay' }) {
                                 <Link to={{ pathname: `${base}/${r.id}`, search: location.search }} className="font-label text-label-lg hover:text-sky-accent" onClick={(e) => e.stopPropagation()}>
                                   {r.number}
                                 </Link>
+                                {kind === 'tour' && r.status === 'New' && r.expires ? <span className="mt-1 block text-body-sm text-dark-on-surface-variant">{t('myBookings.prepayBy', { amount: money.short(r.prepay ?? 0), date: dateTime(r.expires) })}</span> : null}
                                 {id ? (
                                   <div className="mt-1">
                                     <StatusBadge status={r.status} className="whitespace-nowrap" />

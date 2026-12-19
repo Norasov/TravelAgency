@@ -16,5 +16,7 @@ public class BookingListItemDto
     public BookingStatus Status { get; set; }
     public decimal TotalAmount { get; set; }
     public decimal PaidAmount { get; set; }
+    public DateTime ExpiresAt { get; set; }
+    public decimal PrepaymentAmount { get; set; }
     public DateTime CreatedAt { get; set; }
 }

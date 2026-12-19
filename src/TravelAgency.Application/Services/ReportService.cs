@@ -333,6 +333,7 @@ public class ReportService(IAppDbContext db, IDateTimeProvider clock, IOptions<B
             .Select(d => new OccupancyDto
             {
                 DepartureId = d.Id,
+                TourId = d.TourId,
                 TourTitle = d.Tour!.Title,
                 DestinationName = d.Tour.Destination!.Name,
                 StartDate = d.StartDate,

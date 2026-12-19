@@ -19,6 +19,8 @@ public static class BookingProjections
         Status = b.Status,
         TotalAmount = b.TotalAmount,
         PaidAmount = b.PaidAmount,
+        ExpiresAt = b.ExpiresAt,
+        PrepaymentAmount = b.PrepaymentAmount,
         CreatedAt = b.CreatedAt
     };
 }
