@@ -27,6 +27,7 @@ public class CurrencyConfiguration : IEntityTypeConfiguration<Currency>
             new Currency { Code = "TJS", Name = "Сомони", NameEn = "Somoni", Symbol = "SM", RateToTjs = 1m, UpdatedAt = SeedDate },
             new Currency { Code = "USD", Name = "Доллар США", NameEn = "US dollar", Symbol = "$", RateToTjs = 10.9m, UpdatedAt = SeedDate },
             new Currency { Code = "EUR", Name = "Евро", NameEn = "Euro", Symbol = "€", RateToTjs = 11.8m, UpdatedAt = SeedDate },
+            // Архивный курс сохраняется ради старых данных; API и новые формы его не предлагают.
             new Currency { Code = "RUB", Name = "Российский рубль", NameEn = "Russian rouble", Symbol = "₽", RateToTjs = 0.12m, UpdatedAt = SeedDate });
     }
 }

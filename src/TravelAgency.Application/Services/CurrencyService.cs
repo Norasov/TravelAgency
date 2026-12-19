@@ -36,6 +36,10 @@ public class CurrencyService(
     public async Task<GenericResponse<CurrencyDto>> UpdateRateAsync(string code, UpdateRateDto dto, CancellationToken ct)
     {
         var normalized = code.Trim().ToUpperInvariant();
+        if (!CurrencyPolicy.IsSelectable(normalized))
+        {
+            return GenericResponse<CurrencyDto>.NotFound("Валюта не найдена");
+        }
         if (normalized == _localization.BaseCurrency)
         {
             return GenericResponse<CurrencyDto>.Fail($"Курс {normalized} к самому себе всегда 1");
@@ -74,7 +78,10 @@ public class CurrencyService(
         {
             preferred = await db.Clients.Where(c => c.Id == clientId).Select(c => c.DisplayCurrency).FirstOrDefaultAsync(ct);
         }
-        preferred ??= AppLanguage.IsEnglish ? "USD" : _localization.BaseCurrency;
+        if (!CurrencyPolicy.IsSelectable(preferred))
+        {
+            preferred = AppLanguage.IsEnglish ? "USD" : _localization.BaseCurrency;
+        }
         return new ApproxPricer(shown, preferred);
     }
 
@@ -125,7 +132,7 @@ public class CurrencyService(
 
         // IsStale зависит от текущего времени — считается после кэша, на копиях (кэш не меняется).
         var staleBefore = clock.UtcNow.AddHours(-_maxAgeHours);
-        return cached.Select(c => new CurrencyDto
+        return cached.Where(c => CurrencyPolicy.IsSelectable(c.Code)).Select(c => new CurrencyDto
         {
             Code = c.Code, Name = c.Name, Symbol = c.Symbol, RateToTjs = c.RateToTjs, UpdatedAt = c.UpdatedAt,
             IsStale = c.Code != baseCurrency && c.UpdatedAt < staleBefore

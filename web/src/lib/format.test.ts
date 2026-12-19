@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatDay, formatSomoni } from './format';
-import { usePrefs } from './prefs';
+import { normalizeStoredPrefs, usePrefs } from './prefs';
 
 describe('деньги и даты (ТЗ 6.1)', () => {
   it('сумма в сомони по языку', () => {
@@ -25,8 +25,15 @@ describe('язык и валюта — независимые настройки
     usePrefs.getState().setLanguage('tg');
     expect(usePrefs.getState().currency).toBe('TJS');
 
-    usePrefs.getState().setCurrency('RUB');
+    usePrefs.getState().setCurrency('EUR');
     usePrefs.getState().setLanguage('en');
-    expect(usePrefs.getState().currency).toBe('RUB');
+    expect(usePrefs.getState().currency).toBe('EUR');
+  });
+
+  it('старую сохранённую настройку RUB убирает без потери языка', () => {
+    expect(normalizeStoredPrefs({ language: 'ru', currency: 'RUB', currencyManual: true }))
+      .toEqual({ language: 'ru', currency: 'TJS', currencyManual: false });
+    expect(normalizeStoredPrefs({ language: 'en', currency: 'RUB', currencyManual: true }))
+      .toEqual({ language: 'en', currency: 'USD', currencyManual: false });
   });
 });

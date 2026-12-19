@@ -207,7 +207,8 @@ public class ClientService(
             errors.Add("Срок действия паспорта истёк");
         }
 
-        if (dto.DisplayCurrency is { } currency && !await db.Currencies.AnyAsync(c => c.Code == currency, ct))
+        if (dto.DisplayCurrency is { } currency &&
+            (!CurrencyPolicy.IsSelectable(currency) || !await db.Currencies.AnyAsync(c => c.Code == currency, ct)))
         {
             errors.Add($"Валюта {currency} не найдена: доступны валюты из GET /currencies");
         }
@@ -240,7 +241,8 @@ public class ClientService(
         {
             return GenericResponse<ClientPreferencesDto>.NotFound("Клиент не найден");
         }
-        if (dto.DisplayCurrency is { } currency && !await db.Currencies.AnyAsync(c => c.Code == currency, ct))
+        if (dto.DisplayCurrency is { } currency &&
+            (!CurrencyPolicy.IsSelectable(currency) || !await db.Currencies.AnyAsync(c => c.Code == currency, ct)))
         {
             return GenericResponse<ClientPreferencesDto>.Fail($"Валюта {currency} не найдена: доступны валюты из GET /currencies");
         }

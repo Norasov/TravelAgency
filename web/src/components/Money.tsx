@@ -17,7 +17,7 @@ export function useMoney() {
   };
 }
 
-const SYMBOL: Record<string, string> = { USD: '$', RUB: '₽', EUR: '€' };
+const SYMBOL: Record<string, string> = { USD: '$', EUR: '€' };
 
 export function ApproxPriceTag({ prices, className }: { prices?: ApproxPrice[] | null; className?: string }) {
   const { t } = useTranslation();

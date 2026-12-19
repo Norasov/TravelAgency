@@ -1,3 +1,5 @@
+using TravelAgency.Application.Common;
+
 namespace TravelAgency.Application.Options;
 
 /// <summary>Настройки страны, валюты и языков (секция Localization, раздел 12.7). В коде не зашиваются.</summary>
@@ -21,7 +23,9 @@ public class LocalizationOptions
     public string[] DisplayCurrencies { get; set; } = [];
 
     /// <summary>Пустой массив по умолчанию: биндер дописывает элементы из конфигурации к массиву, а не заменяет его.</summary>
-    public IReadOnlyList<string> EffectiveDisplayCurrencies => DisplayCurrencies.Length > 0 ? DisplayCurrencies : ["USD", "RUB", "EUR"];
+    public IReadOnlyList<string> EffectiveDisplayCurrencies =>
+        (DisplayCurrencies.Length > 0 ? DisplayCurrencies : ["USD", "EUR"])
+        .Where(CurrencyPolicy.IsApproximate).Distinct().ToArray();
 
     /// <summary>Языки ответа API; первый — по умолчанию (ФТ-14.1).</summary>
     public string[] SupportedLanguages { get; set; } = [];

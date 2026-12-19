@@ -4,7 +4,7 @@ import { persist } from 'zustand/middleware';
 export const LANGUAGES = ['tg', 'ru', 'en'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
-export const CURRENCIES = ['TJS', 'USD', 'RUB', 'EUR'] as const;
+export const CURRENCIES = ['TJS', 'USD', 'EUR'] as const;
 export type Currency = (typeof CURRENCIES)[number];
 
 /** Валюта по умолчанию для языка (ТЗ 6.1, Б-13): tg и ru — сомони, en — доллары. */
@@ -31,6 +31,16 @@ interface PrefsState {
 
 const initialLanguage = detectLanguage();
 
+/** Устаревшая валюта после обновления заменяется доступной по языку; язык не теряется. */
+export function normalizeStoredPrefs(stored: unknown) {
+  const previous = stored && typeof stored === 'object' ? stored as Record<string, unknown> : {};
+  const language = LANGUAGES.find((value) => value === previous.language) ?? initialLanguage;
+  const selected = CURRENCIES.find((value) => value === previous.currency);
+  const currency = selected ?? currencyForLanguage(language);
+  const currencyManual = Boolean(selected) && previous.currencyManual === true;
+  return { language, currency, currencyManual };
+}
+
 export const usePrefs = create<PrefsState>()(
   persist(
     (set) => ({
@@ -41,6 +51,10 @@ export const usePrefs = create<PrefsState>()(
         set((s) => ({ language, currency: s.currencyManual ? s.currency : currencyForLanguage(language) })),
       setCurrency: (currency) => set({ currency, currencyManual: true }),
     }),
-    { name: 'ta.prefs', version: 1 },
+    {
+      name: 'ta.prefs',
+      version: 2,
+      migrate: (stored) => ({ ...(stored as object), ...normalizeStoredPrefs(stored) }) as PrefsState,
+    },
   ),
 );

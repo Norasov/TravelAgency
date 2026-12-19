@@ -35,7 +35,7 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
         }
         builder.Property(b => b.DiscountPercent).HasPrecision(5, 2);
         builder.Property(b => b.CommissionPercent).HasPrecision(5, 2);
-        // Курс — не денежная сумма: 6 знаков после запятой (1 RUB ≈ 0.12 TJS), DECISIONS п. 73.
+        // Курс — не денежная сумма: 6 знаков после запятой для точного пересчёта в сомони.
         builder.Property(b => b.ExchangeRate).HasPrecision(12, 6).HasDefaultValue(1m);
         builder.Property(b => b.BasePriceCurrency).HasMaxLength(3).IsRequired().HasDefaultValue("TJS");
         builder.Property(b => b.CancelReason).HasMaxLength(1000);

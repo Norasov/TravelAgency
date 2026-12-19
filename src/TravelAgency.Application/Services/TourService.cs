@@ -350,7 +350,7 @@ public class TourService(
             return "Направление не найдено";
         }
         var currency = dto.BasePriceCurrency.ToUpperInvariant();
-        if (!await db.Currencies.AnyAsync(c => c.Code == currency, ct))
+        if (!CurrencyPolicy.IsSelectable(currency) || !await db.Currencies.AnyAsync(c => c.Code == currency, ct))
         {
             return $"Валюта {currency} не найдена: доступны валюты из GET /currencies";
         }

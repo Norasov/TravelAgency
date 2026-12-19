@@ -53,7 +53,7 @@ public class GuesthouseDto
     public bool IsActive { get; set; }
     public ModerationStatus ModerationStatus { get; set; }
     public decimal? PriceFrom { get; set; }
-    /// <summary>PriceFrom в USD, RUB, EUR с пометкой «≈» (ФТ-14.5).</summary>
+    /// <summary>PriceFrom в USD и EUR с пометкой «≈».</summary>
     public List<Currencies.ApproxPriceDto> ApproxPrices { get; set; } = [];
     public DateOnly? CheckIn { get; set; }
     public DateOnly? CheckOut { get; set; }

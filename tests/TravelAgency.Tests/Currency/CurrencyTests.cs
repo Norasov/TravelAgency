@@ -8,7 +8,7 @@ namespace TravelAgency.Tests.Currency;
 /// <summary>ФТ-14.5, ФТ-14.6: перевод цены тура в сомони по курсу и ориентировочные цены.</summary>
 public class CurrencyTests
 {
-    private static readonly IReadOnlyList<(string, decimal)> Rates = [("USD", 10.9m), ("RUB", 0.12m), ("EUR", 11.8m)];
+    private static readonly IReadOnlyList<(string, decimal)> Rates = [("USD", 10.9m), ("EUR", 11.8m)];
 
     [Fact]
     public void Usd_base_price_is_converted_without_rounding_then_total_is_rounded()
@@ -34,10 +34,9 @@ public class CurrencyTests
     {
         var prices = new ApproxPricer(Rates, preferred: null).For(1_510_227m);
 
-        Assert.Equal(["USD", "RUB", "EUR"], prices.Select(p => p.Currency));
+        Assert.Equal(["USD", "EUR"], prices.Select(p => p.Currency));
         Assert.Equal(138_553m, prices[0].Amount);      // 1 510 227 / 10.9 = 138 552.94
-        Assert.Equal(12_585_225m, prices[1].Amount);   // / 0.12
-        Assert.Equal(127_985m, prices[2].Amount);      // / 11.8 = 127 985.34
+        Assert.Equal(127_985m, prices[1].Amount);      // / 11.8 = 127 985.34
         Assert.Equal("≈ 138 553 USD", prices[0].Text);
         Assert.All(prices, p => Assert.False(p.Preferred));
     }
@@ -54,6 +53,17 @@ public class CurrencyTests
     [Fact]
     public void No_price_gives_no_approx_prices() =>
         Assert.Empty(new ApproxPricer(Rates, "USD").For(null));
+
+    [Fact]
+    public void Rub_is_not_selectable_even_if_old_configuration_mentions_it()
+    {
+        Assert.False(CurrencyPolicy.IsSelectable("RUB"));
+        Assert.True(CurrencyPolicy.IsSelectable("TJS"));
+        Assert.Equal(["USD", "EUR"], new LocalizationOptions
+        {
+            DisplayCurrencies = ["USD", "RUB", "EUR", "USD"]
+        }.EffectiveDisplayCurrencies);
+    }
 
     [Theory]
     [InlineData("en", "en")]

@@ -58,7 +58,7 @@ function ProfileDetailsCard({ user }: { user: CurrentUser }) {
   const [middleName, setMiddleName] = useState(user.middleName ?? '');
   const [phone, setPhone] = useState(user.phone ?? '');
   const [language, setLanguage] = useState(user.preferredLanguage === 'en' || user.preferredLanguage === 'tg' ? user.preferredLanguage : 'ru');
-  const [currency, setServerCurrency] = useState(user.displayCurrency ?? '');
+  const [currency, setServerCurrency] = useState(CURRENCIES.find((code) => code === user.displayCurrency) ?? '');
 
   const save = useMutation({
     mutationFn: async () => {

@@ -278,7 +278,8 @@ public class AuthService(
                 return GenericResponse<CurrentUserDto>.Conflict("Клиент с таким телефоном уже есть");
             if (dto.PreferredLanguage is not ("ru" or "tg" or "en"))
                 return GenericResponse<CurrentUserDto>.Fail("Язык писем должен быть ru, tg или en");
-            if (dto.DisplayCurrency is not null && !await db.Currencies.AnyAsync(c => c.Code == dto.DisplayCurrency, ct))
+            if (dto.DisplayCurrency is not null &&
+                (!CurrencyPolicy.IsSelectable(dto.DisplayCurrency) || !await db.Currencies.AnyAsync(c => c.Code == dto.DisplayCurrency, ct)))
                 return GenericResponse<CurrentUserDto>.Fail("Валюта показа не найдена");
         }
         if (partner is not null)

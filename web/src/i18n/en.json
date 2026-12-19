@@ -32,12 +32,10 @@
     "label": "Price currency",
     "TJS": "Tajik somoni",
     "USD": "US dollar",
-    "RUB": "Russian ruble",
     "EUR": "Euro",
     "short": {
       "TJS": "TJS",
       "USD": "$ USD",
-      "RUB": "₽ RUB",
       "EUR": "€ EUR"
     },
     "note": "You always pay in somoni. Other currencies are shown for reference at the National Bank rate",
