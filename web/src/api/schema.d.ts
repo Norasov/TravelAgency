@@ -2690,6 +2690,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/guesthouses/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Очередь гостевых домов на модерации. Только активный администратор. */
+        get: {
+            parameters: {
+                query?: {
+                    PageNumber?: number;
+                    PageSize?: number;
+                    SortBy?: string;
+                    SortDesc?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PendingModerationItemDtoPagedResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/guesthouses": {
         parameters: {
             query?: never;
@@ -5164,6 +5205,47 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/v1/tours/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Очередь туров на модерации. Только активный администратор. */
+        get: {
+            parameters: {
+                query?: {
+                    PageNumber?: number;
+                    PageSize?: number;
+                    SortBy?: string;
+                    SortDesc?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PendingModerationItemDtoPagedResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tours": {
         parameters: {
             query?: never;
@@ -7204,6 +7286,31 @@ export interface components {
         PaymentType: "Payment" | "Refund";
         /** @enum {string} */
         PayoutStatus: "Pending" | "Paid";
+        PendingModerationItemDto: {
+            /** Format: uuid */
+            id?: string;
+            title?: string;
+            partnerName?: string;
+            destinationName?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        PendingModerationItemDtoPagedResponse: {
+            success?: boolean;
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            data?: components["schemas"]["PendingModerationItemDto"][] | null;
+            errors?: string[];
+            /** Format: int32 */
+            pageNumber?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            /** Format: int32 */
+            totalRecords?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
         PriceCalculationDto: {
             /** Format: uuid */
             departureId?: string;

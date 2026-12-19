@@ -44,6 +44,23 @@ public class GuesthouseService(
     private const string NotFound = "Гостевой дом не найден";
     private const string RoomNotFound = "Комната не найдена";
 
+    public async Task<PagedResponse<PendingModerationItemDto>> GetPendingAsync(PagedFilter filter, CancellationToken ct)
+    {
+        var query = db.Guesthouses.AsNoTracking().Where(g => g.ModerationStatus == ModerationStatus.Pending);
+        var total = await query.CountAsync(ct);
+        var en = AppLanguage.IsEnglish;
+        var items = await query.OrderBy(g => g.CreatedAt).ThenBy(g => g.Id).Page(filter)
+            .Select(g => new PendingModerationItemDto
+            {
+                Id = g.Id,
+                Title = en && g.NameEn != null ? g.NameEn : g.Name,
+                PartnerName = g.Partner!.CompanyName,
+                DestinationName = en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name,
+                CreatedAt = g.CreatedAt
+            }).ToListAsync(ct);
+        return PagedResponse<PendingModerationItemDto>.Create(items, total, filter);
+    }
+
     public async Task<PagedResponse<GuesthouseListItemDto>> GetCatalogAsync(GuesthouseFilter filter, CancellationToken ct)
     {
         var datesError = CheckDates(filter.CheckIn, filter.CheckOut, allowPast: false);

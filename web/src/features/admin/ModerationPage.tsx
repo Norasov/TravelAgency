@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Check, ExternalLink, Search, Users, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { moderate, refreshAdmin, usePartners } from '@/api/admin';
+import { moderate, refreshAdmin, usePartners, usePendingModeration, type PendingModerationItem } from '@/api/admin';
 import { getData, type Schemas } from '@/api/client';
 import type { ModerationStatus } from '@/api/partner';
 import { ErrorState } from '@/components/ErrorState';
@@ -10,6 +10,7 @@ import { useMoney } from '@/components/Money';
 import { toast } from '@/components/Toast';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
+import { Pagination } from '@/components/ui/Pagination';
 import { TableScroll } from '@/components/ui/TableScroll';
 import { cn } from '@/lib/cn';
 import { ModerationBadge } from '@/features/partner/Moderation';
@@ -31,7 +32,7 @@ export function parseTarget(text: string, fallback: Kind): { kind: Kind; id: str
 
 /**
  * Модерация Э-5.3 (ФФ-5.2): заявки партнёров — в разделе «Партнёры», здесь — проверка тура или дома.
- * Списка объектов на проверке в API нет (Б-15), поэтому объект открывается по ссылке или номеру.
+ * Очередь туров и домов берётся из защищённого API; поиск по ссылке остаётся для повторной проверки.
  * Перед решением он показан так, как его увидит клиент; отказ без причины невозможен.
  */
 export function ModerationPage() {
@@ -41,7 +42,11 @@ export function ModerationPage() {
   const [text, setText] = useState(get('id') ?? '');
   const [kind, setKind] = useState<Kind>((get('kind') as Kind) ?? 'tour');
   const [touched, setTouched] = useState(false);
+  const [tourPage, setTourPage] = useState(1);
+  const [stayPage, setStayPage] = useState(1);
   const queue = usePartners({ status: 'Pending', page: 1 });
+  const pendingTours = usePendingModeration('tour', tourPage);
+  const pendingStays = usePendingModeration('stay', stayPage);
   const target = parseTarget(text, kind);
   const current = get('id') ? { kind: (get('kind') as Kind) ?? 'tour', id: get('id')! } : null;
 
@@ -82,7 +87,6 @@ export function ModerationPage() {
                 {t('admin.moderation.open')}
               </Button>
             </div>
-            <p className="font-body text-body-sm text-dark-on-surface-variant">{t('admin.moderation.noQueue')}</p>
           </form>
         </Panel>
         <Panel title={t('admin.moderation.applications')}>
@@ -96,9 +100,42 @@ export function ModerationPage() {
           </ButtonLink>
         </Panel>
       </div>
+      <div className="grid grid-cols-2 items-start gap-6">
+        <PendingList kind="tour" items={pendingTours.data?.data ?? []} total={pendingTours.data?.totalRecords}
+          page={tourPage} totalPages={pendingTours.data?.totalPages ?? 1} onPage={setTourPage}
+          loading={pendingTours.isPending} error={pendingTours.error} onRetry={() => void pendingTours.refetch()}
+          onOpen={(id) => set({ kind: 'tour', id })} />
+        <PendingList kind="stay" items={pendingStays.data?.data ?? []} total={pendingStays.data?.totalRecords}
+          page={stayPage} totalPages={pendingStays.data?.totalPages ?? 1} onPage={setStayPage}
+          loading={pendingStays.isPending} error={pendingStays.error} onRetry={() => void pendingStays.refetch()}
+          onOpen={(id) => set({ kind: 'stay', id })} />
+      </div>
       {current ? <Review key={`${current.kind}-${current.id}`} kind={current.kind} id={current.id} /> : null}
     </div>
   );
+}
+
+function PendingList({ kind, items, total, page, totalPages, onPage, loading, error, onRetry, onOpen }: {
+  kind: Kind; items: PendingModerationItem[]; total?: number; page: number; totalPages: number;
+  onPage: (page: number) => void; loading: boolean; error: Error | null;
+  onRetry: () => void; onOpen: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  return <Panel title={`${t(`admin.moderation.${kind}`)} · ${total ?? '…'}`}>
+    {error ? <ErrorState error={error} onRetry={onRetry} /> : loading ?
+      <div className="h-24 animate-pulse rounded-pill bg-dark-surface-container-low" aria-busy /> : items.length === 0 ?
+      <Empty>{t('admin.moderation.queueEmpty')}</Empty> :
+      <ul className="flex flex-col gap-2" data-testid={`pending-${kind}`}>
+        {items.map((item) => <li key={item.id}>
+          <button type="button" className="w-full rounded-field border border-dark-outline-variant p-3 text-left hover:border-sky-accent focus-visible:outline-2 focus-visible:outline-sky-accent"
+            onClick={() => { if (item.id) onOpen(item.id); }} disabled={!item.id}>
+            <span className="block font-label text-label-lg">{item.title}</span>
+            <span className="block font-body text-body-sm text-dark-on-surface-variant">{item.partnerName} · {item.destinationName}</span>
+          </button>
+        </li>)}
+      </ul>}
+    <Pagination page={page} total={totalPages} onChange={onPage} />
+  </Panel>;
 }
 
 function Review({ kind, id }: { kind: Kind; id: string }) {

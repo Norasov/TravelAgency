@@ -4,6 +4,7 @@ using TravelAgency.Application.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Application.Common.Responses;
+using TravelAgency.Application.Common.Filters;
 using TravelAgency.Application.Features.Departures;
 using TravelAgency.Application.Features.Tours;
 
@@ -14,6 +15,11 @@ namespace TravelAgency.WebApi.Controllers;
 [Route("api/v{version:apiVersion}/tours")]
 public class ToursController(ITourService tours, IDepartureService departures) : ApiControllerBase
 {
+    /// <summary>Очередь туров на модерации. Только активный администратор.</summary>
+    [Authorize(Policy = Policies.ActiveStaffOnly, Roles = Roles.Admin)]
+    [HttpGet("pending")]
+    public async Task<ActionResult<PagedResponse<PendingModerationItemDto>>> GetPending([FromQuery] PagedFilter filter, CancellationToken ct) =>
+        Reply(await tours.GetPendingAsync(filter, ct));
     /// <summary>
     /// Каталог: страна, направление, тип, даты от–до, цена от–до, ночи, звёзды, только со свободными местами.
     /// SortBy: price (по умолчанию), title, nights, date. Доступно без входа.

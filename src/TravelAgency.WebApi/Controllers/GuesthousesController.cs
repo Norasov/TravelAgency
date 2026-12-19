@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Application.Common.Responses;
+using TravelAgency.Application.Common.Filters;
 using TravelAgency.Application.Features.Guesthouses;
 using TravelAgency.Application.Features.Tours;
 using TravelAgency.Application.Identity;
@@ -14,6 +15,11 @@ namespace TravelAgency.WebApi.Controllers;
 [Route("api/v{version:apiVersion}/guesthouses")]
 public class GuesthousesController(IGuesthouseService guesthouses) : ApiControllerBase
 {
+    /// <summary>Очередь гостевых домов на модерации. Только активный администратор.</summary>
+    [Authorize(Policy = Policies.ActiveStaffOnly, Roles = Roles.Admin)]
+    [HttpGet("pending")]
+    public async Task<ActionResult<PagedResponse<PendingModerationItemDto>>> GetPending([FromQuery] PagedFilter filter, CancellationToken ct) =>
+        Reply(await guesthouses.GetPendingAsync(filter, ct));
     /// <summary>Каталог: направление, даты заезда/выезда, гости, цена за ночь от–до, завтрак, только свободные. SortBy: price, name.</summary>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]

@@ -90,7 +90,7 @@
       "linkHint": "Paste a link to the tour or guesthouse",
       "linkError": "Paste a site link to a tour or guesthouse, or its ID",
       "open": "Open",
-      "noQueue": "The API has no list of items awaiting review yet: the partner sends a link, or take it from the new-tour email.",
+      "queueEmpty": "No items are awaiting review.",
       "applications": "Partner applications",
       "applicationsText": "New partners await review: approve with a commission or decline.",
       "openApplications": "Open applications",

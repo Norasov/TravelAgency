@@ -9,6 +9,7 @@ namespace TravelAgency.Application.Abstractions.Services;
 /// <summary>Гостевые дома, комнаты, календарь (12.5).</summary>
 public interface IGuesthouseService
 {
+    Task<PagedResponse<PendingModerationItemDto>> GetPendingAsync(PagedFilter filter, CancellationToken ct);
     Task<PagedResponse<GuesthouseListItemDto>> GetCatalogAsync(GuesthouseFilter filter, CancellationToken ct);
     Task<GenericResponse<GuesthouseDto>> GetByIdAsync(Guid id, DateOnly? checkIn, DateOnly? checkOut, CancellationToken ct);
     Task<GenericResponse<GuesthouseDto>> CreateAsync(CreateGuesthouseDto dto, CancellationToken ct);

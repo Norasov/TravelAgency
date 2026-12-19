@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { asAdmin, PARTNERS, PAYOUTS } from './admin';
+import { DEMO, loginResult } from './session';
 
 /**
  * Этап Ф-8: панель администратора. Чтение справочников, курсов и объектов на проверке — из настоящего API,
@@ -30,6 +31,14 @@ async function capture(page: Page, method: string, pathname: string | RegExp, me
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await asAdmin(page);
+});
+
+test('очередь объектов закрыта для гостей и менеджеров на настоящем API', async ({ page }) => {
+  for (const path of ['/api/v1/tours/pending', '/api/v1/guesthouses/pending']) {
+    expect((await page.request.get(path)).status()).toBe(401);
+    const { token } = await loginResult(page.request, DEMO.manager);
+    expect((await page.request.get(path, { headers: { Authorization: `Bearer ${token}` } })).status()).toBe(403);
+  }
 });
 
 test('меню: администратор видит разделы менеджера и группу «Администрирование»', async ({ page }) => {
@@ -103,6 +112,10 @@ test('партнёры: очередь заявок, одобрение толь
 test('модерация тура: вид как у клиента, отказ без причины невозможен, одобрение', async ({ page }, info) => {
   await page.goto('/admin/moderation');
   await expect(page.getByTestId('queue')).toHaveText('2');
+  await expect(page.getByTestId('pending-tour')).toContainText('Тур на проверке');
+  await expect(page.getByTestId('pending-stay')).toContainText('Мургаб');
+  await page.getByTestId('pending-tour').getByRole('button', { name: /Тур на проверке/ }).click();
+  await expect(page).toHaveURL(new RegExp(`kind=tour&id=${PENDING_TOUR}`));
   await page.getByLabel('Ссылка или номер').fill(`http://localhost:5173/tours/${PENDING_TOUR}`);
   await page.getByRole('button', { name: 'Открыть', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`kind=tour&id=${PENDING_TOUR}`));

@@ -10,6 +10,7 @@ export type PartnerStatus = Schemas['PartnerStatus'];
 export type Payout = Schemas['PartnerPayoutDto'];
 export type Currency = Schemas['CurrencyDto'];
 export type Moderation = Schemas['ModerationDto'];
+export type PendingModerationItem = Schemas['PendingModerationItemDto'];
 export type SalesReport = Schemas['SalesReportDto'];
 export type TopReport = Schemas['TopReportDto'];
 export type ManagerSales = Schemas['ManagerSalesDto'];
@@ -55,6 +56,15 @@ export async function setPartnerStatus(id: string, status: PartnerStatus, commis
 export async function moderate(kind: 'tour' | 'stay', id: string, body: Moderation) {
   const { data } = await api.patch<Envelope<unknown>>(`/${kind === 'tour' ? 'tours' : 'guesthouses'}/${id}/moderation`, body);
   return data;
+}
+
+export function usePendingModeration(kind: 'tour' | 'stay', page: number) {
+  return useQuery({
+    queryKey: ['admin', 'moderation', kind, page],
+    queryFn: ({ signal }) => getPaged<PendingModerationItem>(`/${kind === 'tour' ? 'tours' : 'guesthouses'}/pending`,
+      { PageNumber: page, PageSize: ADMIN_PAGE_SIZE }, signal),
+    placeholderData: keepPreviousData,
+  });
 }
 
 export function usePayouts(q: { status?: string; page: number }) {

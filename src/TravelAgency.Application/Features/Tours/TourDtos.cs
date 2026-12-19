@@ -50,6 +50,16 @@ public class ModerationDto
     [MaxLength(500)] public string? Comment { get; set; }
 }
 
+/// <summary>Э-5.3: краткая запись очереди модерации, без приватных данных партнёра.</summary>
+public class PendingModerationItemDto
+{
+    public Guid Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string PartnerName { get; set; } = string.Empty;
+    public string DestinationName { get; set; } = string.Empty;
+    public DateTime CreatedAt { get; set; }
+}
+
 /// <summary>Тур партнёра в его кабинете (GET /partners/me/tours): со статусом модерации и местом сбора.</summary>
 public class PartnerTourDto
 {

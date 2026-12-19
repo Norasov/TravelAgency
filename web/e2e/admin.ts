@@ -119,6 +119,13 @@ export async function mockAdmin(page: Page) {
         const status = param(route, 'Status');
         return paged(PARTNERS.filter((x) => !status || x.status === status), route);
       }
+      // Тест входит менеджером: серверный список доступен только настоящему Admin.
+      if (p === '/tours/pending' && get) return paged([
+        { id: '80000000-0000-0000-0000-000000000010', title: 'Тур на проверке', partnerName: 'Горный гид', destinationName: 'Искандеркуль', createdAt: '2026-12-18T10:00:00Z' },
+      ], route);
+      if (p === '/guesthouses/pending' && get) return paged([
+        { id: '90000000-0000-0000-0000-000000000005', title: 'Мургаб', partnerName: 'Мургаб Хаус', destinationName: 'Мургаб', createdAt: '2026-12-18T11:00:00Z' },
+      ], route);
       if (p === '/payouts' && get) {
         const status = param(route, 'Status');
         return paged(PAYOUTS.filter((x) => !status || x.status === status), route);

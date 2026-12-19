@@ -34,6 +34,23 @@ public class TourService(
     private const string NotFound = "Тур не найден";
     private readonly string _home = localization.Value.HomeCountry;
 
+    public async Task<PagedResponse<PendingModerationItemDto>> GetPendingAsync(PagedFilter filter, CancellationToken ct)
+    {
+        var query = db.Tours.AsNoTracking().Where(t => t.ModerationStatus == ModerationStatus.Pending);
+        var total = await query.CountAsync(ct);
+        var en = AppLanguage.IsEnglish;
+        var items = await query.OrderBy(t => t.CreatedAt).ThenBy(t => t.Id).Page(filter)
+            .Select(t => new PendingModerationItemDto
+            {
+                Id = t.Id,
+                Title = en && t.TitleEn != null ? t.TitleEn : t.Title,
+                PartnerName = t.Partner!.CompanyName,
+                DestinationName = en && t.Destination!.NameEn != null ? t.Destination.NameEn : t.Destination!.Name,
+                CreatedAt = t.CreatedAt
+            }).ToListAsync(ct);
+        return PagedResponse<PendingModerationItemDto>.Create(items, total, filter);
+    }
+
     /// <summary>
     /// Каталог (ФТ-4.3, ФТ-12.2): фильтры добавляются в IQueryable, только если заполнены;
     /// затем Count → OrderBy → Skip/Take → Select в DTO (7.1). Туры на модерации и заблокированных партнёров не видны.
