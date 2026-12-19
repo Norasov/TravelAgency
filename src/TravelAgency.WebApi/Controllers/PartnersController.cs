@@ -15,6 +15,14 @@ namespace TravelAgency.WebApi.Controllers;
 public class PartnersController(IPartnerService partners, ITourService tours, IGuesthouseService guesthouses, IPayoutService payouts)
     : ApiControllerBase
 {
+    /// <summary>Публичная анкета одобренного партнёра и его опубликованные объекты; без телефона и реквизитов.</summary>
+    [AllowAnonymous]
+    [HttpGet("{id:guid}/public")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(GenericResponse), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<GenericResponse<PublicPartnerDto>>> GetPublic(Guid id, CancellationToken ct) =>
+        Reply(await partners.GetPublicAsync(id, ct));
+
     /// <summary>Список партнёров с фильтром по статусу и типу (Admin).</summary>
     [Authorize(Policy = Policies.ActiveStaffOnly, Roles = Roles.Admin)]
     [HttpGet]

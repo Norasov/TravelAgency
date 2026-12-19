@@ -148,6 +148,7 @@ export const router = createBrowserRouter([
       { path: 'login', ...auth('login') },
       { path: 'register', ...auth('register') },
       { path: 'partners/join', ...auth('partner') },
+      { path: 'partners/:id', lazy: async () => ({ Component: (await import('@/features/partner/PublicPartnerPage')).PublicPartnerPage }) },
       { path: 'forgot-password', ...auth('forgot') },
       { path: 'reset-password', ...auth('reset') },
       { path: 'stays', ...booking('stays') },

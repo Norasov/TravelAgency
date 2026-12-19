@@ -33,6 +33,10 @@ public class UpdatePartnerProfileDto
     public string Phone { get; set; } = string.Empty;
     public Guid? DestinationId { get; set; }
     [MaxLength(500)] public string? PayoutDetails { get; set; }
+    [MaxLength(500), Url] public string? AvatarUrl { get; set; }
+    [MaxLength(2000)] public string? AboutRu { get; set; }
+    [MaxLength(2000)] public string? AboutTg { get; set; }
+    [MaxLength(2000)] public string? AboutEn { get; set; }
 }
 
 /// <summary>ФТ-11.2: Admin одобряет или блокирует партнёра и задаёт процент комиссии.</summary>
@@ -59,8 +63,35 @@ public class PartnerDto
     public decimal CommissionPercent { get; set; }
     public PartnerStatus Status { get; set; }
     public string? PayoutDetails { get; set; }
+    public string? AvatarUrl { get; set; }
+    public string? AboutRu { get; set; }
+    public string? AboutTg { get; set; }
+    public string? AboutEn { get; set; }
     public DateTime CreatedAt { get; set; }
     public int ToursCount { get; set; }
+}
+
+/// <summary>Только публичные поля одобренного партнёра; телефон и реквизиты сюда не попадают.</summary>
+public class PublicPartnerDto
+{
+    public Guid Id { get; set; }
+    public string CompanyName { get; set; } = string.Empty;
+    public PartnerType Type { get; set; }
+    public string? DestinationName { get; set; }
+    public string? AvatarUrl { get; set; }
+    public string? AboutRu { get; set; }
+    public string? AboutTg { get; set; }
+    public string? AboutEn { get; set; }
+    public List<PublicPartnerObjectDto> Tours { get; set; } = [];
+    public List<PublicPartnerObjectDto> Guesthouses { get; set; } = [];
+}
+
+public class PublicPartnerObjectDto
+{
+    public Guid Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string? ImageUrl { get; set; }
+    public string DestinationName { get; set; } = string.Empty;
 }
 
 public class PartnerFilter : PagedFilter

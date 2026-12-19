@@ -3695,6 +3695,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/partners/{id}/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Публичная анкета одобренного партнёра и его опубликованные объекты; без телефона и реквизитов. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicPartnerDtoGenericResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GenericResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/partners": {
         parameters: {
             query?: never;
@@ -6971,6 +7018,10 @@ export interface components {
             commissionPercent?: number;
             status?: components["schemas"]["PartnerStatus"];
             payoutDetails?: string | null;
+            avatarUrl?: string | null;
+            aboutRu?: string | null;
+            aboutTg?: string | null;
+            aboutEn?: string | null;
             /** Format: date-time */
             createdAt?: string;
             /** Format: int32 */
@@ -7204,6 +7255,34 @@ export interface components {
             message?: string;
             data?: components["schemas"]["PriceCalculationDto"];
             errors?: string[];
+        };
+        PublicPartnerDto: {
+            /** Format: uuid */
+            id?: string;
+            companyName?: string;
+            type?: components["schemas"]["PartnerType"];
+            destinationName?: string | null;
+            avatarUrl?: string | null;
+            aboutRu?: string | null;
+            aboutTg?: string | null;
+            aboutEn?: string | null;
+            tours?: components["schemas"]["PublicPartnerObjectDto"][];
+            guesthouses?: components["schemas"]["PublicPartnerObjectDto"][];
+        };
+        PublicPartnerDtoGenericResponse: {
+            success?: boolean;
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            data?: components["schemas"]["PublicPartnerDto"];
+            errors?: string[];
+        };
+        PublicPartnerObjectDto: {
+            /** Format: uuid */
+            id?: string;
+            title?: string;
+            imageUrl?: string | null;
+            destinationName?: string;
         };
         PublicSettingsDto: {
             phone?: string | null;
@@ -7696,6 +7775,11 @@ export interface components {
             /** Format: uuid */
             destinationId?: string | null;
             payoutDetails?: string | null;
+            /** Format: uri */
+            avatarUrl?: string | null;
+            aboutRu?: string | null;
+            aboutTg?: string | null;
+            aboutEn?: string | null;
         };
         UpdateRateDto: {
             /** Format: double */

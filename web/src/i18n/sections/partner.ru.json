@@ -169,6 +169,11 @@
     "profile": {
       "about": "Данные партнёра",
       "companyName": "Название для клиентов",
+      "avatarUrl": "Ссылка на своё фото",
+      "aboutRu": "О себе — русский",
+      "aboutTg": "О себе — тоҷикӣ",
+      "aboutEn": "О себе — English",
+      "publicProfile": "Открыть публичный профиль",
       "region": "Основной регион",
       "noRegion": "Не указан",
       "payoutDetails": "Реквизиты для выплат",

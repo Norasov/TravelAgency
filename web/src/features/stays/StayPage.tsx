@@ -78,8 +78,8 @@ export function StayPage() {
     { icon: <MapPin />, text: data.address || data.destinationName || '' },
     altitude ? { icon: <MapPin />, text: t('profile.meters', { value: formatNumber(altitude, language) }) } : null,
     { icon: <Coffee />, text: data.breakfastIncluded ? t('stays.breakfast') : t('stays.noBreakfast') },
-    { icon: <UserRound />, text: t('stays.host', { name: data.partnerName }) },
-  ].filter(Boolean) as Array<{ icon: React.ReactNode; text: string }>;
+    { icon: <UserRound />, text: <Link to={`/partners/${data.partnerId}`} className="hover:text-sky-accent hover:underline">{t('stays.host', { name: data.partnerName })}</Link> },
+  ].filter(Boolean) as Array<{ icon: React.ReactNode; text: React.ReactNode }>;
   const rooms = (data.rooms ?? []).filter((r) => r.isActive !== false).sort((a, b) => (a.pricePerNight ?? 0) - (b.pricePerNight ?? 0));
 
   return (

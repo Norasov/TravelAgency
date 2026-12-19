@@ -18,6 +18,10 @@ public class PartnerConfiguration : IEntityTypeConfiguration<Partner>
         builder.Property(p => p.Phone).HasMaxLength(20).IsRequired();
         builder.Property(p => p.CommissionPercent).HasPrecision(5, 2);
         builder.Property(p => p.PayoutDetails).HasMaxLength(500);
+        builder.Property(p => p.AvatarUrl).HasMaxLength(500);
+        builder.Property(p => p.AboutRu).HasMaxLength(2000);
+        builder.Property(p => p.AboutTg).HasMaxLength(2000);
+        builder.Property(p => p.AboutEn).HasMaxLength(2000);
 
         builder.HasIndex(p => p.UserId).IsUnique();
         builder.HasIndex(p => p.Phone).IsUnique();

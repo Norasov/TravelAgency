@@ -5,8 +5,11 @@ using Microsoft.Extensions.Options;
 using TravelAgency.Application.Abstractions;
 using TravelAgency.Application.Abstractions.Services;
 using TravelAgency.Application.Common.Filters;
+using TravelAgency.Application.Common;
 using TravelAgency.Application.Common.Responses;
 using TravelAgency.Application.Features.Partners;
+using TravelAgency.Application.Features.Tours;
+using TravelAgency.Application.Services.Guesthouses;
 using TravelAgency.Application.Identity;
 using TravelAgency.Application.Options;
 using TravelAgency.Domain.Entities;
@@ -134,6 +137,40 @@ public class PartnerService(
             ? GenericResponse<PartnerDto>.Ok(await GetDtoAsync(id, ct))
             : GenericResponse<PartnerDto>.Fail("Доступно только партнёру", 403);
 
+    public async Task<GenericResponse<PublicPartnerDto>> GetPublicAsync(Guid id, CancellationToken ct)
+    {
+        var en = AppLanguage.IsEnglish;
+        var partner = await db.Partners.AsNoTracking()
+            .Where(p => p.Id == id && p.Status == PartnerStatus.Approved)
+            .Select(p => new PublicPartnerDto
+            {
+                Id = p.Id,
+                CompanyName = p.CompanyName,
+                Type = p.Type,
+                DestinationName = p.Destination == null ? null : en && p.Destination.NameEn != null ? p.Destination.NameEn : p.Destination.Name,
+                AvatarUrl = p.AvatarUrl,
+                AboutRu = p.AboutRu,
+                AboutTg = p.AboutTg,
+                AboutEn = p.AboutEn
+            }).FirstOrDefaultAsync(ct);
+        if (partner is null) return GenericResponse<PublicPartnerDto>.NotFound(NotFound);
+        partner.Tours = await db.Tours.AsNoTracking().Where(TourRules.PubliclyVisible).Where(t => t.PartnerId == id)
+            .OrderBy(t => t.Title).Select(t => new PublicPartnerObjectDto
+            {
+                Id = t.Id, Title = en && t.TitleEn != null ? t.TitleEn : t.Title,
+                ImageUrl = t.ImageUrl,
+                DestinationName = en && t.Destination!.NameEn != null ? t.Destination.NameEn : t.Destination!.Name
+            }).ToListAsync(ct);
+        partner.Guesthouses = await db.Guesthouses.AsNoTracking().Where(GuesthouseRules.PubliclyVisible).Where(g => g.PartnerId == id)
+            .OrderBy(g => g.Name).Select(g => new PublicPartnerObjectDto
+            {
+                Id = g.Id, Title = en && g.NameEn != null ? g.NameEn : g.Name,
+                ImageUrl = g.ImageUrl,
+                DestinationName = en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name
+            }).ToListAsync(ct);
+        return GenericResponse<PublicPartnerDto>.Ok(partner);
+    }
+
     public async Task<GenericResponse<PartnerDto>> UpdateMeAsync(UpdatePartnerProfileDto dto, CancellationToken ct)
     {
         if (currentUser.PartnerId is not { } id || await db.Partners.FirstOrDefaultAsync(p => p.Id == id, ct) is not { } partner)
@@ -162,6 +199,10 @@ public class PartnerService(
         if (user is not null) user.PhoneNumber = partner.Phone;
         partner.DestinationId = dto.DestinationId;
         partner.PayoutDetails = dto.PayoutDetails?.Trim();
+        partner.AvatarUrl = dto.AvatarUrl?.Trim();
+        partner.AboutRu = dto.AboutRu?.Trim();
+        partner.AboutTg = dto.AboutTg?.Trim();
+        partner.AboutEn = dto.AboutEn?.Trim();
         await db.SaveChangesAsync(ct);
 
         logger.LogInformation("Партнёр {PartnerId} изменил профиль", id);
@@ -282,6 +323,10 @@ public class PartnerService(
         CommissionPercent = p.CommissionPercent,
         Status = p.Status,
         PayoutDetails = p.PayoutDetails,
+        AvatarUrl = p.AvatarUrl,
+        AboutRu = p.AboutRu,
+        AboutTg = p.AboutTg,
+        AboutEn = p.AboutEn,
         CreatedAt = p.CreatedAt,
         ToursCount = p.Tours.Count
     });

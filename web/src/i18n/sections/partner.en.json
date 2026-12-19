@@ -157,6 +157,11 @@
     "profile": {
       "about": "Partner details",
       "companyName": "Name shown to clients",
+      "avatarUrl": "Link to your photo",
+      "aboutRu": "About — Russian",
+      "aboutTg": "About — Tajik",
+      "aboutEn": "About — English",
+      "publicProfile": "Open public profile",
       "region": "Main region",
       "noRegion": "Not set",
       "payoutDetails": "Payout details",

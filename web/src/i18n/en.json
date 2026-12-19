@@ -8,6 +8,7 @@
     "address": "48 Rudaki Ave, Dushanbe"
   },
   "map": { "open": "Open map", "latitude": "Latitude", "longitude": "Longitude" },
+  "publicPartner": { "type": { "Guide": "Guide", "TourOperator": "Tour operator", "GuesthouseOwner": "Guesthouse host" }, "about": "About this partner", "tours": "Tours", "stays": "Guesthouses", "noTours": "No published tours yet.", "noStays": "No published guesthouses yet.", "notFound": "Partner not found", "toCatalog": "Browse tours" },
   "nav": {
     "main": "Main navigation",
     "tours": "Tours",

@@ -245,9 +245,9 @@ export function TourPage() {
     { icon: <CalendarDays />, text: t(`tourTypes.${data.tourType}`) },
     data.hotelName ? { icon: <Hotel />, text: `${data.hotelName}${data.hotelStars ? ` · ${'★'.repeat(data.hotelStars)}` : ''}` } : null,
     guideLanguages ? { icon: <Languages />, text: t('tourPage.guideLanguages', { list: guideLanguages }) } : null,
-    { icon: <UserRound />, text: data.partnerName ? t('tourPage.organizer', { name: data.partnerName }) : t('tourPage.agency') },
+    { icon: <UserRound />, text: data.partnerId ? <Link to={`/partners/${data.partnerId}`} className="hover:text-sky-accent hover:underline">{t('tourPage.organizer', { name: data.partnerName })}</Link> : t('tourPage.agency') },
     data.minParticipants ? { icon: <Users />, text: t('tourPage.minGroup', { count: data.minParticipants }) } : null,
-  ].filter(Boolean) as Array<{ icon: React.ReactNode; text: string }>;
+  ].filter(Boolean) as Array<{ icon: React.ReactNode; text: React.ReactNode }>;
 
   return (
     <>

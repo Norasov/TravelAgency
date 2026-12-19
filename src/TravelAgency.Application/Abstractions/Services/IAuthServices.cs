@@ -30,6 +30,7 @@ public interface IPartnerService
     Task<PagedResponse<Features.Partners.PartnerDto>> GetListAsync(Features.Partners.PartnerFilter filter, CancellationToken ct);
     Task<GenericResponse<Features.Partners.PartnerDto>> ChangeStatusAsync(Guid id, Features.Partners.ChangePartnerStatusDto dto, CancellationToken ct);
     Task<GenericResponse<Features.Partners.PartnerDto>> GetMeAsync(CancellationToken ct);
+    Task<GenericResponse<Features.Partners.PublicPartnerDto>> GetPublicAsync(Guid id, CancellationToken ct);
     Task<GenericResponse<Features.Partners.PartnerDto>> UpdateMeAsync(Features.Partners.UpdatePartnerProfileDto dto, CancellationToken ct);
     Task<PagedResponse<Features.Partners.PartnerBookingDto>> GetMyBookingsAsync(Features.Partners.PartnerBookingFilter filter, CancellationToken ct);
 }

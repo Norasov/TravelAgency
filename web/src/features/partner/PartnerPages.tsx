@@ -10,6 +10,7 @@ import { refreshPartner, updatePartnerMe, useMyTours, usePartnerBookings, usePar
 import { useHomeDestinations } from '@/api/tours';
 import { DatesField } from '@/components/DatesField';
 import { ErrorState } from '@/components/ErrorState';
+import { Photo } from '@/components/Photo';
 import { useMoney } from '@/components/Money';
 import { StatusBadge, type BookingStatus } from '@/components/StatusBadge';
 import { toast } from '@/components/Toast';
@@ -421,7 +422,7 @@ function ProfileForm({ me }: { me: PartnerMe }) {
   const { t } = useTranslation();
   const language = usePrefs((s) => s.language);
   const destinations = useHomeDestinations();
-  const initial = { companyName: me.companyName ?? '', phone: me.phone ?? '', destinationId: me.destinationId ?? '', payoutDetails: me.payoutDetails ?? '' };
+  const initial = { companyName: me.companyName ?? '', phone: me.phone ?? '', destinationId: me.destinationId ?? '', payoutDetails: me.payoutDetails ?? '', avatarUrl: me.avatarUrl ?? '', aboutRu: me.aboutRu ?? '', aboutTg: me.aboutTg ?? '', aboutEn: me.aboutEn ?? '' };
   const [v, setV] = useState(initial);
   const [touched, setTouched] = useState(false);
   const changed = JSON.stringify(v) !== JSON.stringify(initial);
@@ -429,7 +430,7 @@ function ProfileForm({ me }: { me: PartnerMe }) {
   const set = (patch: Partial<typeof v>) => setV((p) => ({ ...p, ...patch }));
   const errors = { companyName: v.companyName.trim() ? undefined : t('staff.required'), phone: v.phone.trim() ? undefined : t('staff.required') };
   const save = useMutation({
-    mutationFn: () => updatePartnerMe({ companyName: v.companyName.trim(), phone: v.phone.trim(), destinationId: v.destinationId || null, payoutDetails: v.payoutDetails.trim() || null }),
+    mutationFn: () => updatePartnerMe({ companyName: v.companyName.trim(), phone: v.phone.trim(), destinationId: v.destinationId || null, payoutDetails: v.payoutDetails.trim() || null, avatarUrl: v.avatarUrl.trim() || null, aboutRu: v.aboutRu.trim() || null, aboutTg: v.aboutTg.trim() || null, aboutEn: v.aboutEn.trim() || null }),
     onSuccess: async (r) => {
       toast(r.message);
       await refreshPartner();
@@ -438,7 +439,7 @@ function ProfileForm({ me }: { me: PartnerMe }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHead title={t('layout.profile')} />
+      <PageHead title={t('layout.profile')} actions={me.status === 'Approved' ? <ButtonLink to={`/partners/${me.id}`}>{t('partner.profile.publicProfile')}</ButtonLink> : undefined} />
       <StatusBand me={me} />
       <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-start gap-6">
         <form
@@ -465,6 +466,11 @@ function ProfileForm({ me }: { me: PartnerMe }) {
             </div>
             <TextArea id="payout-details" label={t('partner.profile.payoutDetails')} rows={3} maxLength={500} value={v.payoutDetails} onChange={(payoutDetails) => set({ payoutDetails })} />
             <p className="font-body text-body-sm text-dark-on-surface-variant">{t('partner.profile.payoutHint')}</p>
+            <Photo src={v.avatarUrl} alt={v.companyName} className="size-24 rounded-full" />
+            <Field label={t('partner.profile.avatarUrl')} type="url" maxLength={500} value={v.avatarUrl} onChange={(e) => set({ avatarUrl: e.target.value })} />
+            <TextArea id="partner-about-ru" label={t('partner.profile.aboutRu')} rows={3} maxLength={2000} value={v.aboutRu} onChange={(aboutRu) => set({ aboutRu })} />
+            <TextArea id="partner-about-tg" label={t('partner.profile.aboutTg')} rows={3} maxLength={2000} value={v.aboutTg} onChange={(aboutTg) => set({ aboutTg })} />
+            <TextArea id="partner-about-en" label={t('partner.profile.aboutEn')} rows={3} maxLength={2000} value={v.aboutEn} onChange={(aboutEn) => set({ aboutEn })} />
             <SaveError error={save.error} />
             <Button type="submit" className="self-end" disabled={!changed || save.isPending} aria-busy={save.isPending || undefined}>
               {t('staff.save')}

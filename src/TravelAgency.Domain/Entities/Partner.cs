@@ -17,6 +17,10 @@ public class Partner
     public decimal CommissionPercent { get; set; }
     public PartnerStatus Status { get; set; } = PartnerStatus.Pending;
     public string? PayoutDetails { get; set; }
+    public string? AvatarUrl { get; set; }
+    public string? AboutRu { get; set; }
+    public string? AboutTg { get; set; }
+    public string? AboutEn { get; set; }
     public DateTime CreatedAt { get; set; }
 
     public Destination? Destination { get; set; }
