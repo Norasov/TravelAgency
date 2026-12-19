@@ -188,6 +188,21 @@ test('Профиль Э-2.5: ФИО, телефон, язык писем и ва
   await page.screenshot({ path: shot('profile', info.project.name), fullPage: true });
 });
 
+test('Профиль Э-2.5: таджикский язык писем сохраняется отдельно от языка сайта', async ({ page }) => {
+  await signIn(page, DEMO.client);
+  let body: Record<string, unknown> = {};
+  await page.route('**/api/v1/auth/me', async (route) => {
+    if (route.request().method() !== 'PUT') return route.fallback();
+    body = route.request().postDataJSON();
+    await route.fulfill({ json: { success: true, code: 200, message: 'Успешно', data: body } });
+  });
+  await page.goto('/account/profile');
+  await page.getByLabel('Язык писем').selectOption('tg');
+  await page.getByRole('button', { name: 'Сохранить' }).click();
+  await expect(page.getByRole('status')).toHaveText('Сохранено');
+  expect(body.preferredLanguage).toBe('tg');
+});
+
 test('Профиль Э-2.5: смена пароля требует текущий пароль и подтверждение', async ({ page }) => {
   await signIn(page, DEMO.client);
   let body: Record<string, unknown> = {};

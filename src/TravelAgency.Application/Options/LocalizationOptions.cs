@@ -26,7 +26,7 @@ public class LocalizationOptions
     /// <summary>Языки ответа API; первый — по умолчанию (ФТ-14.1).</summary>
     public string[] SupportedLanguages { get; set; } = [];
 
-    public IReadOnlyList<string> EffectiveLanguages => SupportedLanguages.Length > 0 ? SupportedLanguages : ["ru", "en"];
+    public IReadOnlyList<string> EffectiveLanguages => SupportedLanguages.Length > 0 ? SupportedLanguages : ["ru", "tg", "en"];
 }
 
 /// <summary>Курсы валют (секция Currency, ФТ-14.6).</summary>

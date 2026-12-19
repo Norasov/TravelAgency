@@ -57,7 +57,7 @@ function ProfileDetailsCard({ user }: { user: CurrentUser }) {
   const [lastName, setLastName] = useState(user.lastName ?? '');
   const [middleName, setMiddleName] = useState(user.middleName ?? '');
   const [phone, setPhone] = useState(user.phone ?? '');
-  const [language, setLanguage] = useState(user.preferredLanguage === 'en' ? 'en' : 'ru');
+  const [language, setLanguage] = useState(user.preferredLanguage === 'en' || user.preferredLanguage === 'tg' ? user.preferredLanguage : 'ru');
   const [currency, setServerCurrency] = useState(user.displayCurrency ?? '');
 
   const save = useMutation({
@@ -103,6 +103,7 @@ function ProfileDetailsCard({ user }: { user: CurrentUser }) {
         }}
       >
         <option value="ru">Русский</option>
+        <option value="tg">Тоҷикӣ</option>
         <option value="en">English</option>
       </Select>
       <Select

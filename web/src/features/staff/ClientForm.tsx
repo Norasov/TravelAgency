@@ -85,6 +85,7 @@ export function ClientForm({ client, onSaved, onCancel }: { client?: Client; onS
         <Field label={t('staff.client.passportExpiry')} type="date" value={v.passportExpiry ?? ''} onChange={(e) => set({ passportExpiry: e.target.value || null })} />
         <Select label={t('staff.client.language')} value={v.preferredLanguage ?? 'ru'} onChange={(e) => set({ preferredLanguage: e.target.value })}>
           <option value="ru">Русский</option>
+          <option value="tg">Тоҷикӣ</option>
           <option value="en">English</option>
         </Select>
         <Select label={t('staff.client.currency')} value={v.displayCurrency ?? ''} onChange={(e) => set({ displayCurrency: e.target.value || null })}>

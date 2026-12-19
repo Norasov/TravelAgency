@@ -594,6 +594,7 @@ public class GuesthouseBookingService(
                 var phone = b.Phone is null ? "—" : phones.Format(b.Phone);
                 await notifications.BookingPaidAsync(info, info.IsEnglish
                     ? $"Address: {b.Address ?? "please ask the host"}. Host phone: {phone}."
+                    : info.IsTajik ? $"Суроға: {b.Address ?? "аз соҳибхона пурсед"}. Телефони соҳибхона: {phone}."
                     : $"Адрес: {b.Address ?? "уточните у хозяина"}. Телефон хозяина: {phone}.", ct);
                 break;
             case BookingStatus.Cancelled:

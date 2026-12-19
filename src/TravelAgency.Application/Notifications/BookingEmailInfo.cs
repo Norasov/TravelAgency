@@ -1,7 +1,7 @@
 namespace TravelAgency.Application.Notifications;
 
 /// <summary>
-/// Данные брони для письма клиенту. Language — язык аккаунта клиента (ФТ-14.7): ru или en;
+/// Данные брони для письма клиенту. Language — язык аккаунта клиента: ru, tg или en;
 /// TourTitle — уже на этом языке.
 /// </summary>
 public record BookingEmailInfo(
@@ -19,4 +19,5 @@ public record BookingEmailInfo(
     string Language = "ru")
 {
     public bool IsEnglish => Language == Common.AppLanguage.English;
+    public bool IsTajik => Language == Common.AppLanguage.Tajik;
 }

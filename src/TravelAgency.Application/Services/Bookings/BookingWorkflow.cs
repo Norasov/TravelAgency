@@ -113,10 +113,10 @@ public class BookingWorkflow(
                 // ФТ-12.7: место сбора и телефон гида — только после полной оплаты.
                 var extra = string.Join("\n", new[]
                 {
-                    b.MeetingPoint is null ? null : info.IsEnglish ? $"Meeting point: {b.MeetingPoint}." : $"Место сбора: {b.MeetingPoint}.",
+                    b.MeetingPoint is null ? null : info.IsEnglish ? $"Meeting point: {b.MeetingPoint}." : info.IsTajik ? $"Ҷойи ҷамъшавӣ: {b.MeetingPoint}." : $"Место сбора: {b.MeetingPoint}.",
                     b.GuidePhone is null ? null : info.IsEnglish
                         ? $"Guide phone: {phones.Format(b.GuidePhone)}."
-                        : $"Телефон гида: {phones.Format(b.GuidePhone)}."
+                        : info.IsTajik ? $"Телефони роҳбалад: {phones.Format(b.GuidePhone)}." : $"Телефон гида: {phones.Format(b.GuidePhone)}."
                 }.Where(s => s is not null));
                 await notifications.BookingPaidAsync(info, extra.Length == 0 ? null : extra, ct);
                 break;

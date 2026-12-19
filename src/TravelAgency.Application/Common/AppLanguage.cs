@@ -10,13 +10,25 @@ public static class AppLanguage
 {
     public const string Russian = "ru";
     public const string English = "en";
+    public const string Tajik = "tg";
 
     public static string Current =>
-        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == English ? English : Russian;
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName switch
+        {
+            English => English,
+            Tajik => Tajik,
+            _ => Russian
+        };
 
     public static bool IsEnglish => Current == English;
+    public static bool IsTajik => Current == Tajik;
 
-    /// <summary>ru или en; всё остальное — ru.</summary>
+    /// <summary>ru, tg или en; всё остальное — ru.</summary>
     public static string Normalize(string? language) =>
-        string.Equals(language?.Trim(), English, StringComparison.OrdinalIgnoreCase) ? English : Russian;
+        language?.Trim().ToLowerInvariant() switch
+        {
+            English => English,
+            Tajik => Tajik,
+            _ => Russian
+        };
 }

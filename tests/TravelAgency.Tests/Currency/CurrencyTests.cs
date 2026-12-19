@@ -59,6 +59,8 @@ public class CurrencyTests
     [InlineData("en", "en")]
     [InlineData("EN", "en")]
     [InlineData("ru", "ru")]
+    [InlineData("tg", "tg")]
+    [InlineData("TG", "tg")]
     [InlineData("de", "ru")]
     [InlineData(null, "ru")]
     public void Unknown_language_is_russian(string? input, string expected) =>
@@ -74,6 +76,8 @@ public class CurrencyTests
             Assert.True(AppLanguage.IsEnglish);
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ru-RU");
             Assert.Equal("ru", AppLanguage.Current);
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("tg");
+            Assert.Equal("tg", AppLanguage.Current);
         }
         finally
         {
