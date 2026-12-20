@@ -27,6 +27,10 @@
   display: none;
 }
 
+input:is([type="date"], [type="datetime-local"])::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
 @layer base {
   html {
     /* Сайт тянется от 1024 до 1920 px без горизонтальной прокрутки (ТЗ 1.2): минимальной ширины у страницы нет. */

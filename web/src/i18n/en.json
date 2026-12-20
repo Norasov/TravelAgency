@@ -62,6 +62,9 @@
     "done": "Done"
   },
   "dateRange": {
+    "open": "Open calendar",
+    "today": "Today",
+    "back": "Back",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
     "clear": "Clear",
