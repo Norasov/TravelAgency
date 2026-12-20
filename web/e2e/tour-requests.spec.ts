@@ -31,6 +31,8 @@ test('Б-11: заявка с главной доступна менеджеру,
   await expect(page.getByRole('heading', { name: 'Заявки на маршрут' })).toBeVisible();
   const row = page.getByRole('row', { name: new RegExp(name) });
   await expect(row).toBeVisible();
+  await expect(row.locator('a[href^="tel:"]')).toBeVisible();
+  await expect(row.getByText(/^(ru|tg|en)$/i)).toHaveCount(0);
   await row.getByRole('combobox', { name: /Статус заявки/ }).click();
   await page.getByRole('listbox').locator('[data-value="Contacted"]').click();
   await expect(row).toHaveCount(0);

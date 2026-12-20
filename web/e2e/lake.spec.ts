@@ -15,16 +15,16 @@ test('Избранное: запомнить тур после обновлен�
   await expect(page.locator('article')).toHaveCount(0);
 });
 
-test('Вход и регистрация сохраняют фон и паузу', async ({ page }) => {
+test('Вход и регистрация сохраняют фон без кнопки воспроизведения', async ({ page }) => {
   await page.goto('/login');
-  await page.getByRole('button', { name: 'Остановить анимацию' }).click();
+  await expect(page.locator('.lake-scene div')).toHaveCSS('animation-iteration-count', '1');
   const scene = await page.locator('.lake-scene').elementHandle();
   await page.getByRole('link', { name: 'Зарегистрироваться' }).click();
   await expect(page).toHaveURL(/register/);
   expect(await scene?.evaluate((el) => el.isConnected)).toBe(true);
-  await expect(page.getByRole('button', { name: 'Включить анимацию' })).toBeVisible();
+  await expect(page.locator('.lake-pause')).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(page.locator('.lake-pause')).toBeHidden();
+  await expect(page.locator('.lake-scene div')).toHaveCSS('animation-name', 'none');
 });
 
 test('Каждая остановка Памира открывает свой снимок', async ({ page }) => {
@@ -85,4 +85,19 @@ test('Поиск и режимы каталога', async ({ page }) => {
   await page.locator('.discovery-links a[href="/stays"]').click();
   await expect(page).toHaveURL(/stays/);
   await expect(page.locator('main article').first()).toBeVisible();
+});
+
+test('Поле гостей без системных стрелок, сведения об авторах на странице о нас', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#custom-route').scrollIntoViewIfNeeded();
+  const guests = page.locator('.trip-form input[name="guests"]');
+  await guests.focus();
+  await expect(guests).toHaveCSS('appearance', 'textfield');
+  await guests.fill('6');
+  await guests.press('ArrowUp');
+  await expect(guests).toHaveValue('7');
+  await expect(page.locator('.site-foot')).toBeVisible();
+  await expect(page.locator('.site-foot a[href="/lake/credits.txt"]')).toHaveCount(0);
+  await page.goto('/about');
+  await expect(page.locator('main a[href="/lake/credits.txt"]')).toBeVisible();
 });

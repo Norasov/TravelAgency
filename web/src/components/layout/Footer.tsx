@@ -41,9 +41,6 @@ export function Footer() {
               WhatsApp
             </a>
           )}
-          <a href="/lake/credits.txt" target="_blank" rel="noreferrer">
-            {t('lake.photos')}
-          </a>
         </div>
       </div>
     </footer>

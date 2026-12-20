@@ -46,7 +46,7 @@ export function TourRequestsPage() {
           </tr></thead>
           <tbody>{requests.data?.data ? requests.data.data.map((r) => <tr key={r.id}>
             <td className={td}>{formatDay(new Date(r.createdAt), language)}</td>
-            <td className={td}><strong className="block">{r.name}</strong><a className="text-sky-accent hover:underline" href={`tel:${r.phone}`}>{r.phone}</a><span className="block text-body-sm">{r.language}</span></td>
+            <td className={td}><strong className="block">{r.name}</strong><a className="text-sky-accent hover:underline" href={`tel:${r.phone}`}>{r.phone}</a></td>
             <td className={td}>{r.dateFrom && r.dateTo ? `${r.dateFrom} — ${r.dateTo}` : '—'}</td>
             <td className={`${td} max-w-80 whitespace-pre-wrap break-words`}>{r.wishes || '—'}</td>
             <td className={td}>

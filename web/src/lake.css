@@ -215,20 +215,6 @@
   inset: 0;
   background: linear-gradient(90deg, #021629bb, transparent 88%), linear-gradient(transparent 70%, #02182e66);
 }
-.lake-pause {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  color: white;
-  padding: 12px;
-  border: 1px solid #fff4;
-  background: #06223dc9;
-  border-radius: 50%;
-  z-index: 4;
-}
-.lake-scene[data-paused='true'] * {
-  animation-play-state: paused;
-}
 .lake-panel label:focus-within {
   border-color: var(--lagoon);
 }
@@ -279,10 +265,10 @@
 }
 @keyframes drift {
   from {
-    transform: translateX(-12%);
+    transform: translateX(-4%);
   }
   to {
-    transform: translateX(10%);
+    transform: translateX(0);
   }
 }
 @keyframes breathe {
@@ -307,10 +293,10 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .lake-scene div {
-    animation: breathe 28s ease-in-out infinite alternate;
+    animation: breathe 4.5s ease-out reverse;
   }
   .lake-scene span {
-    animation: drift 24s ease-in-out infinite alternate;
+    animation: drift 4.5s ease-out;
   }
   .lake-panel,
   .lake-tile,
@@ -350,11 +336,6 @@
       animation-timeline: view();
       animation-range: entry 0% entry 42%;
     }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lake-pause {
-    display: none;
   }
 }
 
@@ -1472,15 +1453,6 @@ input[type='checkbox'] {
 .lake-site main ol li[aria-current='step'] > span:first-child {
   background: var(--lagoon);
   color: #031d31;
-}
-.lake-auth .lake-pause {
-  top: 16px;
-  bottom: auto;
-  right: calc(var(--edge) + 165px);
-  z-index: 40;
-  height: 40px;
-  width: 40px;
-  padding: 10px;
 }
 .lake-auth .lake-header .home-shortcut {
   font-weight: 500;

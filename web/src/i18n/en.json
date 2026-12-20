@@ -203,8 +203,6 @@
   },
   "lake": {
     "country": "Tajikistan",
-    "pause": "Pause animation",
-    "play": "Play animation",
     "saved": "Favorites",
     "empty": "Tap the heart to save places",
     "local": "Saved in this browser",
@@ -218,7 +216,7 @@
       "A pass on the roof of the world"
     ],
     "missing": "Currently unavailable",
-    "photos": "Photo credits",
+    "photos": "Photo credits and licenses",
     "edit": "Edit",
     "step": "Step",
     "program": "Daily itinerary",

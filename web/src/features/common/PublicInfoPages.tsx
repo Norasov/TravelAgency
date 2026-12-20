@@ -49,6 +49,9 @@ export function AboutPage() {
           ) : null}
         </section>
       </div>
+      <a className="mt-6 inline-flex py-3 text-body-sm text-ice-blue underline underline-offset-4 hover:text-sky-accent" href="/lake/credits.txt" target="_blank" rel="noreferrer">
+        {t('lake.photos')}
+      </a>
     </div>
   );
 }
