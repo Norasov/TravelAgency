@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { Coins, Languages, LogOut, Mail, Save, UserRound } from 'lucide-react';
+import { Coins, Languages, KeyRound, Mail, Save, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
-import { endSession, useMe, type CurrentUser } from '@/api/auth';
+import { Dialog, PageHead, type DialogHandle } from '../staff/ui';
+import { useMe, type CurrentUser } from '@/api/auth';
 import { api, postData } from '@/api/client';
 import { queryClient } from '@/api/queryClient';
 import { Button } from '@/components/ui/Button';
@@ -28,12 +28,8 @@ export function ProfilePage() {
   }
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-headline text-headline-md uppercase">{t('account.title')}</h1>
-      <div className="grid grid-cols-2 items-start gap-6">
-        <ProfileDetailsCard key={me.data.id} user={me.data} />
-        <PasswordCard />
-        <LogoutCard />
-      </div>
+      <PageHead title={t('account.title')} actions={<PasswordAction />} />
+      <ProfileDetailsCard key={me.data.id} user={me.data} />
     </div>
   );
 }
@@ -75,7 +71,7 @@ function ProfileDetailsCard({ user }: { user: CurrentUser }) {
 
   return (
     <form
-      className={card}
+      className="grid grid-cols-2 items-start gap-6"
       aria-labelledby="profile-person"
       onSubmit={(e) => {
         e.preventDefault();
@@ -83,56 +79,79 @@ function ProfileDetailsCard({ user }: { user: CurrentUser }) {
         save.mutate();
       }}
     >
-      <h2 id="profile-person" className="font-title text-title-lg">{t('account.person')}</h2>
-      <p className="font-body text-body-md">{user.fullName}</p>
-      <Field label={t('account.lastName')} autoComplete="family-name" required maxLength={100} icon={<UserRound />} value={lastName} onChange={(e) => setLastName(e.target.value)} />
-      <Field label={t('account.firstName')} autoComplete="given-name" required maxLength={100} value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-      <Field label={t('account.middleName')} autoComplete="additional-name" maxLength={100} value={middleName} onChange={(e) => setMiddleName(e.target.value)} />
-      <Field label={t('account.phone')} type="tel" autoComplete="tel" required maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />
-      <dl><Row icon={<Mail strokeWidth={1.75} />} label={t('auth.email')} value={user.email} /></dl>
-      <h2 id="profile-prefs" className="font-title text-title-lg">
-        {t('account.prefs')}
-      </h2>
-      <Select
-        label={t('account.letters')}
-        icon={<Languages strokeWidth={1.75} />}
-        value={language}
-        onChange={(e) => {
-          setLanguage(e.target.value);
-          save.reset();
-        }}
-      >
-        <option value="ru">Русский</option>
-        <option value="tg">Тоҷикӣ</option>
-        <option value="en">English</option>
-      </Select>
-      <Select
-        label={t('account.currency')}
-        icon={<Coins strokeWidth={1.75} />}
-        value={currency}
-        onChange={(e) => {
-          setServerCurrency(e.target.value);
-          save.reset();
-        }}
-      >
-        <option value="">{t('account.currencyAuto')}</option>
-        {CURRENCIES.map((c) => (
-          <option key={c} value={c}>
-            {c} · {t(`currency.${c}`)}
-          </option>
-        ))}
-      </Select>
-      <p className="font-body text-body-sm text-dark-on-surface-variant">{t('account.prefsHint')}</p>
-      {save.isSuccess ? <FormNotice tone="success">{t('account.saved')}</FormNotice> : null}
-      <ServerErrors error={save.error} />
-      <Button type="submit" icon={<Save strokeWidth={2} />} disabled={save.isPending} className="self-start">
-        {t('account.save')}
-      </Button>
+      <section className={card}>
+        <h2 id="profile-person" className="font-title text-title-lg">{t('account.person')}</h2>
+        <p className="font-body text-body-md">{user.fullName}</p>
+        <Field label={t('account.lastName')} autoComplete="family-name" required maxLength={100} icon={<UserRound />} value={lastName} onChange={(e) => setLastName(e.target.value)} />
+        <Field label={t('account.firstName')} autoComplete="given-name" required maxLength={100} value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+        <Field label={t('account.middleName')} autoComplete="additional-name" maxLength={100} value={middleName} onChange={(e) => setMiddleName(e.target.value)} />
+        <Field label={t('account.phone')} type="tel" autoComplete="tel" required maxLength={30} value={phone} onChange={(e) => setPhone(e.target.value)} />
+        <dl><Row icon={<Mail strokeWidth={1.75} />} label={t('auth.email')} value={user.email} /></dl>
+      </section>
+      <section className={card}>
+        <h2 id="profile-prefs" className="font-title text-title-lg">
+          {t('account.prefs')}
+        </h2>
+        <Select
+          label={t('account.letters')}
+          icon={<Languages strokeWidth={1.75} />}
+          value={language}
+          onChange={(e) => {
+            setLanguage(e.target.value);
+            save.reset();
+          }}
+        >
+          <option value="ru">Русский</option>
+          <option value="tg">Тоҷикӣ</option>
+          <option value="en">English</option>
+        </Select>
+        <Select
+          label={t('account.currency')}
+          icon={<Coins strokeWidth={1.75} />}
+          value={currency}
+          onChange={(e) => {
+            setServerCurrency(e.target.value);
+            save.reset();
+          }}
+        >
+          <option value="">{t('account.currencyAuto')}</option>
+          {CURRENCIES.map((c) => (
+            <option key={c} value={c}>
+              {c} · {t(`currency.${c}`)}
+            </option>
+          ))}
+        </Select>
+        <p className="font-body text-body-sm text-dark-on-surface-variant">{t('account.prefsHint')}</p>
+      </section>
+      <div className="col-span-2 flex flex-col gap-3">
+        {save.isSuccess ? <FormNotice tone="success">{t('account.saved')}</FormNotice> : null}
+        <ServerErrors error={save.error} />
+        <Button type="submit" icon={<Save strokeWidth={2} />} disabled={save.isPending} className="self-start">
+          {t('account.save')}
+        </Button>
+      </div>
     </form>
   );
 }
 
-export function PasswordCard() {
+export function PasswordAction() {
+  const { t } = useTranslation();
+  const dialog = useRef<DialogHandle>(null);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button type="button" variant="secondary" icon={<KeyRound />} aria-haspopup="dialog"
+        onClick={() => { setOpen(true); dialog.current?.open(); }}>
+        {t('account.passwordSend')}
+      </Button>
+      <Dialog ref={dialog} title={t('account.passwordSend')} onClose={() => setOpen(false)}>
+        {open && <PasswordForm />}
+      </Dialog>
+    </>
+  );
+}
+
+function PasswordForm() {
   const { t } = useTranslation();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -142,10 +161,7 @@ export function PasswordCard() {
     onSuccess: () => { setCurrentPassword(''); setNewPassword(''); setConfirmPassword(''); },
   });
   return (
-    <form className={card} aria-labelledby="profile-password" onSubmit={(e) => { e.preventDefault(); if (newPassword === confirmPassword && PASSWORD_RULES.every((r) => r.test(newPassword))) change.mutate(); }}>
-      <h2 id="profile-password" className="font-title text-title-lg">
-        {t('account.password')}
-      </h2>
+    <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (newPassword === confirmPassword && PASSWORD_RULES.every((r) => r.test(newPassword))) change.mutate(); }}>
       <PasswordField label={t('account.currentPassword')} autoComplete="current-password" required value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
       <PasswordField label={t('account.newPassword')} autoComplete="new-password" required value={newPassword} onChange={(e) => setNewPassword(e.target.value)} hints={newPassword} />
       <PasswordField label={t('account.confirmPassword')} autoComplete="new-password" required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} error={confirmPassword && confirmPassword !== newPassword ? t('account.passwordMismatch') : undefined} />
@@ -155,30 +171,5 @@ export function PasswordCard() {
         {t('account.passwordSend')}
       </Button>
     </form>
-  );
-}
-
-function LogoutCard() {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  return (
-    <section className={card} aria-labelledby="profile-logout">
-      <h2 id="profile-logout" className="font-title text-title-lg">
-        {t('account.logoutTitle')}
-      </h2>
-      <p className="font-body text-body-md text-dark-on-surface-variant">{t('account.logoutHint')}</p>
-      <Button
-        variant="secondary"
-        icon={<LogOut strokeWidth={2} />}
-        className="self-start"
-        onClick={() => {
-          // Сначала уходим со страницы кабинета, потом выходим: иначе кабинет успеет отправить на страницу входа.
-          void navigate('/', { flushSync: true });
-          endSession();
-        }}
-      >
-        {t('nav.logout')}
-      </Button>
-    </section>
   );
 }

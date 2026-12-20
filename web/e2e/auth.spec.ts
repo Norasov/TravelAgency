@@ -215,6 +215,8 @@ test('Профиль Э-2.5: смена пароля требует текущи
     await route.fulfill({ status: 200, json: { success: true, code: 200, message: 'Пароль изменён', errors: [] } });
   });
   await page.goto('/account/profile');
+  await expect(page.getByLabel('Текущий пароль')).toBeHidden();
+  await page.getByRole('button', { name: 'Сменить пароль' }).click();
   await page.getByLabel('Текущий пароль').fill('old-password');
   await page.getByLabel('Новый пароль', { exact: true }).fill('new-password1');
   await page.getByLabel('Повторите новый пароль').fill('different1');

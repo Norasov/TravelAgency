@@ -22,7 +22,7 @@ import { TableScroll } from '@/components/ui/TableScroll';
 import { cn } from '@/lib/cn';
 import { formatDay, formatDecimal, parseDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
-import { PasswordCard } from '@/features/account/ProfilePage';
+import { PasswordAction } from '@/features/account/ProfilePage';
 import { Counter, Empty, LeaveGuard, PageHead, Panel, rowHover, SaveError, SkeletonRows, table, td, TextArea, th, useReportDirty, useUrlState } from '../staff/ui';
 import { ModerationBadge } from './Moderation';
 
@@ -439,7 +439,7 @@ function ProfileForm({ me }: { me: PartnerMe }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHead title={t('layout.profile')} actions={me.status === 'Approved' ? <ButtonLink to={`/partners/${me.id}`}>{t('partner.profile.publicProfile')}</ButtonLink> : undefined} />
+      <PageHead title={t('layout.profile')} actions={<><PasswordAction />{me.status === 'Approved' ? <ButtonLink to={`/partners/${me.id}`}>{t('partner.profile.publicProfile')}</ButtonLink> : null}</>} />
       <StatusBand me={me} />
       <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-start gap-6">
         <form
@@ -491,7 +491,6 @@ function ProfileForm({ me }: { me: PartnerMe }) {
           </dl>
           <p className="font-body text-body-sm text-dark-on-surface-variant">{t('partner.profile.adminOnly')}</p>
         </Panel>
-        <PasswordCard />
       </div>
     </div>
   );
