@@ -40,6 +40,7 @@ const auth = (name: keyof typeof authPages) => ({
 
 // Гостевые дома, бронь и «Мои брони»: им нужны тексты каталога и калькулятора (tours) и свои (booking, stays).
 const bookingPages = {
+  overview:async () => (await import('@/features/account/OverviewPage')).OverviewPage,
   book: async () => (await import('@/features/booking/BookTourPage')).BookTourPage,
   list: async () => (await import('@/features/account/MyBookingsPage')).MyBookingsPage,
   details: async () => (await import('@/features/account/BookingPage')).BookingPage,
@@ -165,6 +166,7 @@ export const createAppRouter = () => createBrowserRouter([
     path: 'account',
     ...cabinet('AccountLayout', [
       { index: true, element: <Navigate to="bookings" replace /> },
+      { path:'overview', ...booking('overview') },
       { path: 'bookings', ...booking('list') },
       { path: 'bookings/:id', ...booking('details') },
       { path: 'bookings/stay/:id', ...booking('stayDetails') },

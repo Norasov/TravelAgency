@@ -88,7 +88,7 @@
     "pickEnd": "Pick the return date"
   },
   "profile": {
-    "title": "Pamir Highway elevation profile",
+    "title": "Pamir Highway",
     "route": "M41 · 1,250 km",
     "meters": "{{value}} m",
     "dushanbe": "Dushanbe",
@@ -99,13 +99,13 @@
   "weekend": {
     "title": "Weekend trips from Dushanbe",
     "subtitle": "Leave on Saturday morning by 4×4, back on Sunday evening.",
-    "all": "All routes",
+    "all": "All trips",
     "empty": "No trips for the coming weekend yet — see all tours in Tajikistan."
   },
   "stays": {
-    "title": "Stay with a Pamiri family",
+    "title": "Guesthouses",
     "subtitle": "Verified homes with a warm takhta, home-cooked dinner and direct contact with hosts in Khorog, Langar and Murghab.",
-    "choose": "Choose a home",
+    "choose": "All guesthouses",
     "host": "Host — {{name}}",
     "breakfast": "Breakfast included",
     "noBreakfast": "No breakfast",
@@ -121,31 +121,40 @@
     "guideLabel": "Guide or organiser"
   },
   "steps": {
-    "title": "Book in three steps",
-    "s1Title": "Pick a trip or a home",
-    "s1Text": "See the exact number of free seats in the car or rooms with the family.",
-    "s2Title": "Book online",
-    "s2Text": "A clear price in somoni for adults and children, with no hidden fees.",
-    "s3Title": "Travel with your phone",
-    "s3Text": "The Dushanbe meeting point, your voucher and the driver's WhatsApp arrive at once."
+    "title": "How booking works",
+    "s1Title": "Choose your route and date",
+    "s1Text": "Available trips appear first. The price updates in somoni as you choose.",
+    "s2Title": "Reserve with a deposit",
+    "s2Text": "Add passport details later. Review refund dates before paying.",
+    "s3Title": "Get meeting details",
+    "s3Text": "Once confirmed, open your booking for the meeting point and guide or host contacts."
   },
   "customRoute": {
-    "title": "Your own Pamir route",
-    "text": "Travelling with friends, family from abroad or colleagues? We will match a 4×4, a guide and stays to your dates.",
-    "name": "Name",
+    "title": "Your journey, your way",
+    "text": "Need a driver in the Pamirs or a relaxed family itinerary? Tell us your plans and we’ll find a guide, guesthouses and a price in somoni.",
+    "name": "Your name",
     "phone": "Phone or WhatsApp",
     "dateFrom": "Trip start (optional)",
     "dateTo": "Trip end (optional)",
     "datesInvalid": "Enter both dates, with the end on or after the start",
     "wishes": "Your wishes (optional)",
-    "wishesLong": "Up to 2000 characters",
-    "submit": "Send request",
+    "wishesLong": "Up to 1800 characters",
+    "submit": "Plan my trip",
     "sending": "Sending…",
     "sent": "Request sent. A manager will call or message you on WhatsApp within one working day.",
     "nameRequired": "Tell us how to address you",
     "phoneRequired": "Add a phone number so we can reach you",
     "phoneInvalid": "Check the number: Tajikistan needs 9 digits after +992",
-    "country": "Phone country"
+    "country": "Phone country",
+    "kicker": "Custom trip",
+    "destination": "Destination",
+    "example": "Pamirs, Fann Mountains, Iskanderkul",
+    "dates": "Dates",
+    "choose": "Choose dates",
+    "guests": "Guests",
+    "more": "Additional requests",
+    "about": "About us",
+    "person": "Dilshod Karimov"
   },
   "footer": {
     "cancellation": "Cancellation policy",
@@ -183,7 +192,8 @@
     "soon": "This section arrives in the next stage",
     "soonText": "For now, go back to the home page and look at weekend trips.",
     "toHome": "Home page",
-    "notFoundText": "There is no such page. Check the address or start from the home page."
+    "notFoundText": "There is no such page. Check the address or start from the home page.",
+    "lost": "We seem to have lost the trail"
   },
   "notices": {
     "update": "A new version of the site is available",
@@ -215,6 +225,9 @@
     "day": "Day",
     "back": "Back",
     "cancel": "Cancel",
-    "nextTourist": "Next traveler"
+    "nextTourist": "Next traveler",
+    "overview": "Overview",
+    "upcoming": "Upcoming trip",
+    "greeting": "Welcome back, {{name}}!"
   }
 }

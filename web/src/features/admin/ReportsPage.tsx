@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 import { formatDecimal, formatNumber, parseDateOnly, toDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 import { Empty, PageHead, Panel, table, td, th, useUrlState } from '@/features/staff/ui';
-import { BarList, LineChart } from './Charts';
+import { BarList } from './Charts';
 import { Segmented, useTitle } from './ui';
 
 type Preset = 'month' | 'last' | 'year' | 'custom';
@@ -44,25 +44,47 @@ export function ReportsPage() {
   const partners = usePartnerReport(period);
   const domestic = useDomestic(period);
   const num = (n: number) => formatNumber(n, language);
-  const short = (n: number) => (n >= 1_000_000 ? `${formatDecimal(n / 1_000_000, language, 1)} ${t('admin.reports.mln')}` : n >= 10_000 ? `${formatNumber(Math.round(n / 1000), language)} ${t('admin.reports.thousand')}` : num(n));
   // Год пишется у первого месяца и у января, остальные — только месяц: подписи оси не налезают друг на друга.
   const monthName = (yy: number, mm: number, first: boolean) =>
-    new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'ru-RU', first || mm === 1 ? { month: 'short', year: 'numeric' } : { month: 'short' }).format(new Date(yy, mm - 1, 1)).replace(/\s?г\.$/, '');
+    new Intl.DateTimeFormat(
+      language === 'en' ? 'en-GB' : 'ru-RU',
+      first || mm === 1 ? { month: 'short', year: 'numeric' } : { month: 'short' },
+    )
+      .format(new Date(yy, mm - 1, 1))
+      .replace(/\s?г\.$/, '');
   const months = domestic.data?.months ?? [];
-  const sums = months.map(x => (x.domesticRevenue ?? 0) + (x.abroadRevenue ?? 0));
-  const sum = sums.reduce((a,b)=>a+b,0);
+  const sums = months.map((x) => (x.domesticRevenue ?? 0) + (x.abroadRevenue ?? 0));
+  const sum = sums.reduce((a, b) => a + b, 0);
+  const inside = domestic.data?.domesticRevenue ?? 0;
+  const outside = domestic.data?.abroadRevenue ?? 0;
+  const domesticShare = inside + outside > 0 ? Math.max(0, Math.min(100, (100 * inside) / (inside + outside))) : 0;
   const labels = months.map((x, i) => monthName(x.year!, x.month!, i === 0));
   const s = sales.data;
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHead title={t('layout.reports')} lead={t('admin.reports.lead', { from: parseDateOnly(period.from).toLocaleDateString(language === 'en' ? 'en-GB' : 'ru-RU'), to: parseDateOnly(period.to).toLocaleDateString(language === 'en' ? 'en-GB' : 'ru-RU') })} />
+      <PageHead
+        title={t('layout.reports')}
+        lead={t('admin.reports.lead', {
+          from: parseDateOnly(period.from).toLocaleDateString(language === 'en' ? 'en-GB' : 'ru-RU'),
+          to: parseDateOnly(period.to).toLocaleDateString(language === 'en' ? 'en-GB' : 'ru-RU'),
+        })}
+      />
       <div className="flex flex-wrap items-end gap-4">
         <Segmented
           label={t('admin.reports.period')}
           value={preset}
-          onChange={(p) => set({ p: p === 'month' ? undefined : p, from: p === 'custom' ? period.from : undefined, to: p === 'custom' ? period.to : undefined })}
-          options={(['month', 'last', 'year', 'custom'] as const).map((p) => ({ value: p, label: t(`admin.reports.preset.${p}`) }))}
+          onChange={(p) =>
+            set({
+              p: p === 'month' ? undefined : p,
+              from: p === 'custom' ? period.from : undefined,
+              to: p === 'custom' ? period.to : undefined,
+            })
+          }
+          options={(['month', 'last', 'year', 'custom'] as const).map((p) => ({
+            value: p,
+            label: t(`admin.reports.preset.${p}`),
+          }))}
         />
         {preset === 'custom' ? (
           <DatesField
@@ -91,9 +113,14 @@ export function ReportsPage() {
               ['cancelled', s ? num((s.cancellationsCount ?? 0) + (s.expiredCount ?? 0)) : undefined],
             ] as const
           ).map(([key, value]) => (
-            <div key={key} className="flex flex-col gap-2 rounded-pill border border-dark-outline-variant bg-dark-surface-container-low p-5">
+            <div
+              key={key}
+              className="flex flex-col gap-2 rounded-pill border border-dark-outline-variant bg-dark-surface-container-low p-5"
+            >
               <dt className="font-label text-label-md text-dark-on-surface-variant">{t(`admin.reports.kpi.${key}`)}</dt>
-              <dd className="font-headline text-title-lg tabular-nums">{value ?? <span className="block h-7 w-20 animate-pulse rounded bg-dark-surface-container-high" aria-busy />}</dd>
+              <dd className="font-headline text-title-lg tabular-nums">
+                {value ?? <span className="block h-7 w-20 animate-pulse rounded bg-dark-surface-container-high" aria-busy />}
+              </dd>
             </div>
           ))}
         </dl>
@@ -108,23 +135,32 @@ export function ReportsPage() {
           <Empty>{t('admin.reports.noData')}</Empty>
         ) : (
           <>
-
-            <section className="lake-switch grid gap-4">
+            <section className="revenue-summary lake-switch grid gap-4">
               <h3>{t('admin.reports.revenue')}</h3>
               <strong className="font-headline text-headline-lg">{money.long(sum)}</strong>
-              {sums.length > 0 && <p>{t('lake.avg')} · {money.short(sum / sums.length)}</p>}
+              {sums.length > 0 && (
+                <p>
+                  {t('lake.avg')} · {money.short(sum / sums.length)}
+                </p>
+              )}
               <div className="flex flex-wrap gap-6">
-                {sums.map((amount,i) => <div key={i} className="grid gap-1">
-                  <span>{labels[i]}</span>
-                  <strong>{money.short(amount)}</strong>
-                  {amount > 0 && amount === Math.max(...sums) && <small className="text-sky-accent">{t('lake.peak')}</small>}
-                </div>)}
+                {sums.map((amount, i) => (
+                  <div key={i} className="grid gap-1">
+                    <span>{labels[i]}</span>
+                    <strong>{money.short(amount)}</strong>
+                    {amount > 0 && amount === Math.max(...sums) && <small className="text-sky-accent">{t('lake.peak')}</small>}
+                  </div>
+                ))}
               </div>
             </section>
             <NumbersTable
               caption={t('admin.reports.byMonth')}
               head={[t('admin.reports.month'), t('admin.reports.revenue'), t('admin.reports.tourists')]}
-              rows={months.map((x, i) => [labels[i], money.short((x.domesticRevenue ?? 0) + (x.abroadRevenue ?? 0)), num((x.domesticTourists ?? 0) + (x.abroadTourists ?? 0))])}
+              rows={months.map((x, i) => [
+                labels[i],
+                money.short((x.domesticRevenue ?? 0) + (x.abroadRevenue ?? 0)),
+                num((x.domesticTourists ?? 0) + (x.abroadTourists ?? 0)),
+              ])}
             />
           </>
         )}
@@ -140,20 +176,39 @@ export function ReportsPage() {
                 share: formatDecimal(domestic.data.foreignClientsShare ?? 0, language, 1),
               })}
             </p>
-            <LineChart
-              label={t('admin.reports.domestic')}
-              labels={labels}
-              series={[
-                { name: t('admin.reports.inside'), values: months.map((x) => x.domesticRevenue ?? 0) },
-                { name: t('admin.reports.outside'), values: months.map((x) => x.abroadRevenue ?? 0) },
-              ]}
-              format={money.short}
-              short={short}
-            />
+            <div className="revenue-split">
+              <div
+                role="img"
+                aria-label={t('admin.reports.domestic')}
+                style={{
+                  background: inside + outside > 0 ? 'conic-gradient(#24d7dd ' + domesticShare + '%, #f59e0b 0)' : '#344861',
+                }}
+              >
+                <strong>{inside + outside > 0 ? formatDecimal(domesticShare, language, 1) + '%' : '—'}</strong>
+              </div>
+              <dl>
+                <dt>{t('admin.reports.inside')}</dt>
+                <dd>{money.long(inside)}</dd>
+                <dt>{t('admin.reports.outside')}</dt>
+                <dd>{money.long(outside)}</dd>
+              </dl>
+            </div>
             <NumbersTable
               caption={t('admin.reports.domestic')}
-              head={[t('admin.reports.month'), t('admin.reports.inside'), t('admin.reports.tourists'), t('admin.reports.outside'), t('admin.reports.tourists')]}
-              rows={months.map((x, i) => [labels[i], money.short(x.domesticRevenue ?? 0), num(x.domesticTourists ?? 0), money.short(x.abroadRevenue ?? 0), num(x.abroadTourists ?? 0)])}
+              head={[
+                t('admin.reports.month'),
+                t('admin.reports.inside'),
+                t('admin.reports.tourists'),
+                t('admin.reports.outside'),
+                t('admin.reports.tourists'),
+              ]}
+              rows={months.map((x, i) => [
+                labels[i],
+                money.short(x.domesticRevenue ?? 0),
+                num(x.domesticTourists ?? 0),
+                money.short(x.abroadRevenue ?? 0),
+                num(x.abroadTourists ?? 0),
+              ])}
             />
           </>
         ) : domestic.data ? (
@@ -174,12 +229,23 @@ export function ReportsPage() {
               <BarList
                 label={t('admin.reports.top')}
                 format={money.short}
-                items={top.data.destinationsByRevenue.slice(0, 8).map((d) => ({ id: d.id!, label: d.name!, value: d.revenue ?? 0, note: t('admin.reports.bookingsN', { count: d.bookingsCount ?? 0 }) }))}
+                items={top.data.destinationsByRevenue
+                  .slice(0, 8)
+                  .map((d) => ({
+                    id: d.id!,
+                    label: d.name!,
+                    value: d.revenue ?? 0,
+                    note: t('admin.reports.bookingsN', { count: d.bookingsCount ?? 0 }),
+                  }))}
               />
               <NumbersTable
                 caption={t('admin.reports.top')}
                 head={[t('admin.reports.destination'), t('admin.reports.bookings'), t('admin.reports.revenue')]}
-                rows={top.data.destinationsByRevenue.map((d) => [d.name!, num(d.bookingsCount ?? 0), money.short(d.revenue ?? 0)])}
+                rows={top.data.destinationsByRevenue.map((d) => [
+                  d.name!,
+                  num(d.bookingsCount ?? 0),
+                  money.short(d.revenue ?? 0),
+                ])}
               />
             </>
           ) : (
@@ -196,7 +262,14 @@ export function ReportsPage() {
               <BarList
                 label={t('admin.reports.managers')}
                 format={money.short}
-                items={[...managers.data].sort((a, b) => (b.revenue ?? 0) - (a.revenue ?? 0)).map((m) => ({ id: m.managerId!, label: m.fullName!, value: m.revenue ?? 0, note: t('admin.reports.bookingsN', { count: m.bookingsCount ?? 0 }) }))}
+                items={[...managers.data]
+                  .sort((a, b) => (b.revenue ?? 0) - (a.revenue ?? 0))
+                  .map((m) => ({
+                    id: m.managerId!,
+                    label: m.fullName!,
+                    value: m.revenue ?? 0,
+                    note: t('admin.reports.bookingsN', { count: m.bookingsCount ?? 0 }),
+                  }))}
               />
               <NumbersTable
                 caption={t('admin.reports.managers')}
@@ -219,7 +292,13 @@ export function ReportsPage() {
           <NumbersTable
             open
             caption={t('admin.reports.partners')}
-            head={[t('admin.partners.company'), t('admin.reports.bookings'), t('admin.reports.revenue'), t('partner.payouts.commission'), t('partner.payouts.amount')]}
+            head={[
+              t('admin.partners.company'),
+              t('admin.reports.bookings'),
+              t('admin.reports.revenue'),
+              t('partner.payouts.commission'),
+              t('partner.payouts.amount'),
+            ]}
             rows={partners.data.map((p) => [
               <>
                 {p.companyName}
@@ -242,7 +321,17 @@ export function ReportsPage() {
 }
 
 /** Таблица с числами под графиком (ФФ-5.5): свёрнута, чтобы не удлинять страницу, но всегда доступна. */
-function NumbersTable({ caption, head, rows, open }: { caption: string; head: string[]; rows: React.ReactNode[][]; open?: boolean }) {
+function NumbersTable({
+  caption,
+  head,
+  rows,
+  open,
+}: {
+  caption: string;
+  head: string[];
+  rows: React.ReactNode[][];
+  open?: boolean;
+}) {
   const { t } = useTranslation();
   const body = (
     <TableScroll label={caption}>
@@ -273,7 +362,9 @@ function NumbersTable({ caption, head, rows, open }: { caption: string; head: st
   if (open) return body;
   return (
     <details className="group">
-      <summary className="cursor-pointer font-label text-label-md text-sky-accent hover:underline">{t('admin.reports.showNumbers')}</summary>
+      <summary className="cursor-pointer font-label text-label-md text-sky-accent hover:underline">
+        {t('admin.reports.showNumbers')}
+      </summary>
       <div className="mt-3">{body}</div>
     </details>
   );

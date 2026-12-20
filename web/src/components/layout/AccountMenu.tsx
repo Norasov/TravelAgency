@@ -20,7 +20,7 @@ export function AccountMenu() {
       width="w-[280px]"
       trigger={
         <>
-          <UserRound className="size-[18px] text-ice-blue" strokeWidth={1.75} aria-hidden />
+          <span aria-hidden className="grid size-8 place-items-center rounded-full bg-sky-accent font-title text-title-md text-on-sky-accent">{firstName.slice(0,1)}</span>
           <span className="max-w-[9rem] truncate font-label text-label-md">{firstName || t('nav.account')}</span>
         </>
       }

@@ -344,6 +344,10 @@ function BookingWizard({ departureId, tour, departures, fullName, params, setPar
                   checked={passportsNow}
                   onChange={(e) => setPassportsNow(e.target.checked)}
                 />
+                <div className="traveler-summary">
+                  <span>{t('booking.step.tourists')} · {active+1} / {total}</span>
+                  <progress max={Math.max(1,total)} value={check?.errors.filter(e=>!Object.keys(e).length).length??0} aria-label={t('booking.touristsTitle')}/>
+                </div>
                 <div className="flex max-h-24 flex-wrap items-center gap-2 overflow-y-auto">
                   {list.map((_,i) => {
                     const valid = check && !Object.keys(check.errors[i] ?? {}).length;
@@ -377,7 +381,7 @@ function BookingWizard({ departureId, tour, departures, fullName, params, setPar
                 ) : null}
                 {showErrors && check?.duplicatePassport ? <FieldError id="dup" message={t('booking.err.duplicatePassport')} /> : null}
                 <div className="flex justify-between gap-3">
-                  <Button variant="secondary" icon={<ArrowLeft strokeWidth={2} />} onClick={() => goStep(1)}>
+                  <Button variant="secondary" icon={<ArrowLeft strokeWidth={2} />} onClick={() => active>0?setSelected(active-1):goStep(1)}>
                     {t('booking.back')}
                   </Button>
                   <Button

@@ -4,11 +4,14 @@ import { DEMO, loginResult, signIn } from './session';
 test('Б-11: заявка с главной доступна менеджеру, статус меняется только сотрудником', async ({ page, request }) => {
   const name = `Проверка маршрута ${Date.now()}`;
   await page.goto('/');
-  await page.getByRole('heading', { name: 'Свой маршрут по Памиру' }).scrollIntoViewIfNeeded();
-  await page.getByRole('textbox', { name: 'Имя', exact: true }).fill(name);
+  await page.getByRole('heading', { name: 'Ваше путешествие — по вашим правилам' }).scrollIntoViewIfNeeded();
+  await page.getByRole('textbox', { name: 'Ваше имя', exact: true }).fill(name);
   await page.getByRole('textbox', { name: 'Телефон или WhatsApp' }).fill('935050505');
+  await page.getByLabel('Направление',{exact:true}).fill('Памир');
+  await page.getByLabel('Гостей',{exact:true}).fill('7');
+  await page.getByText('Дополнительные пожелания').click();
   await page.getByRole('textbox', { name: 'Пожелания (необязательно)' }).fill('Тестовый маршрут');
-  await page.getByRole('button', { name: 'Отправить заявку' }).click();
+  await page.getByRole('button', { name: 'Подобрать маршрут' }).click();
   await expect(page.getByRole('status')).toContainText('Заявка отправлена');
 
   const anonymousList = await request.get('/api/v1/tour-requests');
@@ -21,7 +24,7 @@ test('Б-11: заявка с главной доступна менеджеру,
   expect(list.status()).toBe(200);
   const rows = (await list.json()).data as { id: string; name: string }[];
   const created = rows.find((r) => r.name === name);
-  expect(created).toBeTruthy();
+  expect(created).toMatchObject({ wishes: expect.stringMatching(/Памир[\s\S]*7[\s\S]*Тестовый маршрут/) });
 
   await signIn(page, DEMO.manager);
   await page.goto('/staff/tour-requests?status=New');

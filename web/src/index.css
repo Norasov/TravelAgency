@@ -2,12 +2,9 @@
 @config '../tailwind.config.ts';
 
 /* Шрифты из проекта (ТЗ 7.2, 11.2): только нужные начертания и наборы cyrillic, cyrillic-ext, latin; font-display: swap. */
-@import '@fontsource/unbounded/cyrillic-600.css';
-@import '@fontsource/unbounded/cyrillic-ext-600.css';
-@import '@fontsource/unbounded/latin-600.css';
-@import '@fontsource/unbounded/cyrillic-700.css';
-@import '@fontsource/unbounded/cyrillic-ext-700.css';
-@import '@fontsource/unbounded/latin-700.css';
+@import '@fontsource-variable/montserrat/index.css';
+@import '@fontsource-variable/lora/index.css';
+@import '@fontsource-variable/lora/wght-italic.css';
 @import '@fontsource/golos-text/cyrillic-400.css';
 @import '@fontsource/golos-text/cyrillic-ext-400.css';
 @import '@fontsource/golos-text/latin-400.css';
@@ -34,7 +31,7 @@ input:is([type="date"], [type="datetime-local"])::-webkit-calendar-picker-indica
 @layer base {
   html {
     /* Сайт тянется от 1024 до 1920 px без горизонтальной прокрутки (ТЗ 1.2): минимальной ширины у страницы нет. */
-    background-color: #102c54;
+    background-color: #041b32;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -72,7 +69,7 @@ input:is([type="date"], [type="datetime-local"])::-webkit-calendar-picker-indica
   }
 
   .skeleton {
-    background: linear-gradient(90deg, #dce7f0 0%, #e5eef5 50%, #dce7f0 100%);
+    background: linear-gradient(90deg, #0b2c50 0%, #164568 50%, #0b2c50 100%);
     background-size: 200% 100%;
     animation: skeleton 1.4s ease-in-out infinite;
   }

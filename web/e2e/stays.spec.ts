@@ -38,6 +38,7 @@ test.describe('Гостевые дома Э-1.6 и Э-1.7', () => {
     expect(all).toBeGreaterThan(3);
 
     // «Только со свободными» без дат недоступна: сервер считает свободные комнаты только на даты.
+    await page.getByRole('button',{name:'Фильтры',exact:true}).click();
     await expect(page.getByLabel('Только со свободными комнатами')).toBeDisabled();
     await page.getByLabel('Завтрак включён').check();
     await expect(page).toHaveURL(/breakfast=1/);

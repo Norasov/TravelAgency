@@ -44,9 +44,11 @@ test('очередь объектов закрыта для гостей и ме
 test('меню: администратор видит разделы менеджера и группу «Администрирование»', async ({ page }) => {
   await page.goto('/staff');
   const nav = page.getByRole('navigation', { name: 'Панель сотрудника' });
+  await nav.locator('summary').click();
   for (const name of ['Рабочий стол', 'Пользователи', 'Партнёры', 'Модерация', 'Справочники', 'Валюты и курсы', 'Отчёты', 'Выплаты партнёрам']) {
     await expect(nav.getByRole('link', { name })).toBeVisible();
   }
+  await nav.locator('summary').click();
   // Курсы в демо-базе старше 48 часов — предупреждение видно и на рабочем столе, со ссылкой для администратора.
   await expect(page.getByTestId('stale-rates')).toContainText('Курсы валют не обновлялись');
   await page.getByTestId('stale-rates').getByRole('link', { name: 'Обновить курсы' }).click();

@@ -90,7 +90,7 @@ export function MyBookingsPage() {
   );
 }
 
-function BookingCard({ booking: b }: { booking: MyBooking }) {
+export function BookingCard({ booking: b }: { booking: MyBooking }) {
   const { t } = useTranslation();
   const language = usePrefs((s) => s.language);
   const money = useMoney();
@@ -129,7 +129,7 @@ function BookingCard({ booking: b }: { booking: MyBooking }) {
     </>
   );
   const cls =
-    'flex flex-wrap items-center gap-x-6 gap-y-4 rounded-pill border border-dark-outline-variant bg-dark-surface-container-low p-5';
+    'booking-row flex flex-wrap items-center gap-x-6 gap-y-4 rounded-pill border border-dark-outline-variant bg-dark-surface-container-low p-5';
   return (
     <Link
       to={b.kind === 'tour' ? `/account/bookings/${b.id}` : `/account/bookings/stay/${b.id}`}

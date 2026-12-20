@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2, User } from 'lucide-react';
+import * as Popover from '@radix-ui/react-popover';
+import { DateRange, type Range } from '@/components/DateRange';
+import { formatShortDay, toDateOnly } from '@/lib/format';
+import { CheckCircle2, User, Compass, Users, CalendarDays, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { isValidPhoneNumber, type Country } from 'react-phone-number-input';
 import { z } from 'zod';
-import { Field, fieldShellClass, inputClass } from '@/components/ui/Field';
+
 import { PhoneField } from '@/components/ui/PhoneField';
 import { Button } from '@/components/ui/Button';
 import { ApiError, postData } from '@/api/client';
 import { usePrefs } from '@/lib/prefs';
-import { cn } from '@/lib/cn';
 
 const schema = z.object({
   name: z.string().trim().min(1, 'customRoute.nameRequired').max(100),
@@ -19,20 +21,16 @@ const schema = z.object({
     .string({ error: 'customRoute.phoneRequired' })
     .min(1, 'customRoute.phoneRequired')
     .refine((v) => isValidPhoneNumber(v), 'customRoute.phoneInvalid'),
-  dateFrom: z.string(),
-  dateTo: z.string(),
-  wishes: z.string().max(2000, 'customRoute.wishesLong'),
-}).refine((v) => (!v.dateFrom && !v.dateTo) || (Boolean(v.dateFrom) && Boolean(v.dateTo) && v.dateTo >= v.dateFrom), {
-  message: 'customRoute.datesInvalid', path: ['dateTo'],
+  destination: z.string().trim().max(140),
+  guests: z.number().int().min(1).max(20),
+  wishes: z.string().trim().max(1800, 'customRoute.wishesLong'),
 });
-
 type FormValues = z.infer<typeof schema>;
 
-/**
- * Форма «Свой маршрут по Памиру» (ФФ-1.7). Заявка уходит в POST /tour-requests без входа (Б-11).
- * Необязательные даты и пожелания передаются вместе с контактом; при ошибке введённое остаётся.
- */
-export function CustomRouteForm({ className }: { className?: string }) {
+export function CustomRouteForm() {
+  const [range, setRange] = useState<Range>({});
+  const [open, setOpen] = useState(false);
+  const [dateError, setDateError] = useState(false);
   const { t } = useTranslation();
   const language = usePrefs((s) => s.language);
   const [country, setCountry] = useState<Country>('TJ');
@@ -41,39 +39,66 @@ export function CustomRouteForm({ className }: { className?: string }) {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<FormValues>({ resolver: zodResolver(schema), mode: 'onTouched', defaultValues: { name: '', phone: '', dateFrom: '', dateTo: '', wishes: '' } });
+  } = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    mode: 'onTouched',
+    defaultValues: { name: '', phone: '', destination: '', guests: 4, wishes: '' },
+  });
 
   const send = useMutation({
-    mutationFn: (values: FormValues) => postData('/tour-requests', {
-      name: values.name, phone: values.phone, language,
-      dateFrom: values.dateFrom || null, dateTo: values.dateTo || null, wishes: values.wishes || null,
-    }),
+    mutationFn: (values: FormValues) =>
+      postData('/tour-requests', {
+        name: values.name,
+        phone: values.phone,
+        language,
+        dateFrom: range.from ? toDateOnly(range.from) : null,
+        dateTo: range.to ? toDateOnly(range.to) : null,
+        wishes: [
+          values.destination && t('customRoute.destination') + ' — ' + values.destination,
+          t('customRoute.guests') + ' — ' + values.guests,
+          values.wishes,
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      }),
   });
 
   if (send.isSuccess) {
     return (
-      <div className={cn('flex items-start gap-3 rounded-pill border border-white/20 bg-white/10 p-6 backdrop-blur-xs', className)} role="status">
+      <div className="flex items-center gap-3" role="status">
         <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-ice-blue" aria-hidden />
         <p className="font-body text-body-lg">{t('customRoute.sent')}</p>
       </div>
     );
   }
 
-  const sendError = send.error instanceof ApiError && send.error.status === 400 ? send.error.message : send.isError ? t('errors.generic') : undefined;
+  const sendError =
+    send.error instanceof ApiError && send.error.status === 400
+      ? send.error.message
+      : send.isError
+        ? t('errors.generic')
+        : undefined;
 
   return (
     <form
-      noValidate
-      onSubmit={handleSubmit((v) => send.mutate(v))}
-      className={cn('grid grid-cols-2 gap-4 rounded-pill border border-white/20 bg-white/10 p-6 backdrop-blur-xs', className)}
+      className="trip-form"
+      onSubmit={handleSubmit((v) => {
+        if (range.from && !range.to) {
+          setDateError(true);
+          setOpen(true);
+          return;
+        }
+        send.mutate(v);
+      })}
     >
-      <Field
-        label={t('customRoute.name')}
-        icon={<User strokeWidth={1.75} />}
-        autoComplete="name"
-        error={errors.name?.message ? t(errors.name.message) : undefined}
-        {...register('name')}
-      />
+      <label>
+        {t('customRoute.name')}
+        <span>
+          <User />
+          <input required autoComplete="name" maxLength={100} placeholder={t('customRoute.person')} {...register('name')} />
+        </span>
+        {errors.name && <small role="alert">{t('customRoute.nameRequired')}</small>}
+      </label>
       <Controller
         control={control}
         name="phone"
@@ -90,22 +115,71 @@ export function CustomRouteForm({ className }: { className?: string }) {
           />
         )}
       />
-      <Field type="date" label={t('customRoute.dateFrom')} min={new Date().toISOString().slice(0, 10)} error={errors.dateFrom?.message ? t(errors.dateFrom.message) : undefined} {...register('dateFrom')} />
-      <Field type="date" label={t('customRoute.dateTo')} min={new Date().toISOString().slice(0, 10)} error={errors.dateTo?.message ? t(errors.dateTo.message) : undefined} {...register('dateTo')} />
-      <label className="col-span-2 flex flex-col gap-1 font-label text-label-sm text-sky-light">
-        {t('customRoute.wishes')}
-        <textarea rows={3} maxLength={2000} className={fieldShellClass(Boolean(errors.wishes), `h-auto py-3 ${inputClass}`)} {...register('wishes')} />
+      <label>
+        {t('customRoute.destination')}
+        <span>
+          <Compass />
+          <input maxLength={140} placeholder={t('customRoute.example')} {...register('destination')} />
+        </span>
       </label>
-      <div className="col-span-2 pt-1">
-        <Button type="submit" size="lg" className="w-full" disabled={send.isPending}>
-          {send.isPending ? t('customRoute.sending') : t('customRoute.submit')}
-        </Button>
-        {sendError ? (
-          <p className="mt-3 font-body text-body-sm text-sky-light" role="alert">
-            {sendError}
-          </p>
-        ) : null}
+      <div className="trip-extra">
+        <div>
+          <span id="trip-date">{t('customRoute.dates')}</span>
+          <Popover.Root open={open} onOpenChange={setOpen}>
+            <Popover.Trigger type="button" aria-labelledby="trip-date trip-range">
+              <CalendarDays />
+              <span id="trip-range">
+                {range.from
+                  ? formatShortDay(range.from, language) + ' – ' + (range.to ? formatShortDay(range.to, language) : '…')
+                  : t('customRoute.choose')}
+              </span>
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Content
+                sideOffset={8}
+                collisionPadding={12}
+                className="z-50 rounded-pill border border-dark-outline-variant bg-dark-surface-container-high p-5 text-on-lapis shadow-xl"
+              >
+                <DateRange
+                  value={range}
+                  onChange={(next) => {
+                    setRange(next);
+                    setDateError(false);
+                  }}
+                  onDone={() => setOpen(false)}
+                />
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
+        </div>
+        <label>
+          {t('customRoute.guests')}
+          <span>
+            <Users />
+            <input type="number" min={1} max={20} required {...register('guests', { valueAsNumber: true })} />
+          </span>
+        </label>
       </div>
+      {dateError && (
+        <p role="alert" className="col-span-2">
+          {t('customRoute.datesInvalid')}
+        </p>
+      )}
+      <details>
+        <summary>
+          <Plus aria-hidden />
+          {t('customRoute.more')}
+        </summary>
+        <textarea rows={3} aria-label={t('customRoute.wishes')} maxLength={1800} {...register('wishes')} />
+      </details>
+      <Button type="submit" disabled={send.isPending}>
+        {send.isPending ? t('customRoute.sending') : t('customRoute.submit')}
+      </Button>
+      {sendError && (
+        <p role="alert" className="col-span-2">
+          {sendError}
+        </p>
+      )}
     </form>
   );
 }

@@ -13,17 +13,17 @@ test.describe('Главная Э-1.1', () => {
     const order = await page.locator('main h2').allInnerTexts();
     expect(order.map((s) => s.toLowerCase())).toEqual([
       'на выходные из душанбе',
-      'ночёвка у памирской семьи',
-      'профиль высот памирского тракта',
-      'бронь за три шага',
-      'свой маршрут по памиру',
+      'гостевые дома',
+      'памирский тракт',
+      'как проходит бронирование',
+      'ваше путешествие — по вашим правилам',
     ]);
 
     await expect(page.locator('#weekend article')).toHaveCount(3);
     await expect(page.locator('#guesthouses article')).toHaveCount(3);
     // Форма «Свой маршрут» грузится, когда до неё долистали.
-    await page.getByRole('heading', { name: 'Свой маршрут по Памиру' }).scrollIntoViewIfNeeded();
-    await expect(page.getByRole('button', { name: 'Отправить заявку' })).toBeVisible();
+    await page.getByRole('heading', { name: 'Ваше путешествие — по вашим правилам' }).scrollIntoViewIfNeeded();
+    await expect(page.getByRole('button', { name: 'Подобрать маршрут' })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     await page.waitForLoadState('networkidle');
 

@@ -106,7 +106,7 @@ export function CalendarPage() {
         <ErrorState error={calendar.error} onRetry={() => void calendar.refetch()} />
       ) : (
         <TableScroll label={t('partner.calendar.title')}>
-          <table className={cn('w-full min-w-[760px] table-fixed border-collapse bg-dark-surface-container-low font-body text-body-sm', calendar.isPlaceholderData && 'opacity-60')}>
+          <table className={cn('availability w-full min-w-[760px] table-fixed border-collapse bg-dark-surface-container-low font-body text-body-sm', calendar.isPlaceholderData && 'opacity-60')}>
             <colgroup>
               <col className="w-40" />
             </colgroup>

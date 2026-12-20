@@ -169,7 +169,7 @@ function Review({ kind, id }: { kind: Kind; id: string }) {
   const reasonError = touched && !reason.trim() ? t('admin.moderation.reasonRequired') : undefined;
 
   return (
-    <article className="grid grid-cols-2 items-start gap-6" aria-label={title}>
+    <article className="review-detail grid grid-cols-2 items-start gap-6" aria-label={title}>
       <Panel>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <ModerationBadge status={status} />

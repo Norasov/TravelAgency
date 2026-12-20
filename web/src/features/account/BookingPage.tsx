@@ -62,6 +62,7 @@ function BookingView({ booking: b }: { booking: Booking }) {
   const { t } = useTranslation();
   const language = usePrefs((s) => s.language);
   const money = useMoney();
+  const [view,setView]=useState("people");
   const status = b.status as BookingStatus;
   const [cancelled, setCancelled] = useState<CancelResult | null>(null);
   const day = (v: string) => formatDay(parseDateOnly(v), language);
@@ -129,9 +130,14 @@ function BookingView({ booking: b }: { booking: Booking }) {
             </dl>
           </section>
 
-          <TouristsSection booking={b} />
+          <div className="saved-tabs">
+            <button aria-pressed={view==='people'} onClick={()=>setView('people')}>{t('booking.step.tourists')}</button>
+            {!!b.payments?.length && <button aria-pressed={view==='payments'} onClick={()=>setView('payments')}>{t('myBookings.payments')}</button>}
+            {!!b.history?.length && <button aria-pressed={view==='history'} onClick={()=>setView('history')}>{t('myBookings.history')}</button>}
+          </div>
+          <div hidden={view!=='people'}><TouristsSection booking={b} /></div>
 
-          {b.payments?.length ? (
+          {view==='payments'&&b.payments?.length ? (
             <section className={card} aria-labelledby="b-payments">
               <h2 id="b-payments" className="font-title text-title-lg">
                 {t('myBookings.payments')}
@@ -152,7 +158,7 @@ function BookingView({ booking: b }: { booking: Booking }) {
             </section>
           ) : null}
 
-          {b.history?.length ? (
+          {view==='history'&&b.history?.length ? (
             <section className={card} aria-labelledby="b-history">
               <h2 id="b-history" className="font-title text-title-lg">
                 {t('myBookings.history')}

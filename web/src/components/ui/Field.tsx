@@ -6,14 +6,13 @@ import { cn } from '@/lib/cn';
 
 const CalendarPanel = lazy(() => import('./CalendarPanel'));
 
-/** Общая «коробка» поля из 11.3: 56 px, радиус 14 px, white/10, рамка white/25, фокус — 2 px sky-accent и свечение. */
 export function fieldShellClass(invalid?: boolean, className?: string) {
   return cn(
-    'relative flex h-14 items-center gap-3 rounded-field border bg-white/10 px-4',
+    'stitch-field relative flex h-14 items-center gap-3 rounded-field border bg-[#0a2742] px-4',
     'transition-[border-color,box-shadow] duration-state-change ease-state-change',
     // Вторая линия рамки — тенью, чтобы фокус не сдвигал содержимое на 1 px.
     'focus-within:border-sky-accent focus-within:shadow-[inset_0_0_0_1px_#38C6D9,0_0_16px_rgba(56,198,217,0.35)]',
-    invalid ? 'border-ice-blue border-dashed' : 'border-white/25',
+    invalid ? 'border-ice-blue border-dashed' : 'border-[#344861]',
     className,
   );
 }

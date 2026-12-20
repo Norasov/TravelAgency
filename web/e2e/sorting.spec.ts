@@ -36,19 +36,16 @@ test('Б-7: популярность считается до пагинации 
 
 test('Б-7: выбор сортировки туров и домов сохраняется в адресе', async ({ page }) => {
   await page.goto('/tours');
-  await page.getByLabel('Порядок').click();
-  await page.getByRole('listbox').locator('[data-value="popularity"]').click();
+  await page.getByRole('button',{name:'Популярные сначала'}).click();
   await expect(page).toHaveURL(/sort=popularity/);
   await page.reload();
-  await expect(page.getByLabel('Порядок').locator('..').locator('select')).toHaveValue('popularity');
+  await expect(page.getByRole('button',{name:'Популярные сначала'})).toHaveAttribute('aria-pressed','true');
 
   await page.goto('/stays');
-  await page.getByLabel('Порядок').click();
-  await page.getByRole('listbox').locator('[data-value="popularity"]').click();
+  await page.getByRole('button',{name:'Популярные сначала'}).click();
   await expect(page).toHaveURL(/sort=popularity/);
   await page.reload();
-  await expect(page.getByLabel('Порядок').locator('..').locator('select')).toHaveValue('popularity');
-  await page.getByLabel('Порядок').click();
-  await page.getByRole('listbox').locator('[data-value="date"]').click();
+  await expect(page.getByRole('button',{name:'Популярные сначала'})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'Новые дома'}).click();
   await expect(page).toHaveURL(/sort=date/);
 });

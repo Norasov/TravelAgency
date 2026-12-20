@@ -27,10 +27,12 @@ test.describe('Каталог Э-1.2', () => {
     await expect(page).not.toHaveURL(/page=2/);
 
     // «Только по Таджикистану» — фильтр в адресе, им можно поделиться.
+    await page.getByRole('button',{name:'Фильтры',exact:true}).click();
     await page.getByLabel('Только по Таджикистану').check();
     await expect(page).toHaveURL(/domestic=1/);
     await expect(page.getByRole('status')).toHaveText('Найдено 9 туров');
     await page.reload();
+    await page.getByRole('button',{name:'Фильтры',exact:true}).click();
     await expect(page.getByLabel('Только по Таджикистану')).toBeChecked();
     await expect(cards).toHaveCount(9);
   });
@@ -40,6 +42,7 @@ test.describe('Каталог Э-1.2', () => {
     await page.getByRole('searchbox').fill('Искандер');
     await page.getByRole('button', { name: 'Найти поездку' }).click();
     await expect(page).toHaveURL(/destination=/);
+    await page.getByRole('button',{name:'Фильтры',exact:true}).click();
     await expect(page.getByLabel('Направление').locator('..').locator('select')).toHaveValue(/.+/);
     await expect(page.locator('main ul > li article').first()).toContainText('Искандеркуль');
   });

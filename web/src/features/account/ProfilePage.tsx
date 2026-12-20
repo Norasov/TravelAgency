@@ -67,7 +67,7 @@ function ProfileDetailsCard({ user }: { user: CurrentUser }) {
   });
 
   if (!editing) return (
-    <section className="lake-switch rounded-pill bg-dark-surface-container-low p-8">
+    <section className="identity-panel lake-switch rounded-pill bg-dark-surface-container-low p-8">
       <div className="mb-8 flex items-center gap-5">
         <span className="grid size-16 place-items-center rounded-full bg-teal-deep font-title text-title-lg">{user.fullName.split(' ').slice(0,2).map(x=>x[0]).join('')}</span>
         <h2 className="mr-auto font-title text-headline-md">{user.fullName}</h2>

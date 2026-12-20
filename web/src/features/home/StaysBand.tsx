@@ -17,7 +17,7 @@ export function StaysBand() {
 
   return (
     <section id="guesthouses" className="bg-teal-deep py-section text-on-teal-deep" aria-labelledby="stays-title">
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-12 items-start gap-6 px-6 xl:gap-8 xl:px-12">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-6 xl:gap-8 xl:px-12">
         <div className="col-span-12 flex items-end justify-between gap-6 xl:col-span-4 xl:flex-col xl:items-start xl:justify-start xl:gap-4 xl:pt-2">
           <div className="flex min-w-0 flex-col gap-2 xl:gap-4">
             <h2 id="stays-title" className="font-headline text-headline-lg uppercase text-on-teal-deep">
@@ -30,7 +30,7 @@ export function StaysBand() {
           </ButtonLink>
         </div>
 
-        <div className="col-span-12 min-w-0 xl:col-span-8">
+        <div className="w-full min-w-0">
           {stays.isError ? (
             <ErrorState error={stays.error} onRetry={() => void stays.refetch()} />
           ) : stays.isPending ? (

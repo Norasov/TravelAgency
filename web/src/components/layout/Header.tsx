@@ -4,14 +4,17 @@ import { Link, NavLink } from 'react-router';
 import { ButtonLink } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 import { useToken } from '@/lib/token';
-import { AccountMenu } from './AccountMenu';
+import { lazy, Suspense } from 'react';
+const AccountMenu = lazy(() => import('./AccountMenu').then((m) => ({ default: m.AccountMenu })));
 import { LanguageMenu } from './PrefsMenus';
 
 export function Logo({ size = 28 }: { size?: number }) {
   return (
     <>
-      <svg width={size*1.6} height={size} viewBox="0 0 48 30" fill="#24d7dd" aria-hidden><path d="M0 28 15 12l5 5L30 3l18 25h-7L30 12 15 28h-5l7-8-2-2-9 10Z" /></svg>
-      <span className="whitespace-nowrap font-headline text-title-lg tracking-tight text-on-lapis xl:text-headline-sm">TravelAgency</span>
+      <svg width={size * 1.6} height={size} viewBox="0 0 48 30" fill="#24d7dd" aria-hidden>
+        <path d="M0 28 14 2l10 17L32 7l15 21Z" />
+      </svg>
+      <span className="whitespace-nowrap font-headline text-title-lg tracking-tight text-on-lapis ">TravelAgency</span>
     </>
   );
 }
@@ -62,10 +65,22 @@ export function Header() {
           </nav>
         </div>
         <div className="flex shrink-0 items-center gap-2 xl:gap-3">
-          <Link className="grid size-10 place-items-center rounded-full hover:bg-white/10" aria-label={t('lake.saved')} title={t('lake.saved')} to="/favorites"><Heart size={20}/></Link>
+          <Link
+            className="grid size-10 place-items-center rounded-full hover:bg-white/10"
+            aria-label={t('lake.saved')}
+            title={t('lake.saved')}
+            to="/favorites"
+          >
+            <Heart size={20} />
+          </Link>
           <LanguageMenu />
+          <Link className="home-shortcut" to="/">
+            {t('pages.toHome')}
+          </Link>
           {signedIn ? (
-            <AccountMenu />
+            <Suspense fallback={<div className="h-10 w-28" aria-busy />}>
+              <AccountMenu />
+            </Suspense>
           ) : (
             <ButtonLink to="/login" className="whitespace-nowrap px-4 xl:px-5">
               {t('nav.login')}

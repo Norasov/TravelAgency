@@ -1,5 +1,6 @@
+import { Discovery } from '@/components/Discovery';
 import { useEffect, useRef } from 'react';
-import { ArrowUpDown, MapPin, SearchX, Users } from 'lucide-react';
+import { MapPin, SearchX, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { StayCard } from '@/components/cards/StayCard';
 import { CardSkeleton } from '@/components/cards/CardSkeleton';
@@ -19,10 +20,6 @@ import { cn } from '@/lib/cn';
 import { stayTripParams, useStayQuery } from './useStayQuery';
 import type { StayQuery } from '@/api/stays';
 
-/**
- * Каталог гостевых домов Э-1.6 (ФФ-1.5): полоса lapis с заголовком, ниже полоса teal-deep —
- * фильтры слева (направление, даты одним календарём, гости, цена, завтрак), три карточки в ряд.
- */
 export function StaysPage() {
   const { t } = useTranslation();
   const language = usePrefs((s) => s.language);
@@ -47,29 +44,32 @@ export function StaysPage() {
 
   return (
     <>
-      <section className="bg-lapis py-12 text-on-lapis" aria-labelledby="stays-catalog-title">
+      <section className="discovery-head text-on-lapis" aria-labelledby="stays-catalog-title">
         <div className="mx-auto flex w-full max-w-7xl items-end justify-between gap-6 px-6 xl:px-12">
           <div className="flex min-w-0 flex-col gap-3">
-            <h1 id="stays-catalog-title" className="font-headline text-headline-lg uppercase">{t('stayCatalog.title')}</h1>
+            <h1 id="stays-catalog-title" className="font-headline text-headline-lg uppercase">
+              {t('stayCatalog.title')}
+            </h1>
             <p className="max-w-3xl font-body text-body-lg text-ice-blue">{t('stayCatalog.subtitle')}</p>
           </div>
-          <Select label={t('stayCatalog.sort')} icon={<ArrowUpDown strokeWidth={1.75} />} className="w-64 shrink-0"
-            value={query.sortBy === 'price' || !query.sortBy ? (query.sortDesc ? 'price-desc' : 'price') : query.sortBy}
-            onChange={(e) => {
-              const value = e.target.value;
-              update({ sortBy: value === 'price-desc' ? 'price' : value as StayQuery['sortBy'], sortDesc: value === 'price-desc' || undefined });
-            }}>
-            <option value="price">{t('stayCatalog.sortPrice')}</option>
-            <option value="price-desc">{t('stayCatalog.sortPriceDesc')}</option>
-            <option value="date">{t('stayCatalog.sortDate')}</option>
-            <option value="popularity">{t('stayCatalog.sortPopular')}</option>
-          </Select>
-        </div>
-      </section>
-
-      <section className="bg-teal-deep py-10 text-on-teal-deep">
-        <div ref={resultsRef} className="mx-auto flex w-full max-w-7xl scroll-mt-24 items-start gap-6 px-6 xl:gap-8 xl:px-12">
-          <aside className="w-60 shrink-0 xl:w-[280px]">
+          <Discovery
+            choices={places}
+            selected={query.destinationId}
+            onSelect={(destinationId) => update({ destinationId })}
+            sort={query.sortBy === 'price' || !query.sortBy ? (query.sortDesc ? 'price-desc' : 'price') : query.sortBy}
+            sorts={[
+              { value: 'price', key: 'stayCatalog.sortPrice' },
+              { value: 'price-desc', key: 'stayCatalog.sortPriceDesc' },
+              { value: 'date', key: 'stayCatalog.sortDate' },
+              { value: 'popularity', key: 'stayCatalog.sortPopular' },
+            ]}
+            onSort={(v) =>
+              update({
+                sortBy: v === 'price-desc' ? 'price' : (v as StayQuery['sortBy']),
+                sortDesc: v === 'price-desc' || undefined,
+              })
+            }
+          >
             <form
               role="search"
               aria-label={t('catalog.filters')}
@@ -111,11 +111,19 @@ export function StaysPage() {
                 ))}
               </Select>
               <div className="grid grid-cols-1 gap-3 xl:grid-cols-2 xl:gap-2">
-                <PriceField label={t('stayCatalog.priceFrom')} value={query.priceFrom} onCommit={(v) => update({ priceFrom: v })} />
+                <PriceField
+                  label={t('stayCatalog.priceFrom')}
+                  value={query.priceFrom}
+                  onCommit={(v) => update({ priceFrom: v })}
+                />
                 <PriceField label={t('stayCatalog.priceTo')} value={query.priceTo} onCommit={(v) => update({ priceTo: v })} />
               </div>
               <div className="flex flex-col gap-1">
-                <Checkbox label={t('stays.breakfast')} checked={query.breakfast === true} onChange={(e) => update({ breakfast: e.target.checked || undefined })} />
+                <Checkbox
+                  label={t('stays.breakfast')}
+                  checked={query.breakfast === true}
+                  onChange={(e) => update({ breakfast: e.target.checked || undefined })}
+                />
                 <Checkbox
                   label={t('stayCatalog.available')}
                   hint={datesSet ? undefined : t('stayCatalog.availableHint')}
@@ -128,12 +136,18 @@ export function StaysPage() {
                 {t('catalog.reset')}
               </Button>
             </form>
-          </aside>
+          </Discovery>
+        </div>
+      </section>
 
+      <section className="discovery-results text-on-teal-deep">
+        <div ref={resultsRef} className="mx-auto flex w-full max-w-7xl scroll-mt-24 items-start gap-6 px-6 xl:gap-8 xl:px-12">
           <div className="flex min-w-0 flex-1 flex-col gap-5">
             <p className="min-h-[28px] font-title text-title-md" role="status" aria-live="polite">
               {stays.data ? t('stayCatalog.found', { count: total }) : null}
-              {stays.data && datesSet ? <span className="font-body text-body-md text-sky-light"> · {t('stayCatalog.forNights', { count: nights })}</span> : null}
+              {stays.data && datesSet ? (
+                <span className="font-body text-body-md text-sky-light"> · {t('stayCatalog.forNights', { count: nights })}</span>
+              ) : null}
             </p>
 
             {stays.isError && !stays.data ? (
@@ -152,10 +166,21 @@ export function StaysPage() {
                 <Button onClick={reset}>{t('catalog.reset')}</Button>
               </div>
             ) : (
-              <ul className={cn('grid grid-cols-3 items-stretch gap-4 transition-opacity xl:gap-6', stays.isFetching && 'opacity-60')} aria-busy={stays.isFetching}>
+              <ul
+                className={cn(
+                  'grid grid-cols-3 items-stretch gap-4 transition-opacity xl:gap-6',
+                  stays.isFetching && 'opacity-60',
+                )}
+                aria-busy={stays.isFetching}
+              >
                 {stays.data.data?.map((stay) => {
                   const altitude = stay.altitudeMeters ?? altitudeOf(stay.destinationName);
-                  const meta = [stay.destinationName, altitude ? t('profile.meters', { value: formatNumber(altitude, language) }) : null].filter(Boolean).join(' · ');
+                  const meta = [
+                    stay.destinationName,
+                    altitude ? t('profile.meters', { value: formatNumber(altitude, language) }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ');
                   const breakfast = stay.breakfastIncluded ? t('stays.breakfast') : t('stays.noBreakfast');
                   return (
                     <li key={stay.id} className="min-w-0">
@@ -167,7 +192,11 @@ export function StaysPage() {
                         imageUrl={stay.imageUrl}
                         pricePerNight={stay.priceFrom}
                         approxPrices={stay.approxPrices}
-                        note={stay.freeRooms != null ? `${breakfast} · ${t('stayCatalog.freeRooms', { count: stay.freeRooms })}` : breakfast}
+                        note={
+                          stay.freeRooms != null
+                            ? `${breakfast} · ${t('stayCatalog.freeRooms', { count: stay.freeRooms })}`
+                            : breakfast
+                        }
                       />
                     </li>
                   );

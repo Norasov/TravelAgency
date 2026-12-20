@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Heart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useStayDetails, useTourDetails } from '@/api/catalog';
 import { useSaved } from '@/lib/saved';
@@ -6,16 +8,41 @@ import { StayCard } from '@/components/cards/StayCard';
 import { Favorite } from '@/components/Favorite';
 import { ButtonLink } from '@/components/ui/Button';
 
-export function SavedPage() {
+export function SavedPage({ preview = false }: { preview?: boolean }) {
   const { t } = useTranslation();
-  const { tours, stays } = useSaved();
-  const trips = useTourDetails(tours);
-  const homes = useStayDetails(stays);
+  const saved = useSaved();
+  const tours = preview ? saved.tours.slice(0, 3) : saved.tours;
+  const stays = preview ? saved.stays.slice(0, 3 - tours.length) : saved.stays;
+  const [kind, setKind] = useState<'all' | 'tours' | 'stays'>('all');
+  const trips = useTourDetails(kind === 'stays' ? [] : tours);
+  const homes = useStayDetails(kind === 'tours' ? [] : stays);
   return (
-    <section className="lake-switch mx-auto grid max-w-7xl gap-6 px-8 py-12">
-      <h1 className="font-headline text-headline-lg">{t('lake.saved')}</h1>
+    <section
+      className={
+        'saved-list ' +
+        (tours.length + stays.length ? '' : 'empty-saved ') +
+        'lake-switch mx-auto grid max-w-7xl gap-6 px-8 py-12'
+      }
+    >
+      <Heart size={40} aria-hidden />
+      {preview ? (
+        <h2 className="font-headline text-headline-sm">{t('lake.saved')}</h2>
+      ) : (
+        <h1 className="font-headline text-headline-lg">{t('lake.saved')}</h1>
+      )}
       <p>{tours.length + stays.length ? t('lake.local') : t('lake.empty')}</p>
+      {!preview && tours.length + stays.length > 0 && (
+        <div className="saved-tabs">
+          {(['all', 'tours', 'stays'] as const).map((k) => (
+            <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>
+              {k === 'all' ? t('lake.saved') : t('nav.' + k)} ·{' '}
+              {k === 'all' ? tours.length + stays.length : k === 'tours' ? tours.length : stays.length}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="grid grid-cols-3 gap-5">
+        {kind !== 'all' && !saved[kind].length && <p className="col-span-3">{t('lake.empty')}</p>}
         {trips.map(({ data, isPending }, i) =>
           data ? (
             <TourCard
@@ -49,6 +76,11 @@ export function SavedPage() {
         )}
       </div>
       <div className="flex gap-3">
+        {preview && (
+          <ButtonLink to="/favorites">
+            {t('lake.saved')} · {saved.tours.length + saved.stays.length}
+          </ButtonLink>
+        )}
         <ButtonLink to="/tours">{t('nav.tours')}</ButtonLink>
         <ButtonLink to="/stays">{t('nav.stays')}</ButtonLink>
       </div>

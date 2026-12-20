@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import {
+  Ellipsis,
   BadgeDollarSign,
   BedDouble,
   BookOpen,
@@ -73,38 +74,80 @@ function Guard({ roles }: { roles: Role[] }) {
  */
 function CabinetShell({ title, items, roles, toasts }: { title: string; items: MenuItem[]; roles: Role[]; toasts?: boolean }) {
   const me = useMe();
+  const { t } = useTranslation();
+  const here = useLocation();
   const visible = items.filter((item) => !item.roles || item.roles.some((r) => me.data?.roles.includes(r)));
   return (
-    <div className="flex min-h-screen flex-col bg-dark-background text-dark-on-background">
+    <div className="workspace flex min-h-screen flex-col bg-dark-background text-dark-on-background">
       <SessionWarning />
       <Header />
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-6 py-8 xl:gap-8 xl:px-12">
         <nav aria-label={title} className="shrink-0 border-b border-white/10 pb-3">
-          <p className="sr-only mb-3 px-3 font-label text-label-sm uppercase tracking-wider text-dark-on-surface-variant">{title}</p>
+          <p className="sr-only mb-3 px-3 font-label text-label-sm uppercase tracking-wider text-dark-on-surface-variant">
+            {title}
+          </p>
           <ul className="flex flex-wrap gap-1">
-            {visible.map((item, i) => (
-              <li key={item.to}>
-                {item.section && item.section !== visible[i - 1]?.section ? (
-                  <p className="sr-only mb-2 mt-5 px-3 font-label text-label-sm uppercase tracking-wider text-dark-on-surface-variant">{item.section}</p>
-                ) : null}
-                <NavLink
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex min-h-[44px] items-center gap-2 rounded-field px-3 font-label text-label-md',
-                      'transition-colors duration-state-change ease-state-change [&_svg]:size-5',
-                      isActive
-                        ? 'bg-dark-surface-container-high text-dark-on-surface [&_svg]:text-sky-accent'
-                        : 'text-dark-on-surface-variant hover:bg-dark-surface-container-low hover:text-dark-on-surface',
-                    )
-                  }
+            {visible
+              .filter((item) => !item.section)
+              .map((item) => (
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) =>
+                      cn(
+                        'flex min-h-[44px] items-center gap-2 rounded-field px-3 font-label text-label-md',
+                        'transition-colors duration-state-change ease-state-change [&_svg]:size-5',
+                        isActive
+                          ? 'bg-dark-surface-container-high text-dark-on-surface [&_svg]:text-sky-accent'
+                          : 'text-dark-on-surface-variant hover:bg-dark-surface-container-low hover:text-dark-on-surface',
+                      )
+                    }
+                  >
+                    {item.icon}
+                    {item.label}
+                  </NavLink>
+                </li>
+              ))}
+            {visible.some((item) => item.section) && (
+              <li className="workspace-more">
+                <details
+                  key={here.pathname}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false;
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      e.currentTarget.open = false;
+                      e.currentTarget.querySelector('summary')?.focus();
+                    }
+                  }}
                 >
-                  {item.icon}
-                  {item.label}
-                </NavLink>
+                  <summary>
+                    <Ellipsis size={18} />
+                    {visible.find((item) => item.section && item.to === here.pathname)?.label ?? t('layout.admin')}
+                  </summary>
+                  <div>
+                    {visible
+                      .filter((item) => item.section)
+                      .map((item) => (
+                        <NavLink
+                          key={item.to}
+                          className="flex items-center gap-3 px-3 py-2 hover:bg-white/10"
+                          to={item.to}
+                          onClick={(e) => {
+                            const d = e.currentTarget.closest('details');
+                            if (d) d.open = false;
+                          }}
+                        >
+                          {item.icon}
+                          {item.label}
+                        </NavLink>
+                      ))}
+                  </div>
+                </details>
               </li>
-            ))}
+            )}
           </ul>
         </nav>
         <main id="main" className="min-w-0 flex-1" tabIndex={-1}>
@@ -125,6 +168,7 @@ export function AccountLayout() {
       roles={['Client']}
       title={t('layout.account')}
       items={[
+        { to: '/account/overview', label: t('lake.overview'), icon: <LayoutDashboard /> },
         { to: '/account/bookings', label: t('layout.bookings'), icon: <CalendarCheck strokeWidth={1.75} /> },
         { to: '/favorites', label: t('lake.saved'), icon: <Heart /> },
         { to: '/account/profile', label: t('layout.profile'), icon: <UserRound strokeWidth={1.75} /> },

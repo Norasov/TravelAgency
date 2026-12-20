@@ -20,12 +20,13 @@ export function SoonPage({ dark }: { dark?: boolean }) {
 export function NotFoundPage() {
   const { t } = useTranslation();
   return (
-    <div className="mx-auto w-full max-w-7xl px-6 xl:px-12 py-section">
-      <h1 className="font-headline text-headline-lg uppercase">{t('errors.notFound')}</h1>
+    <div className="lost-route">
+      <Compass aria-hidden size={48}/>
+      <h1 className="font-headline text-headline-lg uppercase">{t('pages.lost')}</h1>
       <p className="mt-3 max-w-prose font-body text-body-lg text-sky-light">{t('pages.notFoundText')}</p>
-      <ButtonLink to="/" className="mt-6">
+      <div className="mt-6 flex gap-3"><ButtonLink to="/tours">{t('nav.tours')}</ButtonLink><ButtonLink to="/">
         {t('pages.toHome')}
-      </ButtonLink>
+      </ButtonLink></div>
     </div>
   );
 }

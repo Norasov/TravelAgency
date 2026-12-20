@@ -1,10 +1,11 @@
+import { Discovery } from '@/components/Discovery';
 import { useEffect, useRef } from 'react';
-import { ArrowUpDown, SearchX } from 'lucide-react';
+import { SearchX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { TourCard } from '@/components/cards/TourCard';
 import { CardSkeleton } from '@/components/cards/CardSkeleton';
 import { ErrorState } from '@/components/ErrorState';
-import { Select } from '@/components/ui/Select';
+
 import { Button } from '@/components/ui/Button';
 import { Pagination } from '@/components/ui/Pagination';
 import { useDestinations, useToursCatalog, type TourQuery } from '@/api/tours';
@@ -38,10 +39,6 @@ function useCatalogMeta() {
       .join(' · ');
 }
 
-/**
- * Каталог туров Э-1.2 и туры выходного дня Э-1.3 (ФФ-1.2). Полоса lapis с заголовком и порядком,
- * ниже полоса lake: фильтры слева, три карточки в ряд, по 12 на странице.
- */
 export function CatalogPage({ weekend = false }: { weekend?: boolean }) {
   const { t } = useTranslation();
   const { query, extra, update, reset } = useTourQuery();
@@ -56,7 +53,8 @@ export function CatalogPage({ weekend = false }: { weekend?: boolean }) {
   // «Куда» из строки поиска на главной: находим направление или страну по названию.
   const q = extra.q.trim().toLowerCase();
   const match = q
-    ? destinations.data?.find((d) => (d.name ?? '').toLowerCase().includes(q)) ?? destinations.data?.find((d) => (d.countryName ?? '').toLowerCase().includes(q))
+    ? (destinations.data?.find((d) => (d.name ?? '').toLowerCase().includes(q)) ??
+      destinations.data?.find((d) => (d.countryName ?? '').toLowerCase().includes(q)))
     : undefined;
   useEffect(() => {
     if (!q || !destinations.data) return;
@@ -65,7 +63,8 @@ export function CatalogPage({ weekend = false }: { weekend?: boolean }) {
   }, [q, match, destinations.data, update]);
   const searchMissed = Boolean(q && destinations.data && !match);
 
-  const sortValue = effective.sortBy === 'price' || !effective.sortBy ? (effective.sortDesc ? 'price-desc' : 'price') : effective.sortBy;
+  const sortValue =
+    effective.sortBy === 'price' || !effective.sortBy ? (effective.sortDesc ? 'price-desc' : 'price') : effective.sortBy;
   const people = new URLSearchParams();
   if (extra.adults) people.set('adults', String(extra.adults));
   if (extra.children) people.set('children', String(extra.children));
@@ -80,46 +79,48 @@ export function CatalogPage({ weekend = false }: { weekend?: boolean }) {
 
   const goToPage = (page: number) => {
     update({ page: page > 1 ? page : undefined }, { keepPage: true });
-    resultsRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    resultsRef.current?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
   };
 
   const total = tours.data?.totalRecords ?? 0;
 
   return (
     <>
-      <section className="bg-lapis py-12 text-on-lapis" aria-labelledby="catalog-title">
+      <section className="discovery-head text-on-lapis" aria-labelledby="catalog-title">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-end justify-between gap-6 px-6 xl:px-12">
           <div className="flex min-w-0 max-w-3xl flex-col gap-3">
             <h1 id="catalog-title" className="font-headline text-headline-lg uppercase">
               {weekend ? t('catalog.weekendTitle') : t('catalog.title')}
             </h1>
-            <p className="font-body text-body-lg text-ice-blue">{weekend ? t('catalog.weekendSubtitle') : t('catalog.subtitle')}</p>
+            <p className="font-body text-body-lg text-ice-blue">
+              {weekend ? t('catalog.weekendSubtitle') : t('catalog.subtitle')}
+            </p>
           </div>
-          <Select
-            label={t('catalog.sort')}
-            icon={<ArrowUpDown strokeWidth={1.75} />}
-            className="w-64"
-            value={sortValue}
-            onChange={(e) => {
-              const v = e.target.value;
-              update({ sortBy: v === 'price-desc' ? 'price' : (v as TourQuery['sortBy']), sortDesc: v === 'price-desc' || undefined });
-            }}
+          <Discovery
+            choices={(destinations.data ?? []).filter(
+              (d) => !weekend || ['Таджикистан', 'Тоҷикистон', 'Tajikistan'].includes(d.countryName ?? ''),
+            )}
+            selected={query.destinationId}
+            onSelect={(destinationId) => update({ destinationId, countryId: undefined, q: null })}
+            sort={sortValue}
+            sorts={SORTS}
+            onSort={(v) =>
+              update({
+                sortBy: v === 'price-desc' ? 'price' : (v as TourQuery['sortBy']),
+                sortDesc: v === 'price-desc' || undefined,
+              })
+            }
           >
-            {SORTS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {t(s.key)}
-              </option>
-            ))}
-          </Select>
+            <TourFilters query={effective} update={update} onReset={resetAll} domesticOnly={weekend} />
+          </Discovery>
         </div>
       </section>
 
-      <section className="bg-lake py-10 text-on-lake">
+      <section className="discovery-results text-on-lake">
         <div ref={resultsRef} className="mx-auto flex w-full max-w-7xl scroll-mt-24 items-start gap-6 px-6 xl:gap-8 xl:px-12">
-          <aside className="w-60 shrink-0 xl:w-[280px]">
-            <TourFilters query={effective} update={update} onReset={resetAll} domesticOnly={weekend} />
-          </aside>
-
           <div className="flex min-w-0 flex-1 flex-col gap-5">
             <div className="flex min-h-[28px] flex-wrap items-center justify-between gap-3">
               <p className="font-title text-title-md" role="status" aria-live="polite">
@@ -133,7 +134,9 @@ export function CatalogPage({ weekend = false }: { weekend?: boolean }) {
             </div>
 
             {searchMissed ? (
-              <p className="rounded-field border border-white/20 bg-white/10 px-4 py-3 font-body text-body-md">{t('catalog.searchNotFound', { q: extra.q })}</p>
+              <p className="rounded-field border border-white/20 bg-white/10 px-4 py-3 font-body text-body-md">
+                {t('catalog.searchNotFound', { q: extra.q })}
+              </p>
             ) : null}
 
             {tours.isError && !tours.data ? (
@@ -152,7 +155,13 @@ export function CatalogPage({ weekend = false }: { weekend?: boolean }) {
                 <Button onClick={resetAll}>{t('catalog.reset')}</Button>
               </div>
             ) : (
-              <ul className={cn('grid grid-cols-3 items-stretch gap-4 transition-opacity xl:gap-6', tours.isFetching && 'opacity-60')} aria-busy={tours.isFetching}>
+              <ul
+                className={cn(
+                  'grid grid-cols-3 items-stretch gap-4 transition-opacity xl:gap-6',
+                  tours.isFetching && 'opacity-60',
+                )}
+                aria-busy={tours.isFetching}
+              >
                 {tours.data.data?.map((tour) => (
                   <li key={tour.id} className="min-w-0">
                     <TourCard

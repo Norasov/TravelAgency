@@ -46,7 +46,7 @@ export function DeskPage() {
       <Link to="/staff/tour-requests?status=New" className="flex items-center gap-3 rounded-field border border-dark-outline-variant bg-dark-surface-container-low p-4 font-label text-label-lg hover:text-sky-accent">
         <ClipboardCheck className="size-5" aria-hidden />{t('staff.desk.newTourRequests')}: {data?.newTourRequests ?? '…'}
       </Link>
-      <ul className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <ul className="metrics grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Counter to="/staff/bookings?status=New" icon={<CalendarPlus />} label={t('staff.desk.newToday')} value={data?.newBookingsToday} links={[
           { to: '/staff/bookings?status=New', label: t('staff.desk.tourBookings') },
           { to: '/staff/stay-bookings?status=New', label: t('staff.desk.stayBookings') },

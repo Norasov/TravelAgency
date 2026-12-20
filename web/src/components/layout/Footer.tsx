@@ -1,4 +1,5 @@
-import { Mountain } from 'lucide-react';
+import { Logo } from './Header';
+import { useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { usePublicSettings } from '@/api/settings';
@@ -9,24 +10,40 @@ const linkClass = 'flex min-h-[44px] items-center rounded-sm transition-colors d
 export function Footer() {
   const { t } = useTranslation();
   const { data: contact } = usePublicSettings();
+  const wa = contact?.whatsApp?.replace(/\D/g, '');
+  const tg = contact?.telegram?.replace(/^@/, '');
+  const here = useLocation().pathname === '/about';
   return (
-    <footer className="border-t border-white/15 bg-lapis py-10 text-on-lapis">
-      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-6 px-6 xl:px-12">
-        <div className="flex items-center gap-4">
-          <Mountain className="size-6 text-sky-accent" strokeWidth={2} aria-hidden />
-          <div className="flex flex-col">
-            <span className="font-title text-title-md text-on-lapis">{t('brand.country')}</span>
-            {contact?.address ? <span className="font-body text-body-sm text-ice-blue">{contact.address}</span> : null}
-          </div>
-        </div>
-        <div className="flex items-center gap-6">
-          <a className={linkClass} href="/lake/credits.txt" target="_blank" rel="noreferrer">{t('lake.photos')}</a>
-          <Link to="/terms" className={linkClass}>
-            <span className="font-body text-body-md">{t('footer.cancellation')}</span>
+    <footer className="site-foot">
+      <div>
+        <Link to="/" className="flex items-center gap-2">
+          <Logo size={18} />
+        </Link>
+        <nav aria-label={t('customRoute.about')}>
+          <Link className={linkClass} to="/about">
+            {t('customRoute.about')}
           </Link>
-          <Link to="/about" className={linkClass}>
-            <span className="font-body text-body-md">{t('footer.contacts')}</span>
+          <Link className={linkClass} to="/about#about-contacts">
+            {t('footer.contacts')}
           </Link>
+          <Link className={linkClass} to="/terms">
+            {t('footer.cancellation')}
+          </Link>
+        </nav>
+        <div>
+          {!here && tg && /^[A-Za-z0-9_]{5,32}$/.test(tg) && (
+            <a href={'https://t.me/' + tg} target="_blank" rel="noreferrer">
+              Telegram
+            </a>
+          )}
+          {!here && wa && (
+            <a href={'https://wa.me/' + wa} target="_blank" rel="noreferrer">
+              WhatsApp
+            </a>
+          )}
+          <a href="/lake/credits.txt" target="_blank" rel="noreferrer">
+            {t('lake.photos')}
+          </a>
         </div>
       </div>
     </footer>

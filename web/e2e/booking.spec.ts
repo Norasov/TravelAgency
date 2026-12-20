@@ -162,8 +162,11 @@ test.describe('Мои брони Э-2.3 и детали Э-2.4', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Анталья: море и каньоны');
     await expect(page.getByRole('region', { name: 'Туристы' })).toContainText('Назарова Мадина');
     await expect(page.getByTestId('b-total')).toHaveText('1 086 000 сом.');
+    await page.getByRole('button',{name:'Платежи',exact:true}).click();
     await expect(page.getByRole('region', { name: 'Платежи' })).toBeVisible();
+    await page.getByRole('button',{name:'История',exact:true}).click();
     await expect(page.getByRole('region', { name: 'История' })).toBeVisible();
+    await page.getByRole('button',{name:'Туристы',exact:true}).click();
     // Завершённую бронь нельзя ни отменить, ни менять.
     await expect(page.getByRole('button', { name: 'Отменить бронь' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Изменить туристов' })).toHaveCount(0);

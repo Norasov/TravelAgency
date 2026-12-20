@@ -5,16 +5,15 @@ import { cn } from '@/lib/cn';
 type Variant = 'primary' | 'secondary';
 type Size = 'md' | 'lg';
 
-/** Кнопки из 11.3: основная sky-accent, вторичная white/10 с рамкой white/20; высота 48 или 56 px, радиус 14 px. */
 export function buttonClass(variant: Variant = 'primary', size: Size = 'md', className?: string) {
   return cn(
-    'inline-flex items-center justify-center gap-2 rounded-field font-label text-label-lg whitespace-nowrap',
+    'inline-flex items-center justify-center gap-2 rounded-full font-label text-label-lg whitespace-nowrap',
     'transition-[opacity,background-color] duration-state-change ease-state-change',
     'disabled:cursor-not-allowed disabled:opacity-60',
-    size === 'md' ? 'min-h-[48px] px-5 py-2' : 'h-14 px-6',
+    size === 'md' ? 'min-h-[44px] px-5 py-2' : 'min-h-12 px-6 py-2',
     variant === 'primary'
       ? 'bg-sky-accent text-on-sky-accent hover:opacity-90'
-      : 'border border-white/20 bg-white/10 text-on-lapis hover:bg-white/15',
+      : 'border border-[#344861] bg-[#103755] text-on-lapis hover:bg-white/15',
     className,
   );
 }

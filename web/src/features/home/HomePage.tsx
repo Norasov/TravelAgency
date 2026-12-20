@@ -15,9 +15,15 @@ function Hero() {
   return (
     <section className="lake-hero">
       <img src="/lake/1.webp" alt="" fetchPriority="high" />
-      <h1 {...rise(0)} className="rise-in">{t('hero.title')} <em>{t('lake.country')}</em></h1>
-      <p {...rise(1)} className="rise-in">{t('hero.subtitle')}</p>
-      <div className="rise-in" {...rise(2)}><SearchPill /></div>
+      <h1 {...rise(0)} className="rise-in">
+        {t('hero.title')} <em>{t('lake.country')}</em>
+      </h1>
+      <p {...rise(1)} className="rise-in">
+        {t('hero.subtitle')}
+      </p>
+      <div className="rise-in" {...rise(2)}>
+        <SearchPill />
+      </div>
     </section>
   );
 }
@@ -25,7 +31,7 @@ function Hero() {
 function StepsBand() {
   const { t } = useTranslation();
   return (
-    <section className="bg-lapis py-section text-on-lapis" aria-labelledby="steps-title">
+    <section className="booking-steps" aria-labelledby="steps-title">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-6 xl:px-12">
         <h2 id="steps-title" className="font-headline text-headline-lg uppercase text-on-lapis">
           {t('steps.title')}
@@ -43,13 +49,16 @@ function StepsBand() {
 function CustomRouteBand() {
   const { t } = useTranslation();
   return (
-    <section id="custom-route" className="bg-gradient-to-r from-lake to-lapis py-section text-on-lake" aria-labelledby="custom-route-title">
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-12 items-center gap-6 px-6 xl:gap-8 xl:px-12">
-        <div className="col-span-5 flex min-w-0 flex-col gap-3 xl:col-span-6">
-          <h2 id="custom-route-title" className="font-headline text-headline-lg uppercase text-on-lake">
-            {t('customRoute.title')}
-          </h2>
-          <p className="max-w-prose font-body text-body-lg text-sky-light">{t('customRoute.text')}</p>
+    <section id="custom-route" aria-labelledby="custom-route-title">
+      <div className="route-box">
+        <svg aria-hidden="true" viewBox="0 0 800 320" fill="none" stroke="currentColor">
+          <path d="M0 290 L140 160 L250 220 L390 80 L530 190 L660 55 L800 210" strokeWidth="1.5" />
+          <path d="M0 315 L170 205 L290 250 L430 125 L560 225 L695 105 L800 245" />
+        </svg>
+        <div className="route-copy">
+          <span>{t('customRoute.kicker')}</span>
+          <h2 id="custom-route-title">{t('customRoute.title')}</h2>
+          <p>{t('customRoute.text')}</p>
         </div>
         <RouteFormWhenNear />
       </div>
@@ -67,16 +76,15 @@ function RouteFormWhenNear() {
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, [near]);
-  const placeholder = <div ref={ref} className="col-span-7 h-[184px] rounded-pill border border-white/20 bg-white/10 xl:col-span-6" />;
+  const placeholder = <div ref={ref} className="h-[224px]" />;
   if (!near) return placeholder;
   return (
     <Suspense fallback={placeholder}>
-      <CustomRouteForm className="col-span-7 min-w-0 xl:col-span-6" />
+      <CustomRouteForm />
     </Suspense>
   );
 }
 
-/** Главная Э-1.1 — строго по эталону design-stitch/Home-Desktop.html (ТЗ 11.0), данные из API. */
 export function HomePage() {
   return (
     <>
@@ -89,4 +97,3 @@ export function HomePage() {
     </>
   );
 }
-

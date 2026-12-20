@@ -21,18 +21,18 @@ export function AboutPage() {
 
   return (
     <div className={wrap}>
-      <div className="max-w-3xl">
+      <div className="story-cover">
         <p className="font-label text-label-lg uppercase tracking-widest text-sky-accent">TravelAgency · Тоҷикистон</p>
         <h1 className="mt-4 font-headline text-headline-lg uppercase">{t('publicInfo.aboutTitle')}</h1>
         <p className="mt-5 font-body text-body-lg text-ice-blue">{t('publicInfo.aboutLead')}</p>
       </div>
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
-        <section className={panel} aria-labelledby="about-travel">
+        <section className="story-local" aria-labelledby="about-travel">
           <h2 id="about-travel" className="font-headline text-headline-md uppercase">{t('publicInfo.travelTitle')}</h2>
           <p className="mt-4 font-body text-body-lg text-ice-blue">{t('publicInfo.travelText')}</p>
           <Link to="/tours" className={buttonClass('primary', 'md', 'mt-6')}>{t('publicInfo.viewTours')}</Link>
         </section>
-        <section className={panel} aria-labelledby="about-contacts">
+        <section className="story-contact" aria-labelledby="about-contacts">
           <h2 id="about-contacts" className="font-headline text-headline-md uppercase">{t('publicInfo.contactsTitle')}</h2>
           {settings.isError ? <ErrorState error={settings.error} onRetry={() => void settings.refetch()} /> : null}
           {settings.isPending ? <p className="mt-4 text-ice-blue" aria-busy>{t('publicInfo.loading')}</p> : null}

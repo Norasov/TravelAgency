@@ -1,3 +1,4 @@
+import { DEMO, signIn } from './session';
 import { test, expect } from '@playwright/test';
 
 test('Избранное: запомнить тур после обновления и убрать', async ({ page }) => {
@@ -40,4 +41,48 @@ test('Каждая остановка Памира открывает свой �
     images.add(await img.evaluate((el) => (el as HTMLImageElement).src));
   }
   expect(images.size).toBe(4);
+});
+
+test('Обзор клиента открывается из кабинета и ведёт в избранное', async ({ page }) => {
+  await signIn(page, DEMO.client);
+  await page.goto('/account/bookings');
+  await page.getByRole('link', { name: 'Обзор', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('С возвращением');
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /Избранное/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/favorites/);
+});
+test('Главная — одинаковые ряды, компактная форма и дата', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#custom-route').scrollIntoViewIfNeeded();
+  const form = page.locator('.trip-form');
+  await expect(form).toBeVisible();
+  await expect(form.locator('textarea')).toBeHidden();
+  await expect(form.locator('input[name=name]').locator('..')).toHaveCSS('height', '48px');
+  await expect(page.locator('.booking-steps li')).toHaveCount(3);
+  const width = async (id: string) =>
+    page
+      .locator(id + ' article')
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().width);
+  expect(Math.abs((await width('#guesthouses')) - (await width('#weekend')))).toBeLessThan(2);
+  await form.getByRole('button', { name: /Даты/ }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+});
+
+test('Поиск и режимы каталога', async ({ page }) => {
+  await page.goto('/tours');
+  const search = page.locator('.discovery input');
+  await search.fill('Исканд');
+  await page.locator('.place-hints button').first().click();
+  await expect(page).toHaveURL(/destination=/);
+  await expect(page.locator('main article').first()).toContainText(/Исканд/);
+  await page.locator('.discovery-links a[href="/stays"]').click();
+  await expect(page).toHaveURL(/stays/);
+  await expect(page.locator('main article').first()).toBeVisible();
 });
