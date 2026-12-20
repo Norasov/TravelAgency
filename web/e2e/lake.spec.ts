@@ -2,6 +2,7 @@ import { DEMO, signIn } from './session';
 import { test, expect } from '@playwright/test';
 
 test('Избранное: запомнить тур после обновления и убрать', async ({ page }) => {
+  await signIn(page, DEMO.client);
   await page.goto('/');
   const item = page.locator('#weekend article').first();
   const title = await item.getByRole('heading').innerText();
@@ -100,4 +101,20 @@ test('Поле гостей без системных стрелок, сведе
   await expect(page.locator('.site-foot a[href="/lake/credits.txt"]')).toHaveCount(0);
   await page.goto('/about');
   await expect(page.locator('main a[href="/lake/credits.txt"]')).toBeVisible();
+});
+
+test('Гостям недоступны избранное и кнопки сохранения', async ({ page }) => {
+  for (const path of ['/', '/tours', '/stays']) {
+    await page.goto(path);
+    await expect(page.locator('main article').first()).toBeVisible();
+    await expect(page.locator('a[href="/favorites"], .favorite')).toHaveCount(0);
+    if (path === '/') continue;
+    await page.locator('main article').first().getByRole('link').first().click();
+    await expect(page).toHaveURL(new RegExp(path + '/'));
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('a[href="/favorites"], .favorite')).toHaveCount(0);
+  }
+  await page.goto('/favorites');
+  await expect(page).toHaveURL(/login\?returnTo=%2Ffavorites/);
+  await expect(page.locator('.saved-list')).toHaveCount(0);
 });

@@ -1,3 +1,7 @@
+import { Navigate } from 'react-router';
+import { useMe } from '@/api/auth';
+import { useToken } from '@/lib/token';
+import { ErrorState } from '@/components/ErrorState';
 import { useState } from 'react';
 import { Heart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +13,15 @@ import { Favorite } from '@/components/Favorite';
 import { ButtonLink } from '@/components/ui/Button';
 
 export function SavedPage({ preview = false }: { preview?: boolean }) {
+  const signedIn = useToken((s) => Boolean(s.token));
+  const me = useMe();
+  if (!signedIn) return <Navigate to="/login?returnTo=%2Ffavorites" replace />;
+  if (me.isError) return <ErrorState error={me.error} onRetry={() => void me.refetch()} />;
+  if (!me.data?.id) return <div aria-busy="true" className="h-44" />;
+  return <SavedList key={me.data.id} preview={preview} />;
+}
+
+function SavedList({ preview }: { preview: boolean }) {
   const { t } = useTranslation();
   const saved = useSaved();
   const tours = preview ? saved.tours.slice(0, 3) : saved.tours;

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router';
 import { ButtonLink } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
+import { useMe } from '@/api/auth';
 import { useToken } from '@/lib/token';
 import { lazy, Suspense } from 'react';
 const AccountMenu = lazy(() => import('./AccountMenu').then((m) => ({ default: m.AccountMenu })));
@@ -33,6 +34,7 @@ const NAV = [
 export function Header() {
   const { t } = useTranslation();
   const signedIn = useToken((s) => Boolean(s.token));
+  const me = useMe();
   return (
     <header className="lake-header sticky top-0 z-30 border-b border-white/15 bg-lapis text-on-lapis">
       <a
@@ -65,14 +67,16 @@ export function Header() {
           </nav>
         </div>
         <div className="flex shrink-0 items-center gap-2 xl:gap-3">
-          <Link
-            className="grid size-10 place-items-center rounded-full hover:bg-white/10"
-            aria-label={t('lake.saved')}
-            title={t('lake.saved')}
-            to="/favorites"
-          >
-            <Heart size={20} />
-          </Link>
+          {me.data?.id && (
+            <Link
+              className="grid size-10 place-items-center rounded-full hover:bg-white/10"
+              aria-label={t('lake.saved')}
+              title={t('lake.saved')}
+              to="/favorites"
+            >
+              <Heart size={20} />
+            </Link>
+          )}
           <LanguageMenu />
           <Link className="home-shortcut" to="/">
             {t('pages.toHome')}
