@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router';
 import { useChangeTourRequestStatus, useTourRequests, type TourRequestStatus } from '@/api/tourRequests';
 import { ErrorState } from '@/components/ErrorState';
 import { Pagination } from '@/components/ui/Pagination';
+import { Select } from '@/components/ui/Select';
 import { TableScroll } from '@/components/ui/TableScroll';
 import { formatDay } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
@@ -25,13 +26,13 @@ export function TourRequestsPage() {
 
   return <div className="flex flex-col gap-6">
     <PageHead title={t('layout.tourRequests')} lead={requests.data ? t('staff.requests.count', { count: requests.data.totalRecords }) : undefined} />
-    <label className="flex items-center gap-3 font-body text-body-md">
-      {t('staff.requests.filter')}
-      <select aria-label={t('staff.requests.filter')} value={status ?? ''} onChange={(e) => setFilter(e.target.value)} className="rounded-field border border-white/25 bg-dark-surface-container px-3 py-2 text-on-lapis">
+    <div className="flex items-center gap-3 font-body text-body-md">
+      <span>{t('staff.requests.filter')}</span>
+      <Select compact label={t('staff.requests.filter')} value={status ?? ''} onChange={(e) => setFilter(e.target.value)}>
         <option value="">{t('staff.requests.all')}</option>
         {statuses.map((s) => <option key={s} value={s}>{t(`staff.requests.status.${s}`)}</option>)}
-      </select>
-    </label>
+      </Select>
+    </div>
     {requests.isError ? <ErrorState error={requests.error} onRetry={() => void requests.refetch()} /> :
       requests.data?.data?.length === 0 ? <Empty>{t('staff.requests.empty')}</Empty> :
       <Panel>
@@ -49,9 +50,9 @@ export function TourRequestsPage() {
             <td className={td}>{r.dateFrom && r.dateTo ? `${r.dateFrom} — ${r.dateTo}` : '—'}</td>
             <td className={`${td} max-w-80 whitespace-pre-wrap break-words`}>{r.wishes || '—'}</td>
             <td className={td}>
-              <select aria-label={`${t('staff.requests.statusLabel')}: ${r.name}`} value={r.status} disabled={change.isPending} onChange={(e) => change.mutate({ id: r.id, status: e.target.value as TourRequestStatus })} className="rounded-field border border-white/25 bg-dark-surface-container px-2 py-2 text-on-lapis">
+              <Select compact label={`${t('staff.requests.statusLabel')}: ${r.name}`} value={r.status} disabled={change.isPending} onChange={(e) => change.mutate({ id: r.id, status: e.target.value as TourRequestStatus })}>
                 {statuses.map((s) => <option key={s} value={s}>{t(`staff.requests.status.${s}`)}</option>)}
-              </select>
+              </Select>
             </td>
           </tr>) : <SkeletonRows cols={5} />}</tbody>
         </table></TableScroll>

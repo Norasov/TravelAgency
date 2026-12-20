@@ -28,7 +28,8 @@ test('Б-11: заявка с главной доступна менеджеру,
   await expect(page.getByRole('heading', { name: 'Заявки на маршрут' })).toBeVisible();
   const row = page.getByRole('row', { name: new RegExp(name) });
   await expect(row).toBeVisible();
-  await row.getByRole('combobox', { name: /Статус заявки/ }).selectOption('Contacted');
+  await row.getByRole('combobox', { name: /Статус заявки/ }).click();
+  await page.getByRole('listbox').locator('[data-value="Contacted"]').click();
   await expect(row).toHaveCount(0);
   const updated = await request.get('/api/v1/tour-requests?status=Contacted', { headers: { Authorization: `Bearer ${token}` } });
   expect((await updated.json()).data.some((r: { id: string }) => r.id === created!.id)).toBe(true);

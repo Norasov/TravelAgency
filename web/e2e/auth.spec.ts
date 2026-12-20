@@ -116,7 +116,8 @@ test.describe('Регистрация Э-1.9 и Э-1.10', () => {
     await page.getByLabel('Название').fill('Дом у озера');
     await page.getByLabel('Контактное лицо').fill('Шарипова Мадина');
     await page.getByLabel('Телефон', { exact: true }).fill('937654321');
-    await page.getByLabel('Основной регион').selectOption({ label: 'Искандеркуль' });
+    await page.getByLabel('Основной регион').click();
+    await page.getByRole('listbox').getByRole('option', { name: 'Искандеркуль', exact: true }).click();
     await page.getByLabel('Email').fill('lake-house@example.com');
     await page.getByLabel('Пароль', { exact: true }).fill('lakehouse7');
     await page.screenshot({ path: shot('partner', info.project.name), fullPage: true });
@@ -178,8 +179,10 @@ test('Профиль Э-2.5: ФИО, телефон, язык писем и ва
   await expect(page.getByText(user.fullName, { exact: true })).toBeVisible();
   await page.getByLabel('Имя', { exact: true }).fill('Новое имя');
   await page.getByLabel('Телефон', { exact: true }).fill('+992 90 123 4567');
-  await page.getByLabel('Язык писем').selectOption('en');
-  await page.getByLabel('Валюта в кабинете и письмах').selectOption('EUR');
+  await page.getByLabel('Язык писем').click();
+  await page.getByRole('listbox').locator('[data-value="en"]').click();
+  await page.getByLabel('Валюта в кабинете и письмах').click();
+  await page.getByRole('listbox').locator('[data-value="EUR"]').click();
   await page.getByRole('button', { name: 'Сохранить' }).click();
   await expect(page.getByRole('status')).toHaveText('Сохранено');
   expect(body).toMatchObject({ firstName: 'Новое имя', phone: '+992 90 123 4567', preferredLanguage: 'en', displayCurrency: 'EUR' });
@@ -197,7 +200,8 @@ test('Профиль Э-2.5: таджикский язык писем сохра
     await route.fulfill({ json: { success: true, code: 200, message: 'Успешно', data: body } });
   });
   await page.goto('/account/profile');
-  await page.getByLabel('Язык писем').selectOption('tg');
+  await page.getByLabel('Язык писем').click();
+  await page.getByRole('listbox').locator('[data-value="tg"]').click();
   await page.getByRole('button', { name: 'Сохранить' }).click();
   await expect(page.getByRole('status')).toHaveText('Сохранено');
   expect(body.preferredLanguage).toBe('tg');

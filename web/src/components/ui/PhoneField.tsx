@@ -5,6 +5,7 @@ import PhoneInput, { getCountries, getCountryCallingCode, type Country } from 'r
 import type { E164Number } from 'libphonenumber-js';
 import { usePrefs } from '@/lib/prefs';
 import { FieldError, fieldShellClass, inputClass } from './Field';
+import { Select } from './Select';
 
 /** Флаг страны из букв кода (TJ → 🇹🇯). */
 const flag = (country: string) =>
@@ -51,23 +52,21 @@ export function PhoneField({ label, value, onChange, country, onCountryChange, e
             {label}
           </label>
           <span className="flex items-center gap-1.5">
-            <span className="relative shrink-0">
-              <span className="font-label text-label-md text-on-lapis" aria-hidden>
-                +{getCountryCallingCode(country)} {flag(country)}
-              </span>
-              <select
-                aria-label={t('customRoute.country')}
-                value={country}
-                onChange={(e) => onCountryChange(e.target.value as Country)}
-                className="absolute inset-0 cursor-pointer opacity-0"
-              >
-                {options.map((o) => (
-                  <option key={o.code} value={o.code}>
-                    {o.name} +{getCountryCallingCode(o.code)}
-                  </option>
-                ))}
-              </select>
-            </span>
+            <Select
+              compact
+              label={t('customRoute.country')}
+              className="shrink-0"
+              popupMinWidth={260}
+              displayValue={`+${getCountryCallingCode(country)} ${flag(country)}`}
+              value={country}
+              onChange={(e) => onCountryChange(e.target.value as Country)}
+            >
+              {options.map((o) => (
+                <option key={o.code} value={o.code}>
+                  {o.name} +{getCountryCallingCode(o.code)}
+                </option>
+              ))}
+            </Select>
             <PhoneInput
               id={id}
               name={name}

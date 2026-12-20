@@ -41,7 +41,7 @@ test('рабочий стол: четыре счётчика ведут в от�
 
 test('брони: список и карточка рядом, оплата с остатком по умолчанию, предупреждение о несохранённой форме', async ({ page }, info) => {
   await page.goto('/staff/bookings?status=Confirmed');
-  await expect(page.getByRole('combobox', { name: 'Статус' })).toHaveValue('Confirmed');
+  await expect(page.getByRole('combobox', { name: 'Статус' }).locator('..').locator('select')).toHaveValue('Confirmed');
   const rows = page.locator('tbody tr');
   await expect(rows.first()).toContainText('Подтверждена');
   await rows.first().click();
@@ -120,8 +120,10 @@ test('новая бронь: клиент → выезд → туристы из
   await page.getByRole('searchbox', { name: 'Поиск клиента' }).fill('Абдулло');
   await page.getByRole('button', { name: new RegExp(clients[0].fullName) }).click();
   await expect(page).toHaveURL(/client=.*step=2/);
-  await page.getByRole('combobox', { name: 'Тур' }).selectOption(ANTALYA);
-  await page.getByRole('combobox', { name: 'Выезд', exact: true }).selectOption(MARCH_DEPARTURE);
+  await page.getByRole('combobox', { name: 'Тур' }).click();
+  await page.getByRole('listbox').locator(`[data-value="${ANTALYA}"]`).click();
+  await page.getByRole('combobox', { name: 'Выезд', exact: true }).click();
+  await page.getByRole('listbox').locator(`[data-value="${MARCH_DEPARTURE}"]`).click();
   await page.getByRole('button', { name: 'Меньше: Взрослые' }).click();
   await expect(page.getByTestId('new-total')).not.toBeEmpty();
   await page.getByRole('button', { name: 'Дальше: туристы' }).click();

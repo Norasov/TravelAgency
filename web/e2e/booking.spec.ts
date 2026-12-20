@@ -28,7 +28,8 @@ test.describe('Бронь тура Э-2.1', () => {
     await signIn(page, DEMO.client);
     await page.addInitScript(() => localStorage.removeItem('ta.draft.tour'));
     await page.goto(`/tours/${ANTALYA}`);
-    await page.getByRole('combobox', { name: 'Выезд', exact: true }).selectOption(MARCH_DEPARTURE);
+    await page.getByRole('combobox', { name: 'Выезд', exact: true }).click();
+    await page.getByRole('listbox').locator(`[data-value="${MARCH_DEPARTURE}"]`).click();
     await page.getByRole('radio', { name: /Superior/ }).check();
     await page.getByRole('button', { name: 'Больше: Дети' }).click();
     await expect(page.getByTestId('calc-total')).not.toBeEmpty();

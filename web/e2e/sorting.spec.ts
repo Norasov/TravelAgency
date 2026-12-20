@@ -36,16 +36,19 @@ test('Б-7: популярность считается до пагинации 
 
 test('Б-7: выбор сортировки туров и домов сохраняется в адресе', async ({ page }) => {
   await page.goto('/tours');
-  await page.getByLabel('Порядок').selectOption('popularity');
+  await page.getByLabel('Порядок').click();
+  await page.getByRole('listbox').locator('[data-value="popularity"]').click();
   await expect(page).toHaveURL(/sort=popularity/);
   await page.reload();
-  await expect(page.getByLabel('Порядок')).toHaveValue('popularity');
+  await expect(page.getByLabel('Порядок').locator('..').locator('select')).toHaveValue('popularity');
 
   await page.goto('/stays');
-  await page.getByLabel('Порядок').selectOption('popularity');
+  await page.getByLabel('Порядок').click();
+  await page.getByRole('listbox').locator('[data-value="popularity"]').click();
   await expect(page).toHaveURL(/sort=popularity/);
   await page.reload();
-  await expect(page.getByLabel('Порядок')).toHaveValue('popularity');
-  await page.getByLabel('Порядок').selectOption('date');
+  await expect(page.getByLabel('Порядок').locator('..').locator('select')).toHaveValue('popularity');
+  await page.getByLabel('Порядок').click();
+  await page.getByRole('listbox').locator('[data-value="date"]').click();
   await expect(page).toHaveURL(/sort=date/);
 });

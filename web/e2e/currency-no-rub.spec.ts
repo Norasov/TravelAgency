@@ -21,7 +21,7 @@ test('курс и ориентировочные цены не предлага�
 test('профиль клиента предлагает только TJS, USD и EUR', async ({ page }) => {
   await signIn(page, DEMO.client);
   await page.goto('/account/profile');
-  const options = page.getByLabel('Валюта в кабинете и письмах').locator('option');
+  const options = page.getByLabel('Валюта в кабинете и письмах').locator('..').locator('select option');
   await expect(options).toHaveCount(4); // автоматическая настройка и три валюты
   expect(await options.evaluateAll((nodes) => nodes.map((node) => (node as HTMLOptionElement).value)))
     .toEqual(['', 'TJS', 'USD', 'EUR']);

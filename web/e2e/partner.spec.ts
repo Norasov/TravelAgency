@@ -55,7 +55,7 @@ test('туры гида: статус проверки в списке, реда
   await expect(page.getByText('Тур на проверке')).toBeVisible();
   await expect(page.getByLabel('Место встречи')).toHaveValue(pending.meetingPoint);
   // Направления партнёра — только по Таджикистану.
-  await expect(page.getByRole('combobox', { name: 'Направление' }).locator('option', { hasText: 'Турция' })).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Направление' }).locator('..').locator('select option', { hasText: 'Турция' })).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'Выезды' }).getByRole('columnheader', { name: 'Свободно мест' })).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot(page, 'tour', info.project.name);
@@ -78,7 +78,7 @@ test('дом хозяина: комнаты с ценами, новая комн
   await page.locator('tbody tr').filter({ hasText: 'Каракуль Хаус' }).getByRole('link', { name: 'Каракуль Хаус' }).click();
   await expect(page).toHaveURL(new RegExp(`/partner/stays/${KARAKUL}$`));
   await expect(page.getByLabel('Название дома')).toHaveValue('Каракуль Хаус');
-  await expect(page.getByRole('combobox', { name: 'Направление' }).locator('option:checked')).toHaveText('Мургаб');
+  await expect(page.getByRole('combobox', { name: 'Направление' }).locator('..').locator('select option:checked')).toHaveText('Мургаб');
   const rooms = page.getByRole('region', { name: 'Комнаты и цены' });
   await expect(rooms.locator('tbody tr')).toHaveCount(2);
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -161,7 +161,7 @@ test('календарь: ночи с бронями мешают закрыть
 test('брони хозяина: телефон клиента с кнопкой звонка, фильтр в адресе; выплаты по месяцам', async ({ page }, info) => {
   await signIn(page, DEMO.host);
   await page.goto('/partner/bookings?kind=Guesthouse');
-  await expect(page.getByRole('combobox', { name: 'Что' })).toHaveValue('Guesthouse');
+  await expect(page.getByRole('combobox', { name: 'Что' }).locator('..').locator('select')).toHaveValue('Guesthouse');
   const first = page.locator('tbody tr').first();
   await expect(first).toContainText('GH-');
   await expect(first.getByRole('link', { name: /^Позвонить/ })).toHaveAttribute('href', /^tel:\+992\d+$/);

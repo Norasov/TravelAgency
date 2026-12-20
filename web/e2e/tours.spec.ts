@@ -40,7 +40,7 @@ test.describe('Каталог Э-1.2', () => {
     await page.getByRole('searchbox').fill('Искандер');
     await page.getByRole('button', { name: 'Найти поездку' }).click();
     await expect(page).toHaveURL(/destination=/);
-    await expect(page.getByLabel('Направление')).toHaveValue(/.+/);
+    await expect(page.getByLabel('Направление').locator('..').locator('select')).toHaveValue(/.+/);
     await expect(page.locator('main ul > li article').first()).toContainText('Искандеркуль');
   });
 
@@ -67,9 +67,11 @@ test.describe('Карточка тура Э-1.4', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Анталья, 7 ночей');
 
     // Выезд в высокий сезон (k = 1,20) за 75 дней, Superior, «всё включено», 2 взрослых и ребёнок, трансфер и страховка.
-    await page.getByRole('combobox', { name: 'Выезд', exact: true }).selectOption(MARCH_DEPARTURE);
+    await page.getByRole('combobox', { name: 'Выезд', exact: true }).click();
+    await page.getByRole('listbox').locator(`[data-value="${MARCH_DEPARTURE}"]`).click();
     await page.getByRole('radio', { name: /Superior/ }).check();
-    await page.getByRole('combobox', { name: 'Питание' }).selectOption({ label: 'AI · Всё включено — 12 000 сом. за ночь' });
+    await page.getByRole('combobox', { name: 'Питание' }).click();
+    await page.getByRole('listbox').getByRole('option', { name: 'AI · Всё включено — 12 000 сом. за ночь', exact: true }).click();
     await page.getByRole('button', { name: 'Больше: Дети' }).click();
     await page.getByLabel(/Трансфер/).check();
     await page.getByLabel(/Медицинская страховка/).check();
