@@ -18,6 +18,15 @@
 @import '@fontsource/golos-text/cyrillic-ext-600.css';
 @import '@fontsource/golos-text/latin-600.css';
 
+/* Скрываем системные полосы, сохраняя прокрутку страницы и вложенных областей. */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
 @layer base {
   html {
     /* Сайт тянется от 1024 до 1920 px без горизонтальной прокрутки (ТЗ 1.2): минимальной ширины у страницы нет. */
