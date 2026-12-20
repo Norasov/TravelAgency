@@ -1,3 +1,4 @@
+using TravelAgency.Application.Common;
 using System.ComponentModel.DataAnnotations;
 using TravelAgency.Application.Features.Departures;
 using TravelAgency.Domain.Enums;
@@ -30,7 +31,7 @@ public class CreateTourDto
     public string? Included { get; set; }
     public string? IncludedEn { get; set; }
     public string? IncludedTg { get; set; }
-    [MaxLength(500), Url] public string? ImageUrl { get; set; }
+    [MaxLength(500), PhotoUrl] public string? ImageUrl { get; set; }
     public bool IsActive { get; set; } = true;
     /// <summary>Место сбора: клиент получает его в письме после оплаты (ФТ-12.7).</summary>
     [MaxLength(300)] public string? MeetingPoint { get; set; }

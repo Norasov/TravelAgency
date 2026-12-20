@@ -19,7 +19,9 @@ ENV ASPNETCORE_URLS=http://+:8080 \
     TZ=UTC
 COPY --from=build /app .
 # Ключи Data Protection (токены сброса пароля) — в volume, чтобы переживали пересборку контейнера.
-RUN mkdir -p /home/app/.aspnet/DataProtection-Keys && chown -R $APP_UID /home/app/.aspnet
+# Б-1: загруженные фото — в volume /home/app/uploads.
+ENV Uploads__Path=/home/app/uploads
+RUN mkdir -p /home/app/.aspnet/DataProtection-Keys /home/app/uploads && chown -R $APP_UID /home/app/.aspnet /home/app/uploads
 EXPOSE 8080
 # Образ aspnet:10.0 запускает процесс под непривилегированным пользователем app.
 USER $APP_UID

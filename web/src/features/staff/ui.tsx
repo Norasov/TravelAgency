@@ -6,6 +6,8 @@ import { ApiError } from '@/api/client';
 import { Button } from '@/components/ui/Button';
 import { Field, FieldError, fieldShellClass } from '@/components/ui/Field';
 import { cn } from '@/lib/cn';
+import { PHOTO_ACCEPT, photoFileError } from '@/lib/photo';
+import { uploadPhoto } from '@/api/uploads';
 
 /** Общие детали панели менеджера: тёмные поверхности dark-*, таблицы на #0E2238 с разделителями #2C4259 (ТЗ 11.4). */
 
@@ -292,21 +294,55 @@ export function LangTabs({ value, onChange }: { value: TextLang; onChange: (v: T
   );
 }
 
-/** Фото по ссылке с превью: загрузки файлов в API пока нет (Б-1). Битая ссылка не показывает значок сломанной картинки. */
-export function PhotoField({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: string }) {
+/**
+ * Фото с компьютера (Б-1) или по ссылке, с превью. Файл проверяется до отправки; сервер сам уменьшает его до WebP.
+ * Битая ссылка не показывает значок сломанной картинки.
+ */
+export function PhotoField({ value, onChange, error, label }: { value: string; onChange: (v: string) => void; error?: string; label?: string }) {
   const { t } = useTranslation();
+  const input = useRef<HTMLInputElement>(null);
+  const [state, setState] = useState<{ busy: boolean; error?: string }>({ busy: false });
+  const pick = async (file?: File) => {
+    if (!file) return;
+    const bad = photoFileError(file);
+    if (bad) return setState({ busy: false, error: t(bad === 'size' ? 'staff.photo.tooBig' : 'staff.photo.badType') });
+    setState({ busy: true });
+    try {
+      onChange((await uploadPhoto(file)).url);
+      setState({ busy: false });
+    } catch (e) {
+      setState({ busy: false, error: e instanceof ApiError && !e.isNetwork ? e.message : t('staff.photo.failed') });
+    }
+  };
+  const shown = state.error ?? error;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_200px] items-start gap-4">
       <div className="flex flex-col gap-2">
-        <Field label={t('staff.tours.imageUrl')} type="url" placeholder="https://" value={value} onChange={(e) => onChange(e.target.value)} error={error} />
-        <p className="font-body text-body-sm text-dark-on-surface-variant">{t('staff.tours.noUpload')}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="button" variant="secondary" disabled={state.busy} aria-busy={state.busy || undefined} onClick={() => input.current?.click()}>
+            {state.busy ? t('staff.photo.uploading') : t('staff.photo.upload')}
+          </Button>
+          <input
+            ref={input}
+            type="file"
+            accept={PHOTO_ACCEPT}
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden
+            onChange={(e) => {
+              void pick(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+          <span className="font-body text-body-sm text-dark-on-surface-variant">{t('staff.photo.hint')}</span>
+        </div>
+        <Field label={label ?? t('staff.tours.imageUrl')} placeholder="https://" maxLength={500} value={value} onChange={(e) => onChange(e.target.value)} error={shown} />
       </div>
       <div className="aspect-[4/3] overflow-hidden rounded-field border border-dark-outline-variant bg-dark-surface-container">
-        {value && !error ? <img src={value} alt="" className="size-full object-cover" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} onLoad={(e) => (e.currentTarget.style.visibility = 'visible')} /> : null}
+        {value && !shown ? <img src={value} alt="" className="size-full object-cover" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} onLoad={(e) => (e.currentTarget.style.visibility = 'visible')} /> : null}
       </div>
     </div>
   );
 }
 
-/** Ссылка на фото: пусто или http(s)-адрес без пробелов. */
-export const isPhotoUrl = (v?: string | null) => !v || /^https?:\/\/\S+$/.test(v);
+export { isPhotoUrl } from '@/lib/photo';

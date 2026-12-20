@@ -47,6 +47,7 @@ services:
       Cors__Origins__0: ${CORS_ORIGIN:-http://localhost:5173}
     volumes:
       - dpkeys:/home/app/.aspnet/DataProtection-Keys
+      - uploads:/home/app/uploads
     depends_on:
       database:
         condition: service_healthy
@@ -67,3 +68,4 @@ services:
 volumes:
   pgdata:
   dpkeys:
+  uploads:

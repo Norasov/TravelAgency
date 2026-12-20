@@ -1,3 +1,4 @@
+using TravelAgency.Application.Common;
 using System.ComponentModel.DataAnnotations;
 using TravelAgency.Application.Features.Hotels;
 using TravelAgency.Application.Features.Tours;
@@ -15,7 +16,7 @@ public class CreateDestinationDto
     [MaxLength(4000)] public string? Description { get; set; }
     [MaxLength(4000)] public string? DescriptionTg { get; set; }
     [MaxLength(4000)] public string? DescriptionEn { get; set; }
-    [MaxLength(500), Url] public string? ImageUrl { get; set; }
+    [MaxLength(500), PhotoUrl] public string? ImageUrl { get; set; }
     [Range(0, 9000)] public int? AltitudeMeters { get; set; }
     public bool IsActive { get; set; } = true;
 }

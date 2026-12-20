@@ -484,3 +484,6 @@ $RECYCLE.BIN/
 # Project secrets
 .env
 !.env.example
+
+# Б-1: фото, загруженные при локальном запуске API
+src/TravelAgency.WebApi/uploads/

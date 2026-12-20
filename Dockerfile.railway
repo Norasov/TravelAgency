@@ -21,7 +21,9 @@ WORKDIR /app
 ENV ASPNETCORE_ENVIRONMENT=Production TZ=UTC
 COPY --from=api-build /app ./
 COPY --from=web-build /web/dist ./wwwroot
-RUN mkdir -p /home/app/.aspnet/DataProtection-Keys && chown -R $APP_UID /home/app/.aspnet
+# Б-1: загруженные фото — в volume /home/app/uploads.
+ENV Uploads__Path=/home/app/uploads
+RUN mkdir -p /home/app/.aspnet/DataProtection-Keys /home/app/uploads && chown -R $APP_UID /home/app/.aspnet /home/app/uploads
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["sh", "-c", "exec dotnet TravelAgency.WebApi.dll --urls http://0.0.0.0:${PORT:-8080}"]

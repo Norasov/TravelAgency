@@ -10,7 +10,6 @@ import { refreshPartner, updatePartnerMe, useMyTours, usePartnerBookings, usePar
 import { useHomeDestinations } from '@/api/tours';
 import { DatesField } from '@/components/DatesField';
 import { ErrorState } from '@/components/ErrorState';
-import { Photo } from '@/components/Photo';
 import { useMoney } from '@/components/Money';
 import { StatusBadge, type BookingStatus } from '@/components/StatusBadge';
 import { toast } from '@/components/Toast';
@@ -23,7 +22,7 @@ import { cn } from '@/lib/cn';
 import { formatDay, formatDecimal, parseDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 import { PasswordAction } from '@/features/account/ProfilePage';
-import { Counter, Empty, LeaveGuard, PageHead, Panel, rowHover, SaveError, SkeletonRows, table, td, TextArea, th, useReportDirty, useUrlState } from '../staff/ui';
+import { Counter, Empty, isPhotoUrl, LeaveGuard, PageHead, Panel, PhotoField, rowHover, SaveError, SkeletonRows, table, td, TextArea, th, useReportDirty, useUrlState } from '../staff/ui';
 import { ModerationBadge } from './Moderation';
 
 const STATUSES: BookingStatus[] = ['New', 'Confirmed', 'Paid', 'Completed', 'Cancelled', 'Expired'];
@@ -466,8 +465,7 @@ function ProfileForm({ me }: { me: PartnerMe }) {
             </div>
             <TextArea id="payout-details" label={t('partner.profile.payoutDetails')} rows={3} maxLength={500} value={v.payoutDetails} onChange={(payoutDetails) => set({ payoutDetails })} />
             <p className="font-body text-body-sm text-dark-on-surface-variant">{t('partner.profile.payoutHint')}</p>
-            <Photo src={v.avatarUrl} alt={v.companyName} className="size-24 rounded-full" />
-            <Field label={t('partner.profile.avatarUrl')} type="url" maxLength={500} value={v.avatarUrl} onChange={(e) => set({ avatarUrl: e.target.value })} />
+            <PhotoField label={t('partner.profile.avatarUrl')} value={v.avatarUrl} onChange={(avatarUrl) => set({ avatarUrl })} error={isPhotoUrl(v.avatarUrl.trim()) ? undefined : t('staff.tours.urlError')} />
             <TextArea id="partner-about-ru" label={t('partner.profile.aboutRu')} rows={3} maxLength={2000} value={v.aboutRu} onChange={(aboutRu) => set({ aboutRu })} />
             <TextArea id="partner-about-tg" label={t('partner.profile.aboutTg')} rows={3} maxLength={2000} value={v.aboutTg} onChange={(aboutTg) => set({ aboutTg })} />
             <TextArea id="partner-about-en" label={t('partner.profile.aboutEn')} rows={3} maxLength={2000} value={v.aboutEn} onChange={(aboutEn) => set({ aboutEn })} />

@@ -99,14 +99,14 @@ export function ShareButtons({ title, price, sharePath }: { title: string; price
   );
 }
 
-/** Галерея: крупное фото и до четырёх маленьких. Пока в API одно фото на тур (Б-2), показывается одно. */
+/** Галерея: крупное фото и до четырёх маленьких (Б-2: фото из Photos, первое — главное). */
 export function Gallery({ photos, title }: { photos: string[]; title: string }) {
   const { t } = useTranslation();
   const [active, setActive] = useState(0);
   const list = photos.length ? photos : [''];
   return (
     <section aria-label={t('tourPage.gallery')} className="flex flex-col gap-3">
-      <Photo src={list[active] || null} alt={title} eager className="h-[clamp(280px,32vw,440px)] w-full max-w-full rounded-xl" />
+      <Photo src={list[active] || null} alt={title} eager sizes="(min-width: 1280px) 60vw, 66vw" className="h-[clamp(280px,32vw,440px)] w-full max-w-full rounded-xl" />
       {list.length > 1 ? (
         <div className="grid grid-cols-5 gap-3">
           {list.slice(0, 5).map((src, i) => (
@@ -118,7 +118,7 @@ export function Gallery({ photos, title }: { photos: string[]; title: string }) 
               aria-pressed={i === active}
               className={cn('overflow-hidden rounded-field border-2', i === active ? 'border-sky-accent' : 'border-transparent opacity-80 hover:opacity-100')}
             >
-              <Photo src={src} alt="" className="h-20 w-full" />
+              <Photo src={src} alt="" sizes="200px" className="h-20 w-full" />
             </button>
           ))}
         </div>

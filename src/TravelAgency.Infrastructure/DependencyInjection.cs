@@ -1,3 +1,4 @@
+using TravelAgency.Infrastructure.Files;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -34,6 +35,10 @@ public static class DependencyInjection
         services.Configure<SmtpOptions>(configuration.GetSection(SmtpOptions.SectionName));
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddScheduledJobs(configuration);
+
+        services.Configure<UploadOptions>(configuration.GetSection(UploadOptions.SectionName));
+        services.AddSingleton<PhotoStorage>();
+        services.AddSingleton<IPhotoStorage>(sp => sp.GetRequiredService<PhotoStorage>());
 
         services.AddSingleton<ChannelEmailQueue>();
         services.AddSingleton<IEmailQueue>(sp => sp.GetRequiredService<ChannelEmailQueue>());

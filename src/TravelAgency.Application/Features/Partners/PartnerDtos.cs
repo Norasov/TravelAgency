@@ -1,3 +1,4 @@
+using TravelAgency.Application.Common;
 using System.ComponentModel.DataAnnotations;
 using TravelAgency.Application.Common.Filters;
 using TravelAgency.Domain.Enums;
@@ -33,7 +34,7 @@ public class UpdatePartnerProfileDto
     public string Phone { get; set; } = string.Empty;
     public Guid? DestinationId { get; set; }
     [MaxLength(500)] public string? PayoutDetails { get; set; }
-    [MaxLength(500), Url] public string? AvatarUrl { get; set; }
+    [MaxLength(500), PhotoUrl] public string? AvatarUrl { get; set; }
     [MaxLength(2000)] public string? AboutRu { get; set; }
     [MaxLength(2000)] public string? AboutTg { get; set; }
     [MaxLength(2000)] public string? AboutEn { get; set; }

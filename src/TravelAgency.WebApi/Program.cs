@@ -1,4 +1,6 @@
 using TravelAgency.WebApi.BackgroundServices;
+using Microsoft.Extensions.FileProviders;
+using TravelAgency.Infrastructure.Files;
 using System.Text.Json.Serialization;
 using TravelAgency.Application;
 using TravelAgency.Application.Abstractions;
@@ -36,6 +38,19 @@ app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseGenericStatusCodeResponses();
 // ФТ-14.1: после логирования и до маршрутизации — язык ответа по Accept-Language.
 app.UseRequestLocalization();
+// Б-1: загруженные фото. Имена — новые Guid, внутри только WebP, созданный сервером; раньше SPA и её заголовков.
+var photoFolder = app.Services.GetRequiredService<PhotoStorage>().Folder;
+Directory.CreateDirectory(photoFolder);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(photoFolder),
+    RequestPath = UploadOptions.RequestPath,
+    OnPrepareResponse = c =>
+    {
+        c.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+        c.Context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    }
+});
 // В Railway собранный фронтенд лежит в wwwroot и работает на том же адресе, что API.
 if (app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists)
 {
@@ -43,6 +58,7 @@ if (app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists)
     {
         if (!context.Request.Path.StartsWithSegments("/api") &&
             !context.Request.Path.StartsWithSegments("/share") &&
+            !context.Request.Path.StartsWithSegments(UploadOptions.RequestPath) &&
             !context.Request.Path.StartsWithSegments("/swagger"))
         {
             context.Response.OnStarting(() =>

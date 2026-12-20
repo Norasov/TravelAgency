@@ -16,7 +16,7 @@ import { cn } from '@/lib/cn';
 import { formatDecimal } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 import { Dialog, Empty, PageHead, SaveError, SkeletonRows, table, td, TextArea, th, useUrlState, type DialogHandle } from '@/features/staff/ui';
-import { isPhotoUrl } from '@/features/staff/ui';
+import { isPhotoUrl, PhotoField } from '@/features/staff/ui';
 import { RowButton, Segmented, StateTag, useTitle } from './ui';
 
 type Country = Schemas['CountryListItemDto'];
@@ -382,7 +382,7 @@ function DictForm({ kind, initial, onSubmit }: { kind: DictKind; initial: Values
         {kind === 'extra-services' ? text('price', t('admin.dict.price'), { inputMode: 'decimal' }) : null}
       </div>
       {kind === 'room-types' ? <p className="font-body text-body-sm text-dark-on-surface-variant">{t('admin.dict.coefficientHint')}</p> : null}
-      {kind === 'destinations' ? text('imageUrl', t('staff.tours.imageUrl'), { type: 'url', placeholder: 'https://', maxLength: 500 }) : null}
+      {kind === 'destinations' ? <PhotoField value={s('imageUrl')} onChange={(imageUrl) => setV((p) => ({ ...p, imageUrl }))} error={show('imageUrl')} /> : null}
       {kind === 'destinations' || kind === 'hotels' ? (
         <div className="grid grid-cols-2 gap-3">
           {area('description', t('admin.dict.description'))}

@@ -1,3 +1,4 @@
+using TravelAgency.Application.Common;
 using System.ComponentModel.DataAnnotations;
 using TravelAgency.Application.Common.Filters;
 using TravelAgency.Domain.Enums;
@@ -20,7 +21,7 @@ public class CreateGuesthouseDto
     [Range(typeof(decimal), "-180", "180", ParseLimitsInInvariantCulture = true)] public decimal? Longitude { get; set; }
     /// <summary>Телефон дома; клиент видит его только после оплаты брони.</summary>
     [MaxLength(30)] public string? Phone { get; set; }
-    [MaxLength(500), Url] public string? ImageUrl { get; set; }
+    [MaxLength(500), PhotoUrl] public string? ImageUrl { get; set; }
     public bool BreakfastIncluded { get; set; }
     public bool IsActive { get; set; } = true;
 }

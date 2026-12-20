@@ -1,5 +1,13 @@
 {
   "staff": {
+    "photo": {
+      "upload": "Upload photo",
+      "uploading": "Uploading…",
+      "hint": "JPEG, PNG, WebP or HEIC up to 10 MB — or paste a link below.",
+      "tooBig": "The photo is larger than 10 MB. Make it smaller and upload it again.",
+      "badType": "Only JPEG, PNG, WebP and HEIC photos are accepted.",
+      "failed": "The photo did not upload. Check your connection and try again."
+    },
     "close": "Close",
     "actions": "Actions",
     "save": "Save",
@@ -210,7 +218,6 @@
       "activeHint": "Unticked, the tour leaves the catalog; bookings stay.",
       "photo": "Photo",
       "imageUrl": "Photo link",
-      "noUpload": "The API cannot take photo uploads yet — paste a link to the picture.",
       "priceError": "Price must be above 0",
       "nightsError": "Nights must be 0–30",
       "urlError": "The link must start with https://",
