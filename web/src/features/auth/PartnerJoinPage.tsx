@@ -133,7 +133,6 @@ export function PartnerJoinPage() {
               onBlur={field.onBlur}
               country={country}
               onCountryChange={setCountry}
-              placeholder="93 000 00 00"
               error={err(errors.phone?.message)}
             />
           )}

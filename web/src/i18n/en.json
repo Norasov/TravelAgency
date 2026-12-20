@@ -126,7 +126,6 @@
     "text": "Travelling with friends, family from abroad or colleagues? We will match a 4×4, a guide and stays to your dates.",
     "name": "Name",
     "phone": "Phone or WhatsApp",
-    "phonePlaceholder": "93 000 00 00",
     "dateFrom": "Trip start (optional)",
     "dateTo": "Trip end (optional)",
     "datesInvalid": "Enter both dates, with the end on or after the start",

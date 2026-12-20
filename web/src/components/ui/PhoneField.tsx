@@ -2,7 +2,8 @@ import { useId, useMemo } from 'react';
 import { Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import PhoneInput, { getCountries, getCountryCallingCode, type Country } from 'react-phone-number-input/input';
-import type { E164Number } from 'libphonenumber-js';
+import { getExampleNumber, type E164Number } from 'libphonenumber-js';
+import examples from 'libphonenumber-js/examples.mobile.json';
 import { usePrefs } from '@/lib/prefs';
 import { FieldError, fieldShellClass, inputClass } from './Field';
 import { Select } from './Select';
@@ -20,7 +21,6 @@ interface PhoneFieldProps {
   country: Country;
   onCountryChange: (country: Country) => void;
   error?: string;
-  placeholder?: string;
   name?: string;
   onBlur?: () => void;
 }
@@ -29,7 +29,13 @@ interface PhoneFieldProps {
  * Телефон любой страны (ТЗ 6.1, ФФ-1.6): выбор страны «+992» внутри поля, по умолчанию Таджикистан.
  * Логика номеров — libphonenumber-js, как PhoneNumbers в backend.
  */
-export function PhoneField({ label, value, onChange, country, onCountryChange, error, placeholder, name, onBlur }: PhoneFieldProps) {
+export function PhoneField({ label, value, onChange, country, onCountryChange, error, name, onBlur }: PhoneFieldProps) {
+  const placeholder = useMemo(() => {
+    if (country === 'TJ') return '93 000 00 00';
+    // Код уже виден в переключателе. Не добавляем местный префикс (например, 8 для РФ).
+    const example = getExampleNumber(country, examples);
+    return example?.formatInternational().slice(1 + example.countryCallingCode.length).trim() || examples[country];
+  }, [country]);
   const { t } = useTranslation();
   const language = usePrefs((s) => s.language);
   const id = useId();

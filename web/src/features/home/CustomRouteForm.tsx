@@ -86,7 +86,6 @@ export function CustomRouteForm({ className }: { className?: string }) {
             onBlur={field.onBlur}
             country={country}
             onCountryChange={setCountry}
-            placeholder={t('customRoute.phonePlaceholder')}
             error={errors.phone?.message ? t(errors.phone.message) : undefined}
           />
         )}
