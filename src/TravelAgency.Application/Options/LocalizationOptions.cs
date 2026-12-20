@@ -24,7 +24,7 @@ public class LocalizationOptions
 
     /// <summary>Пустой массив по умолчанию: биндер дописывает элементы из конфигурации к массиву, а не заменяет его.</summary>
     public IReadOnlyList<string> EffectiveDisplayCurrencies =>
-        (DisplayCurrencies.Length > 0 ? DisplayCurrencies : ["USD", "EUR"])
+        (DisplayCurrencies.Length > 0 ? DisplayCurrencies : ["USD"])
         .Where(CurrencyPolicy.IsApproximate).Distinct().ToArray();
 
     /// <summary>Языки ответа API; первый — по умолчанию (ФТ-14.1).</summary>

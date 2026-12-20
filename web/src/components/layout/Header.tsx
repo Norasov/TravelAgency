@@ -5,7 +5,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { cn } from '@/lib/cn';
 import { useToken } from '@/lib/token';
 import { AccountMenu } from './AccountMenu';
-import { CurrencyMenu, LanguageMenu } from './PrefsMenus';
+import { LanguageMenu } from './PrefsMenus';
 
 export function Logo({ size = 28 }: { size?: number }) {
   return (
@@ -24,7 +24,7 @@ const NAV = [
 ] as const;
 
 /**
- * Липкая шапка 80 px (ТЗ 3.1, 11.3): логотип, меню из 4 пунктов, кнопки языка и валюты, «Войти» (у вошедшего — меню кабинета).
+ * Липкая шапка 80 px (ТЗ 3.1, 11.3): логотип, меню из 4 пунктов, кнопка языка, «Войти» (у вошедшего — меню кабинета).
  * До 1280 px промежутки меньше, а язык показан кодом (RU), чтобы на 1024 px всё стояло в одну строку.
  */
 export function Header() {
@@ -63,7 +63,6 @@ export function Header() {
         </div>
         <div className="flex shrink-0 items-center gap-2 xl:gap-3">
           <LanguageMenu />
-          <CurrencyMenu />
           {signedIn ? (
             <AccountMenu />
           ) : (

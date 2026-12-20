@@ -21,7 +21,7 @@ public class CreateTourDto
     /// <summary>Цена за 1 взрослого: перелёт + номер Standard, без питания.</summary>
     [Range(typeof(decimal), "0.01", "9999999999", ParseLimitsInInvariantCulture = true, ErrorMessage = "Базовая цена должна быть больше 0")]
     public decimal BasePrice { get; set; }
-    /// <summary>Валюта BasePrice: TJS по умолчанию, для зарубежного тура также USD или EUR.</summary>
+    /// <summary>Валюта BasePrice: TJS по умолчанию, для зарубежного тура также USD.</summary>
     [RegularExpression("^[A-Za-z]{3}$", ErrorMessage = "Валюта — код ISO 4217, например TJS или USD")]
     public string BasePriceCurrency { get; set; } = "TJS";
     public string? Description { get; set; }
@@ -122,7 +122,7 @@ public class TourDto
     public ModerationStatus ModerationStatus { get; set; }
     /// <summary>Цена «от» в сомони.</summary>
     public decimal? PriceFrom { get; set; }
-    /// <summary>PriceFrom в USD и EUR с пометкой «≈».</summary>
+    /// <summary>PriceFrom в USD с пометкой «≈».</summary>
     public List<Currencies.ApproxPriceDto> ApproxPrices { get; set; } = [];
     public List<DepartureListItemDto> NearestDepartures { get; set; } = [];
 }

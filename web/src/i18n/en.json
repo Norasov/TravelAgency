@@ -29,16 +29,6 @@
     "en": "English"
   },
   "currency": {
-    "label": "Price currency",
-    "TJS": "Tajik somoni",
-    "USD": "US dollar",
-    "EUR": "Euro",
-    "short": {
-      "TJS": "TJS",
-      "USD": "$ USD",
-      "EUR": "€ EUR"
-    },
-    "note": "You always pay in somoni. Other currencies are shown for reference at the National Bank rate",
     "approxHint": "Paid in somoni at the rate on the booking day"
   },
   "money": {

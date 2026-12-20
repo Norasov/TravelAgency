@@ -77,7 +77,7 @@ public class AuthController(IAuthService auth, IClientService clients) : ApiCont
         Reply(await auth.ChangePasswordAsync(dto, ct));
 
     /// <summary>
-    /// Язык писем (ru / tg / en) и валюта ориентировочных цен (TJS, USD, EUR) клиента. Карточка — из токена.
+    /// Язык писем (ru / tg / en) и валюта ориентировочных цен (TJS, USD) клиента. Карточка — из токена.
     /// Без DisplayCurrency валюта показа выбирается по языку запроса: en → USD, ru → TJS.
     /// </summary>
     [Authorize(Roles = Roles.Client)]

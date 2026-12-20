@@ -31,15 +31,14 @@ test.describe('Главная Э-1.1', () => {
     await page.screenshot({ path: path.join(shots, `home-ours-${width}.png`), fullPage: true });
   });
 
-  test('язык и валюта — две независимые кнопки', async ({ page }) => {
+  test('доллары под ценой в сомони при смене языка', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: /Валюта цен/ }).click();
-    await page.getByRole('menuitemradio', { name: /доллар США/ }).click();
+    await expect(page.getByRole('button', { name: /Валюта цен/ })).toHaveCount(0);
     await expect(page.locator('#weekend').getByText(/≈ \$/).first()).toBeVisible();
 
     await page.getByRole('button', { name: /Язык сайта/ }).click();
     await page.getByRole('menuitemradio', { name: 'English' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByRole('button', { name: /Price currency: US dollar/ })).toBeVisible();
+    await expect(page.locator('#weekend').getByText(/≈ \$/).first()).toBeVisible();
   });
 });

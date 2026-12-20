@@ -19,7 +19,7 @@ public class CurrenciesController(ICurrencyService currencies) : ApiControllerBa
     public async Task<ActionResult<GenericResponse<List<CurrencyDto>>>> GetAll(CancellationToken ct) =>
         Reply(await currencies.GetAllAsync(ct));
 
-    /// <summary>Новый курс валюты к сомони (Admin): сколько сомони за 1 USD или EUR. Старые брони не меняются.</summary>
+    /// <summary>Новый курс валюты к сомони (Admin): сколько сомони за 1 USD. Старые брони не меняются.</summary>
     [Authorize(Policy = Policies.ActiveStaffOnly, Roles = Roles.Admin)]
     [HttpPut("{code}/rate")]
     [ProducesResponseType(StatusCodes.Status200OK)]

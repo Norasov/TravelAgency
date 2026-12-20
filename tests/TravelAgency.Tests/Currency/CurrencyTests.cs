@@ -34,20 +34,19 @@ public class CurrencyTests
     {
         var prices = new ApproxPricer(Rates, preferred: null).For(1_510_227m);
 
-        Assert.Equal(["USD", "EUR"], prices.Select(p => p.Currency));
+        Assert.Equal(["USD"], prices.Select(p => p.Currency));
         Assert.Equal(138_553m, prices[0].Amount);      // 1 510 227 / 10.9 = 138 552.94
-        Assert.Equal(127_985m, prices[1].Amount);      // / 11.8 = 127 985.34
         Assert.Equal("≈ 138 553 USD", prices[0].Text);
         Assert.All(prices, p => Assert.False(p.Preferred));
     }
 
     [Fact]
-    public void Display_currency_goes_first()
+    public void Legacy_eur_preference_cannot_restore_euro()
     {
         var prices = new ApproxPricer(Rates, preferred: "EUR").For(1_000m);
 
-        Assert.Equal("EUR", prices[0].Currency);
-        Assert.True(prices[0].Preferred);
+        Assert.Equal("USD", Assert.Single(prices).Currency);
+        Assert.False(prices[0].Preferred);
     }
 
     [Fact]
@@ -55,11 +54,13 @@ public class CurrencyTests
         Assert.Empty(new ApproxPricer(Rates, "USD").For(null));
 
     [Fact]
-    public void Rub_is_not_selectable_even_if_old_configuration_mentions_it()
+    public void Archived_currencies_are_not_selectable_even_if_old_configuration_mentions_it()
     {
         Assert.False(CurrencyPolicy.IsSelectable("RUB"));
+        Assert.False(CurrencyPolicy.IsSelectable("EUR"));
+        Assert.True(CurrencyPolicy.IsSelectable("USD"));
         Assert.True(CurrencyPolicy.IsSelectable("TJS"));
-        Assert.Equal(["USD", "EUR"], new LocalizationOptions
+        Assert.Equal(["USD"], new LocalizationOptions
         {
             DisplayCurrencies = ["USD", "RUB", "EUR", "USD"]
         }.EffectiveDisplayCurrencies);

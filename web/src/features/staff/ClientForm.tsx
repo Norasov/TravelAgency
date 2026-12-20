@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { createClient, refreshStaff, updateClient, useCurrencies, type Client, type ClientInput } from '@/api/staff';
+import { createClient, refreshStaff, updateClient, type Client, type ClientInput } from '@/api/staff';
 import { toast } from '@/components/Toast';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
@@ -22,7 +22,7 @@ const fromClient = (c: Client): ClientInput => ({
   passportExpiry: c.passportExpiry ?? null,
   notes: c.notes ?? '',
   preferredLanguage: c.preferredLanguage ?? 'ru',
-  displayCurrency: c.displayCurrency ?? null,
+  displayCurrency: 'TJS',
 });
 
 /** Пустые строки уходят как null: сервер не путает «не указано» с пустым значением. */
@@ -36,7 +36,7 @@ const toBody = (v: ClientInput): ClientInput => ({
   passportNumber: v.passportNumber?.trim().toUpperCase() || null,
   passportExpiry: v.passportExpiry || null,
   notes: v.notes?.trim() || null,
-  displayCurrency: v.displayCurrency || null,
+  displayCurrency: 'TJS',
 });
 
 /**
@@ -45,7 +45,6 @@ const toBody = (v: ClientInput): ClientInput => ({
  */
 export function ClientForm({ client, onSaved, onCancel }: { client?: Client; onSaved: (c: Client) => void; onCancel?: () => void }) {
   const { t } = useTranslation();
-  const currencies = useCurrencies();
   const [initial] = useState(() => (client ? fromClient(client) : empty));
   const [v, setV] = useState<ClientInput>(initial);
   const [touched, setTouched] = useState(false);
@@ -87,14 +86,6 @@ export function ClientForm({ client, onSaved, onCancel }: { client?: Client; onS
           <option value="ru">Русский</option>
           <option value="tg">Тоҷикӣ</option>
           <option value="en">English</option>
-        </Select>
-        <Select label={t('staff.client.currency')} value={v.displayCurrency ?? ''} onChange={(e) => set({ displayCurrency: e.target.value || null })}>
-          <option value="">{t('staff.client.noCurrency')}</option>
-          {(currencies.data ?? []).map((c) => (
-            <option key={c.code} value={c.code ?? ''}>
-              {c.code} · {c.name}
-            </option>
-          ))}
         </Select>
       </div>
       <TextArea id="client-notes" label={t('staff.client.notes')} value={v.notes ?? ''} onChange={(notes) => set({ notes })} />

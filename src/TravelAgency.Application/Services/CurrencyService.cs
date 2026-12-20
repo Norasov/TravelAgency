@@ -72,17 +72,7 @@ public class CurrencyService(
             .Select(c => (c!.Code, c.RateToTjs))
             .ToList();
 
-        // Валюта показа: DisplayCurrency из профиля клиента, иначе по языку — en → USD, ru → TJS (ФТ-14.5).
-        string? preferred = null;
-        if (currentUser.ClientId is { } clientId)
-        {
-            preferred = await db.Clients.Where(c => c.Id == clientId).Select(c => c.DisplayCurrency).FirstOrDefaultAsync(ct);
-        }
-        if (!CurrencyPolicy.IsSelectable(preferred))
-        {
-            preferred = AppLanguage.IsEnglish ? "USD" : _localization.BaseCurrency;
-        }
-        return new ApproxPricer(shown, preferred);
+        return new ApproxPricer(shown, preferred: "USD");
     }
 
     public async Task WarnIfStaleAsync(string code, DateTime updatedAt, CancellationToken ct)

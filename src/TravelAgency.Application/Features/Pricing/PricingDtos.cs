@@ -31,7 +31,7 @@ public class PriceCalculationDto
     public decimal BasePriceOriginal { get; set; }
     public string BasePriceCurrency { get; set; } = "TJS";
     public decimal ExchangeRate { get; set; }
-    /// <summary>Ориентировочный итог в USD и EUR.</summary>
+    /// <summary>Ориентировочный итог в USD.</summary>
     public List<Features.Currencies.ApproxPriceDto> ApproxPrices { get; set; } = [];
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }

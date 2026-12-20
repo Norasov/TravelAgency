@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { Coins, Languages, KeyRound, Mail, Save, UserRound } from 'lucide-react';
+import { Languages, KeyRound, Mail, Save, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, PageHead, type DialogHandle } from '../staff/ui';
 import { useMe, type CurrentUser } from '@/api/auth';
@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Select } from '@/components/ui/Select';
 import { FormNotice, PasswordField, ServerErrors, PASSWORD_RULES } from '@/features/auth/parts';
-import { CURRENCIES, usePrefs, type Currency } from '@/lib/prefs';
 
 const card = 'flex flex-col gap-5 rounded-pill border border-dark-outline-variant bg-dark-surface-container-low p-6 xl:p-8';
 
@@ -48,23 +47,20 @@ function Row({ icon, label, value }: { icon: React.ReactNode; label: string; val
 
 function ProfileDetailsCard({ user }: { user: CurrentUser }) {
   const { t } = useTranslation();
-  const setCurrency = usePrefs((s) => s.setCurrency);
   const [firstName, setFirstName] = useState(user.firstName ?? '');
   const [lastName, setLastName] = useState(user.lastName ?? '');
   const [middleName, setMiddleName] = useState(user.middleName ?? '');
   const [phone, setPhone] = useState(user.phone ?? '');
   const [language, setLanguage] = useState(user.preferredLanguage === 'en' || user.preferredLanguage === 'tg' ? user.preferredLanguage : 'ru');
-  const [currency, setServerCurrency] = useState(CURRENCIES.find((code) => code === user.displayCurrency) ?? '');
 
   const save = useMutation({
     mutationFn: async () => {
       await api.put('/auth/me', {
         firstName: firstName.trim(), lastName: lastName.trim(), middleName: middleName.trim() || null,
-        phone: phone.trim(), preferredLanguage: language, displayCurrency: currency || null,
+        phone: phone.trim(), preferredLanguage: language, displayCurrency: 'TJS',
       });
     },
     onSuccess: async () => {
-      if (currency) setCurrency(currency as Currency);
       await queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
     },
   });
@@ -104,22 +100,6 @@ function ProfileDetailsCard({ user }: { user: CurrentUser }) {
           <option value="ru">Русский</option>
           <option value="tg">Тоҷикӣ</option>
           <option value="en">English</option>
-        </Select>
-        <Select
-          label={t('account.currency')}
-          icon={<Coins strokeWidth={1.75} />}
-          value={currency}
-          onChange={(e) => {
-            setServerCurrency(e.target.value);
-            save.reset();
-          }}
-        >
-          <option value="">{t('account.currencyAuto')}</option>
-          {CURRENCIES.map((c) => (
-            <option key={c} value={c}>
-              {c} · {t(`currency.${c}`)}
-            </option>
-          ))}
         </Select>
         <p className="font-body text-body-sm text-dark-on-surface-variant">{t('account.prefsHint')}</p>
       </section>

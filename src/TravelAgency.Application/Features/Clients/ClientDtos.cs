@@ -23,7 +23,7 @@ public class CreateClientDto
     [MaxLength(1000)] public string? Notes { get; set; }
     /// <summary>Язык писем: ru, tg или en. Пусто — без изменений (при создании — ru).</summary>
     [RegularExpression("^(ru|tg|en)$", ErrorMessage = "Язык — ru, tg или en")] public string? PreferredLanguage { get; set; }
-    /// <summary>Валюта ориентировочных цен: TJS, USD или EUR. Пусто — без изменений.</summary>
+    /// <summary>Валюта ориентировочных цен: TJS, USD. Пусто — без изменений.</summary>
     [RegularExpression("^[A-Z]{3}$", ErrorMessage = "Валюта — код ISO 4217, например USD")] public string? DisplayCurrency { get; set; }
 }
 
@@ -72,7 +72,7 @@ public class ClientPreferencesDto
 {
     [RegularExpression("^(ru|tg|en)$", ErrorMessage = "Язык — ru, tg или en")]
     public string? PreferredLanguage { get; set; }
-    /// <summary>TJS, USD или EUR. Пусто — по языку: en → USD, ru/tg → TJS.</summary>
+    /// <summary>TJS, USD. Основная цена всегда в сомони.</summary>
     [RegularExpression("^[A-Z]{3}$", ErrorMessage = "Валюта — код ISO 4217, например USD")]
     public string? DisplayCurrency { get; set; }
 }

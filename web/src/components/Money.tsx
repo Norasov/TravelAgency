@@ -17,19 +17,15 @@ export function useMoney() {
   };
 }
 
-const SYMBOL: Record<string, string> = { USD: '$', EUR: '€' };
-
 export function ApproxPriceTag({ prices, className }: { prices?: ApproxPrice[] | null; className?: string }) {
   const { t } = useTranslation();
-  const { currency, language } = usePrefs();
-  if (currency === 'TJS') return null;
-  const match = prices?.find((p) => p.currency === currency);
-  if (!match?.amount) return null;
+  const language = usePrefs((s) => s.language);
+  const match = prices?.find((p) => p.currency === 'USD');
+  if (match?.amount == null) return null;
   const n = formatNumber(match.amount, language);
-  const text = currency === 'USD' || language === 'en' ? `≈ ${SYMBOL[currency]}${n}` : `≈ ${n} ${SYMBOL[currency]}`;
   return (
     <span className={cn('tabular-nums', className)} title={t('currency.approxHint')}>
-      {text}
+      ≈ ${n}
       <span className="sr-only">. {t('currency.approxHint')}</span>
     </span>
   );

@@ -18,6 +18,7 @@ public sealed class ApproxPricer(IReadOnlyList<(string Code, decimal Rate)> curr
             return [];
         }
         return currencies
+            .Where(c => CurrencyPolicy.IsApproximate(c.Code))
             .Select(c =>
             {
                 var value = Math.Round(amount / c.Rate, 0, MidpointRounding.AwayFromZero);

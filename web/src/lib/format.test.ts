@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatDay, formatSomoni } from './format';
-import { normalizeStoredPrefs, usePrefs } from './prefs';
+import { normalizeStoredPrefs } from './prefs';
 
 describe('деньги и даты (ТЗ 6.1)', () => {
   it('сумма в сомони по языку', () => {
@@ -17,23 +17,8 @@ describe('деньги и даты (ТЗ 6.1)', () => {
   });
 });
 
-describe('язык и валюта — независимые настройки', () => {
-  it('валюта следует за языком, пока её не выбрали вручную', () => {
-    usePrefs.setState({ language: 'ru', currency: 'TJS', currencyManual: false });
-    usePrefs.getState().setLanguage('en');
-    expect(usePrefs.getState().currency).toBe('USD');
-    usePrefs.getState().setLanguage('tg');
-    expect(usePrefs.getState().currency).toBe('TJS');
-
-    usePrefs.getState().setCurrency('EUR');
-    usePrefs.getState().setLanguage('en');
-    expect(usePrefs.getState().currency).toBe('EUR');
-  });
-
-  it('старую сохранённую настройку RUB убирает без потери языка', () => {
-    expect(normalizeStoredPrefs({ language: 'ru', currency: 'RUB', currencyManual: true }))
-      .toEqual({ language: 'ru', currency: 'TJS', currencyManual: false });
-    expect(normalizeStoredPrefs({ language: 'en', currency: 'RUB', currencyManual: true }))
-      .toEqual({ language: 'en', currency: 'USD', currencyManual: false });
+describe('перенос старых настроек', () => {
+  it.each(['EUR', 'RUB', 'TJS', 'USD'])('сохраняет язык без настройки %s', (currency) => {
+    expect(normalizeStoredPrefs({ language: 'tg', currency, currencyManual: true })).toEqual({ language: 'tg' });
   });
 });

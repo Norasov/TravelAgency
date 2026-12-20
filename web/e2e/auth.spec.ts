@@ -165,7 +165,7 @@ test.describe('Пароль Э-1.11', () => {
   });
 });
 
-test('Профиль Э-2.5: ФИО, телефон, язык писем и валюта уходят на сервер', async ({ page }, info) => {
+test('Профиль Э-2.5: ФИО, телефон, язык писем уходят на сервер', async ({ page }, info) => {
   await signIn(page, DEMO.client);
   // Ответ на сохранение подменяется: тест не меняет демо-клиента в базе разработчика.
   let body: Record<string, unknown> = {};
@@ -181,13 +181,10 @@ test('Профиль Э-2.5: ФИО, телефон, язык писем и ва
   await page.getByLabel('Телефон', { exact: true }).fill('+992 90 123 4567');
   await page.getByLabel('Язык писем').click();
   await page.getByRole('listbox').locator('[data-value="en"]').click();
-  await page.getByLabel('Валюта в кабинете и письмах').click();
-  await page.getByRole('listbox').locator('[data-value="EUR"]').click();
   await page.getByRole('button', { name: 'Сохранить' }).click();
   await expect(page.getByRole('status')).toHaveText('Сохранено');
-  expect(body).toMatchObject({ firstName: 'Новое имя', phone: '+992 90 123 4567', preferredLanguage: 'en', displayCurrency: 'EUR' });
-  // Валюта сайта тоже переключилась — цены в шапке и карточках в евро.
-  await expect(page.getByRole('button', { name: /Валюта цен: евро/ })).toBeVisible();
+  expect(body).toMatchObject({ firstName: 'Новое имя', phone: '+992 90 123 4567', preferredLanguage: 'en', displayCurrency: 'TJS' });
+  await expect(page.getByLabel('Валюта в кабинете и письмах')).toHaveCount(0);
   await page.screenshot({ path: shot('profile', info.project.name), fullPage: true });
 });
 
