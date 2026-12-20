@@ -226,3 +226,21 @@ test('Профиль Э-2.5: смена пароля требует текущи
   await expect(page.getByText('Пароль изменён')).toBeVisible();
   expect(body).toEqual({ currentPassword: 'old-password', newPassword: 'new-password1' });
 });
+
+test('Короткая подпись TJ и загрузка страницы входа на сохранённом языке', async ({ page }) => {
+  await page.setViewportSize({ width: 1152, height: 800 });
+  await page.goto('/login');
+  const header = page.locator('header').first();
+  await header.getByText('RU', { exact: true }).click();
+  await page.getByRole('menuitemradio', { name: /Тоҷикӣ/ }).click();
+  await expect(header.getByText('TJ', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'tg');
+  await expect(page.locator('input[type="password"]')).toBeVisible();
+  await header.getByText('TJ', { exact: true }).click();
+  await page.getByRole('menuitemradio', { name: /English/ }).click();
+  await expect(header.getByText('EN', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('input[type="password"]')).toBeVisible();
+});

@@ -136,7 +136,7 @@ const cabinet = (name: 'AccountLayout' | 'StaffLayout' | 'PartnerLayout' | 'Admi
 });
 
 /** Карта экранов из раздела 4 ТЗ. Экраны следующих этапов пока показывают «Раздел появится». */
-export const router = createBrowserRouter([
+export const createAppRouter = () => createBrowserRouter([
   {
     element: <PublicLayout />,
     children: [
