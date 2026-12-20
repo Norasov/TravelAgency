@@ -148,7 +148,7 @@ public class PartnerService(
                 Id = p.Id,
                 CompanyName = p.CompanyName,
                 Type = p.Type,
-                DestinationName = p.Destination == null ? null : en && p.Destination.NameEn != null ? p.Destination.NameEn : p.Destination.Name,
+                DestinationName = p.Destination == null ? null : tg && p.Destination.NameTg != null ? p.Destination.NameTg : en && p.Destination.NameEn != null ? p.Destination.NameEn : p.Destination.Name,
                 AvatarUrl = p.AvatarUrl,
                 AboutRu = p.AboutRu,
                 AboutTg = p.AboutTg,
@@ -160,14 +160,14 @@ public class PartnerService(
             {
                 Id = t.Id, Title = tg && t.TitleTg != null ? t.TitleTg : en && t.TitleEn != null ? t.TitleEn : t.Title,
                 ImageUrl = t.ImageUrl,
-                DestinationName = en && t.Destination!.NameEn != null ? t.Destination.NameEn : t.Destination!.Name
+                DestinationName = tg && t.Destination!.NameTg != null ? t.Destination.NameTg : en && t.Destination!.NameEn != null ? t.Destination.NameEn : t.Destination!.Name
             }).ToListAsync(ct);
         partner.Guesthouses = await db.Guesthouses.AsNoTracking().Where(GuesthouseRules.PubliclyVisible).Where(g => g.PartnerId == id)
             .OrderBy(g => g.Name).Select(g => new PublicPartnerObjectDto
             {
                 Id = g.Id, Title = tg && g.NameTg != null ? g.NameTg : en && g.NameEn != null ? g.NameEn : g.Name,
                 ImageUrl = g.ImageUrl,
-                DestinationName = en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name
+                DestinationName = tg && g.Destination!.NameTg != null ? g.Destination.NameTg : en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name
             }).ToListAsync(ct);
         return GenericResponse<PublicPartnerDto>.Ok(partner);
     }

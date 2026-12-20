@@ -6244,6 +6244,7 @@ export interface components {
         CreateCountryDto: {
             name: string;
             nameEn?: string | null;
+            nameTg?: string | null;
             visaRequired?: boolean;
         };
         CreateDepartureDto: {
@@ -6259,8 +6260,10 @@ export interface components {
             countryId: string;
             name: string;
             nameEn?: string | null;
+            nameTg?: string | null;
             description?: string | null;
             descriptionEn?: string | null;
+            descriptionTg?: string | null;
             /** Format: uri */
             imageUrl?: string | null;
             /** Format: int32 */
@@ -6318,11 +6321,13 @@ export interface components {
             destinationId: string;
             name: string;
             nameEn?: string | null;
+            nameTg?: string | null;
             /** Format: int32 */
             stars?: number;
             address?: string | null;
             description?: string | null;
             descriptionEn?: string | null;
+            descriptionTg?: string | null;
             isActive?: boolean;
         };
         CreateMealPlanDto: {
@@ -7891,6 +7896,7 @@ export interface components {
         UpdateCountryDto: {
             name: string;
             nameEn?: string | null;
+            nameTg?: string | null;
             visaRequired?: boolean;
         };
         UpdateDepartureDto: {
@@ -7904,8 +7910,10 @@ export interface components {
             countryId: string;
             name: string;
             nameEn?: string | null;
+            nameTg?: string | null;
             description?: string | null;
             descriptionEn?: string | null;
+            descriptionTg?: string | null;
             /** Format: uri */
             imageUrl?: string | null;
             /** Format: int32 */
@@ -7946,11 +7954,13 @@ export interface components {
             destinationId: string;
             name: string;
             nameEn?: string | null;
+            nameTg?: string | null;
             /** Format: int32 */
             stars?: number;
             address?: string | null;
             description?: string | null;
             descriptionEn?: string | null;
+            descriptionTg?: string | null;
             isActive?: boolean;
         };
         UpdateMealPlanDto: {

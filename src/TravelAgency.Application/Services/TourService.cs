@@ -43,7 +43,8 @@ public class TourService(
                 (t.TitleEn != null && t.TitleEn.ToLower().Contains(search)) ||
                 (t.TitleTg != null && t.TitleTg.ToLower().Contains(search)) ||
                 t.Destination!.Name.ToLower().Contains(search) ||
-                (t.Destination.NameEn != null && t.Destination.NameEn.ToLower().Contains(search)));
+                (t.Destination.NameEn != null && t.Destination.NameEn.ToLower().Contains(search)) ||
+                (t.Destination.NameTg != null && t.Destination.NameTg.ToLower().Contains(search)));
         var total = await query.CountAsync(ct);
         var items = (await query.OrderBy(t => t.Title).ThenBy(t => t.Id).Page(filter)
             .Select(TourProjections.ToListItem(clock.Today, _home, AppLanguage.IsEnglish, AppLanguage.IsTajik))
@@ -63,7 +64,7 @@ public class TourService(
                 Id = t.Id,
                 Title = tg && t.TitleTg != null ? t.TitleTg : en && t.TitleEn != null ? t.TitleEn : t.Title,
                 PartnerName = t.Partner!.CompanyName,
-                DestinationName = en && t.Destination!.NameEn != null ? t.Destination.NameEn : t.Destination!.Name,
+                DestinationName = tg && t.Destination!.NameTg != null ? t.Destination.NameTg : en && t.Destination!.NameEn != null ? t.Destination.NameEn : t.Destination!.Name,
                 CreatedAt = t.CreatedAt
             }).ToListAsync(ct);
         return PagedResponse<PendingModerationItemDto>.Create(items, total, filter);

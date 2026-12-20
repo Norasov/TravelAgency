@@ -56,7 +56,7 @@ public class GuesthouseService(
                 Id = g.Id,
                 Title = tg && g.NameTg != null ? g.NameTg : en && g.NameEn != null ? g.NameEn : g.Name,
                 PartnerName = g.Partner!.CompanyName,
-                DestinationName = en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name,
+                DestinationName = tg && g.Destination!.NameTg != null ? g.Destination.NameTg : en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name,
                 CreatedAt = g.CreatedAt
             }).ToListAsync(ct);
         return PagedResponse<PendingModerationItemDto>.Create(items, total, filter);
@@ -117,7 +117,7 @@ public class GuesthouseService(
                 AltitudeMeters = g.AltitudeMeters ?? g.Destination!.AltitudeMeters,
                 Name = tg && g.NameTg != null ? g.NameTg : en && g.NameEn != null ? g.NameEn : g.Name,
                 DestinationId = g.DestinationId,
-                DestinationName = en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name,
+                DestinationName = tg && g.Destination!.NameTg != null ? g.Destination.NameTg : en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name,
                 ImageUrl = g.ImageUrl,
                 BreakfastIncluded = g.BreakfastIncluded,
                 PriceFrom = g.Rooms.AsQueryable().Where(fits).Min(r => (decimal?)r.PricePerNight),
@@ -156,7 +156,7 @@ public class GuesthouseService(
                     PartnerId = g.PartnerId,
                     PartnerName = g.Partner!.CompanyName,
                     DestinationId = g.DestinationId,
-                    DestinationName = en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name,
+                    DestinationName = tg && g.Destination!.NameTg != null ? g.Destination.NameTg : en && g.Destination!.NameEn != null ? g.Destination.NameEn : g.Destination!.Name,
                     // ФТ-14.2: при en — английский текст, если перевод есть; *En — исходные поля для правки хозяином.
                     Name = tg && g.NameTg != null ? g.NameTg : en && g.NameEn != null ? g.NameEn : g.Name,
                     NameEn = g.NameEn,

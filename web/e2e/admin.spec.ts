@@ -190,6 +190,24 @@ test('администратор задаёт высоту направлени�
   expect(sent.body).toMatchObject({ altitudeMeters: 2500 });
 });
 
+test('Б-13: справочник показывает и сохраняет таджикское название и описание', async ({ page }) => {
+  // Таджикская версия записи подменяется: в демо-базе переводов справочников нет.
+  await page.route(/\/api\/v1\/destinations\/[0-9a-f-]{36}$/, async (route) => {
+    if (route.request().method() !== 'GET' || route.request().headers()['accept-language'] !== 'tg') return route.fallback();
+    const json = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...json, data: { ...json.data, name: 'Искандаркӯл' } } });
+  });
+  await page.goto('/admin/dictionaries');
+  await page.getByRole('button', { name: 'Изменить: Искандеркуль' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Изменить: Искандеркуль' });
+  await expect(dialog.getByLabel('Название по-таджикски')).toHaveValue('Искандаркӯл');
+  await dialog.getByLabel('Описание по-таджикски').fill('Кӯли кӯҳӣ');
+  const sent = await capture(page, 'PUT', /\/api\/v1\/destinations\/.+/);
+  await dialog.getByRole('button', { name: 'Сохранить' }).click();
+  await expect(dialog).toBeHidden();
+  expect(sent.body).toMatchObject({ name: 'Искандеркуль', nameTg: 'Искандаркӯл', descriptionTg: 'Кӯли кӯҳӣ' });
+});
+
 test('валюты: устаревший курс подсвечен, новый курс с подсказкой пересчёта', async ({ page }, info) => {
   await page.goto('/admin/currencies');
   await expect(page.getByRole('alert')).toContainText('Курсы не обновлялись больше 48 часов');

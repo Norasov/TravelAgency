@@ -20,7 +20,7 @@ public class DestinationService(IAppDbContext db, IMapper mapper, IAppCache cach
     {
         var items = await cache.GetOrCreateAsync(CacheKeys.Destinations, token => db.Destinations.AsNoTracking()
             .OrderBy(d => d.Country!.Name).ThenBy(d => d.Name)
-            .ProjectTo<DestinationListItemDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish })
+            .ProjectTo<DestinationListItemDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish, tg = Common.AppLanguage.IsTajik })
             .ToListAsync(token), ct);
         return GenericResponse<List<DestinationListItemDto>>.Ok(items);
     }
@@ -30,7 +30,7 @@ public class DestinationService(IAppDbContext db, IMapper mapper, IAppCache cach
     {
         var dto = await db.Destinations.AsNoTracking()
             .Where(d => d.Id == id)
-            .ProjectTo<DestinationDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish })
+            .ProjectTo<DestinationDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish, tg = Common.AppLanguage.IsTajik })
             .FirstOrDefaultAsync(ct);
         if (dto is null)
         {
@@ -40,7 +40,7 @@ public class DestinationService(IAppDbContext db, IMapper mapper, IAppCache cach
         dto.Hotels = await db.Hotels.AsNoTracking()
             .Where(h => h.DestinationId == id && h.IsActive)
             .OrderByDescending(h => h.Stars).ThenBy(h => h.Name)
-            .ProjectTo<HotelListItemDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish })
+            .ProjectTo<HotelListItemDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish, tg = Common.AppLanguage.IsTajik })
             .ToListAsync(ct);
 
         var pricer = await currencies.GetPricerAsync(ct);

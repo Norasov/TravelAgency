@@ -6,6 +6,7 @@ public class CreateCountryDto
 {
     [Required(ErrorMessage = "Укажите название страны"), MaxLength(100)]
     public string Name { get; set; } = string.Empty;
+    [MaxLength(100)] public string? NameTg { get; set; }
     [MaxLength(100)] public string? NameEn { get; set; }
     public bool VisaRequired { get; set; }
 }

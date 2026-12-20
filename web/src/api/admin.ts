@@ -112,7 +112,7 @@ export function useDict<T>(kind: DictKind) {
   return useQuery({ queryKey: ['admin', 'dict', kind], queryFn: () => getData<T[]>(`/${kind}`) });
 }
 /** Одна запись на нужном языке: справочники отдают Name по Accept-Language, отдельного поля EN в ответе нет. */
-export const getDictItem = async <T>(kind: DictKind, id: string, lang: 'ru' | 'en') =>
+export const getDictItem = async <T>(kind: DictKind, id: string, lang: 'ru' | 'en' | 'tg') =>
   (await api.get<Envelope<T>>(`/${kind}/${id}`, { headers: { 'Accept-Language': lang } })).data.data as T;
 export async function saveDict(kind: DictKind, id: string | undefined, body: unknown) {
   const { data } = id ? await api.put<Envelope<unknown>>(`/${kind}/${id}`, body) : await api.post<Envelope<unknown>>(`/${kind}`, body);

@@ -16,7 +16,7 @@ public class CountryService(IAppDbContext db, IMapper mapper, IAppCache cache, I
     {
         var items = await cache.GetOrCreateAsync(CacheKeys.Countries, token => db.Countries.AsNoTracking()
             .OrderBy(c => c.Name)
-            .ProjectTo<CountryListItemDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish })
+            .ProjectTo<CountryListItemDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish, tg = Common.AppLanguage.IsTajik })
             .ToListAsync(token), ct);
         return GenericResponse<List<CountryListItemDto>>.Ok(items);
     }
@@ -25,7 +25,7 @@ public class CountryService(IAppDbContext db, IMapper mapper, IAppCache cache, I
     {
         var dto = await db.Countries.AsNoTracking()
             .Where(c => c.Id == id)
-            .ProjectTo<CountryDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish })
+            .ProjectTo<CountryDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish, tg = Common.AppLanguage.IsTajik })
             .FirstOrDefaultAsync(ct);
         return dto is null ? GenericResponse<CountryDto>.NotFound("Страна не найдена") : GenericResponse<CountryDto>.Ok(dto);
     }

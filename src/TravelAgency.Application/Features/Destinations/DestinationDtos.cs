@@ -10,8 +10,10 @@ public class CreateDestinationDto
     [Required(ErrorMessage = "Укажите название направления"), MaxLength(100)]
     public string Name { get; set; } = string.Empty;
     /// <summary>Английская версия (ФТ-14.2).</summary>
+    [MaxLength(100)] public string? NameTg { get; set; }
     [MaxLength(100)] public string? NameEn { get; set; }
     [MaxLength(4000)] public string? Description { get; set; }
+    [MaxLength(4000)] public string? DescriptionTg { get; set; }
     [MaxLength(4000)] public string? DescriptionEn { get; set; }
     [MaxLength(500), Url] public string? ImageUrl { get; set; }
     [Range(0, 9000)] public int? AltitudeMeters { get; set; }

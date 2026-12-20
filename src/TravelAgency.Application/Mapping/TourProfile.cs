@@ -26,11 +26,11 @@ public class TourProfile : Profile
             .ForMember(d => d.Description, o => o.MapFrom(s => tg && s.DescriptionTg != null ? s.DescriptionTg : en && s.DescriptionEn != null ? s.DescriptionEn : s.Description))
             .ForMember(d => d.Included, o => o.MapFrom(s => tg && s.IncludedTg != null ? s.IncludedTg : en && s.IncludedEn != null ? s.IncludedEn : s.Included))
             .ForMember(d => d.DestinationName, o => o.MapFrom(s =>
-                en && s.Destination!.NameEn != null ? s.Destination.NameEn : s.Destination!.Name))
+                tg && s.Destination!.NameTg != null ? s.Destination.NameTg : en && s.Destination!.NameEn != null ? s.Destination.NameEn : s.Destination!.Name))
             .ForMember(d => d.CountryName, o => o.MapFrom(s =>
-                en && s.Destination!.Country!.NameEn != null ? s.Destination.Country.NameEn : s.Destination!.Country!.Name))
+                tg && s.Destination!.Country!.NameTg != null ? s.Destination.Country.NameTg : en && s.Destination!.Country!.NameEn != null ? s.Destination.Country.NameEn : s.Destination!.Country!.Name))
             .ForMember(d => d.HotelName, o => o.MapFrom(s =>
-                s.Hotel == null ? null : en && s.Hotel.NameEn != null ? s.Hotel.NameEn : s.Hotel.Name))
+                s.Hotel == null ? null : tg && s.Hotel.NameTg != null ? s.Hotel.NameTg : en && s.Hotel.NameEn != null ? s.Hotel.NameEn : s.Hotel.Name))
             .ForMember(d => d.HotelStars, o => o.MapFrom(s => s.Hotel != null ? (int?)s.Hotel.Stars : null))
             .ForMember(d => d.PartnerName, o => o.MapFrom(s => s.Partner != null ? s.Partner.CompanyName : null))
             .ForMember(d => d.IsDomestic, o => o.MapFrom(s => s.Destination!.Country!.Name == home))

@@ -36,15 +36,15 @@ const MEAL_CODES = ['RO', 'BB', 'HB', 'FB', 'AI'] as const;
 /** Значения формы: строки и флаги; в тело запроса переводятся при сохранении. */
 type Values = Record<string, string | boolean>;
 
-/** Полная запись для правки: русская и английская версии. Английская, совпавшая с русской, — значит, перевода нет. */
+/** Полная запись для правки: русская, английская и таджикская версии. Перевод, совпавший с русским, — значит, перевода нет. */
 async function loadValues(kind: DictKind, row: Row): Promise<Values> {
   if (kind === 'meal-plans' || kind === 'room-types' || kind === 'extra-services') {
     return Object.fromEntries(Object.entries(row).map(([k, v]) => [k, typeof v === 'boolean' ? v : String(v ?? '')]));
   }
-  const [ru, en] = await Promise.all([getDictItem<Record<string, unknown>>(kind, row.id!, 'ru'), getDictItem<Record<string, unknown>>(kind, row.id!, 'en')]);
-  const own = (k: string) => (en[k] && en[k] !== ru[k] ? String(en[k]) : '');
+  const [ru, en, tg] = await Promise.all((['ru', 'en', 'tg'] as const).map((lang) => getDictItem<Record<string, unknown>>(kind, row.id!, lang)));
+  const own = (tr: Record<string, unknown>, k: string) => (tr[k] && tr[k] !== ru[k] ? String(tr[k]) : '');
   const values: Values = Object.fromEntries(Object.entries(ru).map(([k, v]) => [k, typeof v === 'boolean' ? v : typeof v === 'object' ? '' : String(v ?? '')]));
-  return { ...values, nameEn: own('name'), descriptionEn: own('description'), tours: String((ru.tours as unknown[] | undefined)?.length ?? 0) };
+  return { ...values, nameEn: own(en, 'name'), descriptionEn: own(en, 'description'), nameTg: own(tg, 'name'), descriptionTg: own(tg, 'description'), tours: String((ru.tours as unknown[] | undefined)?.length ?? 0) };
 }
 
 /** Тело запроса по виду справочника (Create*Dto). */
@@ -54,11 +54,11 @@ function toBody(kind: DictKind, v: Values) {
   const num = (k: string) => Number(s(k).replace(',', '.'));
   switch (kind) {
     case 'countries':
-      return { name: s('name'), nameEn: opt('nameEn'), visaRequired: Boolean(v.visaRequired) };
+      return { name: s('name'), nameEn: opt('nameEn'), nameTg: opt('nameTg'), visaRequired: Boolean(v.visaRequired) };
     case 'destinations':
-      return { countryId: s('countryId'), name: s('name'), nameEn: opt('nameEn'), description: opt('description'), descriptionEn: opt('descriptionEn'), imageUrl: opt('imageUrl'), altitudeMeters: s('altitudeMeters') ? num('altitudeMeters') : null, isActive: Boolean(v.isActive) };
+      return { countryId: s('countryId'), name: s('name'), nameEn: opt('nameEn'), nameTg: opt('nameTg'), description: opt('description'), descriptionEn: opt('descriptionEn'), descriptionTg: opt('descriptionTg'), imageUrl: opt('imageUrl'), altitudeMeters: s('altitudeMeters') ? num('altitudeMeters') : null, isActive: Boolean(v.isActive) };
     case 'hotels':
-      return { destinationId: s('destinationId'), name: s('name'), nameEn: opt('nameEn'), stars: num('stars'), address: opt('address'), description: opt('description'), descriptionEn: opt('descriptionEn'), isActive: Boolean(v.isActive) };
+      return { destinationId: s('destinationId'), name: s('name'), nameEn: opt('nameEn'), nameTg: opt('nameTg'), stars: num('stars'), address: opt('address'), description: opt('description'), descriptionEn: opt('descriptionEn'), descriptionTg: opt('descriptionTg'), isActive: Boolean(v.isActive) };
     case 'meal-plans':
       return { code: s('code'), name: s('name'), pricePerNight: num('pricePerNight') };
     case 'room-types':
@@ -69,9 +69,9 @@ function toBody(kind: DictKind, v: Values) {
 }
 
 const EMPTY: Record<DictKind, Values> = {
-  countries: { name: '', nameEn: '', visaRequired: false },
-  destinations: { countryId: '', name: '', nameEn: '', description: '', descriptionEn: '', imageUrl: '', altitudeMeters: '', isActive: true },
-  hotels: { destinationId: '', name: '', nameEn: '', stars: '3', address: '', description: '', descriptionEn: '', isActive: true },
+  countries: { name: '', nameEn: '', nameTg: '', visaRequired: false },
+  destinations: { countryId: '', name: '', nameEn: '', nameTg: '', description: '', descriptionEn: '', descriptionTg: '', imageUrl: '', altitudeMeters: '', isActive: true },
+  hotels: { destinationId: '', name: '', nameEn: '', nameTg: '', stars: '3', address: '', description: '', descriptionEn: '', descriptionTg: '', isActive: true },
   'meal-plans': { code: 'BB', name: '', pricePerNight: '0' },
   'room-types': { name: '', priceCoefficient: '1' },
   'extra-services': { name: '', priceType: 'PerPerson', price: '', isActive: true },
@@ -354,6 +354,7 @@ function DictForm({ kind, initial, onSubmit }: { kind: DictKind; initial: Values
         ) : null}
         {text('name', t('admin.dict.name'), { maxLength: kind === 'hotels' ? 150 : kind === 'meal-plans' || kind === 'room-types' ? 50 : 100, autoFocus: true })}
         {kind === 'countries' || kind === 'destinations' || kind === 'hotels' ? text('nameEn', t('admin.dict.nameEn'), { maxLength: 150, lang: 'en' }) : null}
+        {kind === 'countries' || kind === 'destinations' || kind === 'hotels' ? text('nameTg', t('admin.dict.nameTg'), { maxLength: kind === 'hotels' ? 150 : 100, lang: 'tg' }) : null}
         {kind === 'destinations' ? pick('countryId', t('admin.dict.country'), countries.data) : null}
         {kind === 'destinations' ? text('altitudeMeters', t('map.altitude'), { type: 'number', min: 0, max: 9000, step: 1, inputMode: 'numeric' }) : null}
         {kind === 'hotels' ? pick('destinationId', t('admin.dict.destination'), destinations.data) : null}
@@ -386,6 +387,7 @@ function DictForm({ kind, initial, onSubmit }: { kind: DictKind; initial: Values
         <div className="grid grid-cols-2 gap-3">
           {area('description', t('admin.dict.description'))}
           {area('descriptionEn', t('admin.dict.descriptionEn'), 'en')}
+          {area('descriptionTg', t('admin.dict.descriptionTg'), 'tg')}
         </div>
       ) : null}
       {kind === 'countries' ? flag('visaRequired', t('admin.dict.visaRequired')) : null}

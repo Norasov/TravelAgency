@@ -16,7 +16,7 @@ public class HotelService(IAppDbContext db, IMapper mapper, IAppCache cache, ILo
     {
         var items = await cache.GetOrCreateAsync(CacheKeys.Hotels, token => db.Hotels.AsNoTracking()
             .OrderBy(h => h.Destination!.Name).ThenBy(h => h.Name)
-            .ProjectTo<HotelListItemDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish })
+            .ProjectTo<HotelListItemDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish, tg = Common.AppLanguage.IsTajik })
             .ToListAsync(token), ct);
         return GenericResponse<List<HotelListItemDto>>.Ok(items);
     }
@@ -25,7 +25,7 @@ public class HotelService(IAppDbContext db, IMapper mapper, IAppCache cache, ILo
     {
         var dto = await db.Hotels.AsNoTracking()
             .Where(h => h.Id == id)
-            .ProjectTo<HotelDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish })
+            .ProjectTo<HotelDto>(mapper.ConfigurationProvider, new { en = Common.AppLanguage.IsEnglish, tg = Common.AppLanguage.IsTajik })
             .FirstOrDefaultAsync(ct);
         return dto is null ? GenericResponse<HotelDto>.NotFound("Отель не найден") : GenericResponse<HotelDto>.Ok(dto);
     }
