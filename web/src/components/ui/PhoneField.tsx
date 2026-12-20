@@ -54,6 +54,7 @@ export function PhoneField({ label, value, onChange, country, onCountryChange, e
           <span className="flex items-center gap-1.5">
             <Select
               compact
+              shellClassName="h-6! gap-1! rounded-sm! border-0! bg-transparent! px-0!"
               label={t('customRoute.country')}
               className="shrink-0"
               popupMinWidth={260}
