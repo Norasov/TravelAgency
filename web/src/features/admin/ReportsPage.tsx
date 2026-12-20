@@ -49,6 +49,8 @@ export function ReportsPage() {
   const monthName = (yy: number, mm: number, first: boolean) =>
     new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'ru-RU', first || mm === 1 ? { month: 'short', year: 'numeric' } : { month: 'short' }).format(new Date(yy, mm - 1, 1)).replace(/\s?г\.$/, '');
   const months = domestic.data?.months ?? [];
+  const sums = months.map(x => (x.domesticRevenue ?? 0) + (x.abroadRevenue ?? 0));
+  const sum = sums.reduce((a,b)=>a+b,0);
   const labels = months.map((x, i) => monthName(x.year!, x.month!, i === 0));
   const s = sales.data;
 
@@ -106,7 +108,19 @@ export function ReportsPage() {
           <Empty>{t('admin.reports.noData')}</Empty>
         ) : (
           <>
-            <LineChart label={t('admin.reports.byMonth')} labels={labels} series={[{ name: t('admin.reports.revenue'), values: months.map((x) => (x.domesticRevenue ?? 0) + (x.abroadRevenue ?? 0)) }]} format={money.short} short={short} />
+
+            <section className="lake-switch grid gap-4">
+              <h3>{t('admin.reports.revenue')}</h3>
+              <strong className="font-headline text-headline-lg">{money.long(sum)}</strong>
+              {sums.length > 0 && <p>{t('lake.avg')} · {money.short(sum / sums.length)}</p>}
+              <div className="flex flex-wrap gap-6">
+                {sums.map((amount,i) => <div key={i} className="grid gap-1">
+                  <span>{labels[i]}</span>
+                  <strong>{money.short(amount)}</strong>
+                  {amount > 0 && amount === Math.max(...sums) && <small className="text-sky-accent">{t('lake.peak')}</small>}
+                </div>)}
+              </div>
+            </section>
             <NumbersTable
               caption={t('admin.reports.byMonth')}
               head={[t('admin.reports.month'), t('admin.reports.revenue'), t('admin.reports.tourists')]}

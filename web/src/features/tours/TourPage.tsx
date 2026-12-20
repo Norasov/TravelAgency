@@ -1,3 +1,6 @@
+import { Itinerary } from './Itinerary';
+import { listingImage } from '@/lib/listingImage';
+import { Favorite } from '@/components/Favorite';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, Check, ChevronRight, Copy, Hotel, Languages, MapPin, Moon, Send, Star, UserRound, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -285,11 +288,12 @@ export function TourPage() {
                 ))}
               </ul>
             </div>
+            <Favorite type="tours" id={data.id!} title={data.title ?? ''} />
             <ShareButtons title={data.title ?? ''} price={data.priceFrom != null ? t('money.from', { price: money.long(data.priceFrom) }) : ''} sharePath={`/share/tours/${data.id}`} />
           </div>
 
           <div className="relative">
-            <Gallery photos={data.imageUrl ? [data.imageUrl] : []} title={data.title ?? ''} />
+            <Gallery photos={[listingImage(data.imageUrl, data.title ?? '', 'tours')].filter((url): url is string => Boolean(url))} title={data.title ?? ''} />
             {altitude ? (
               <span className="absolute left-4 top-4 rounded-full bg-ice-blue px-3 py-1 font-headline text-label-md text-on-ice-blue tabular-nums">
                 {t('profile.meters', { value: new Intl.NumberFormat(language === 'en' ? 'en-US' : 'ru-RU').format(altitude) })}
@@ -307,7 +311,7 @@ export function TourPage() {
                 <h2 id="about-title" className="font-headline text-headline-md uppercase">
                   {t('tourPage.about')}
                 </h2>
-                <p className="max-w-prose whitespace-pre-line break-words font-body text-body-lg text-sky-light">{data.description}</p>
+                <Itinerary key={data.id} text={data.description} />
               </section>
             ) : null}
 

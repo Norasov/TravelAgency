@@ -18,6 +18,7 @@ test('только TJS и USD даже со старой настройкой EU
 test('профиль клиента не предлагает выбор валюты', async ({ page }) => {
   await signIn(page, DEMO.client);
   await page.goto('/account/profile');
+  await page.getByRole('button', {name:'Редактировать'}).click();
   await expect(page.getByLabel('Язык писем')).toBeVisible();
   await expect(page.getByLabel('Валюта в кабинете и письмах')).toHaveCount(0);
 });

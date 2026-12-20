@@ -20,6 +20,7 @@ export function Footer() {
           </div>
         </div>
         <div className="flex items-center gap-6">
+          <a className={linkClass} href="/lake/credits.txt" target="_blank" rel="noreferrer">{t('lake.photos')}</a>
           <Link to="/terms" className={linkClass}>
             <span className="font-body text-body-md">{t('footer.cancellation')}</span>
           </Link>

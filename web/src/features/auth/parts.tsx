@@ -21,38 +21,13 @@ export const passwordSchema = z
 
 export const emailSchema = z.string().trim().min(1, 'auth.err.emailRequired').email('auth.err.emailInvalid');
 
-/**
- * Первый экран входа и регистрации: слева — зачем это нужно, справа — форма на стеклянной панели.
- * Полоса lapis, как первый экран главной.
- */
-export function AuthShell({ title, lead, aside, children, wide }: { title: string; lead?: string; aside?: ReactNode; children: ReactNode; wide?: boolean }) {
+export function AuthShell({ title, lead, children, wide }: { title: string; lead?: string; children: ReactNode; wide?: boolean }) {
   return (
-    <section className="bg-lapis py-14 text-on-lapis xl:py-20">
-      <div className={cn(container, 'grid grid-cols-12 items-start gap-8 xl:gap-12')}>
-        <div className={cn('flex min-w-0 flex-col gap-5', wide ? 'col-span-5 xl:col-span-4' : 'col-span-5 xl:col-span-6')}>
-          <h1 className="font-headline text-headline-lg uppercase [overflow-wrap:anywhere] [hyphens:auto]">{title}</h1>
-          {lead ? <p className="max-w-prose font-body text-body-lg text-sky-light">{lead}</p> : null}
-          {aside}
-        </div>
-        <div className={cn('min-w-0', wide ? 'col-span-7 xl:col-span-8' : 'col-span-7 xl:col-span-6')}>
-          <div className="rounded-pill border border-white/20 bg-white/10 p-6 backdrop-blur-xs xl:p-8">{children}</div>
-        </div>
-      </div>
+    <section className={cn('lake-panel', wide && 'lake-wide')}>
+      <h1>{title}</h1>
+      {lead && <p>{lead}</p>}
+      {children}
     </section>
-  );
-}
-
-/** Список «что даёт аккаунт» слева от формы. */
-export function Benefits({ items }: { items: string[] }) {
-  return (
-    <ul className="flex flex-col gap-3">
-      {items.map((text) => (
-        <li key={text} className="flex items-start gap-3 font-body text-body-md text-ice-blue">
-          <Check className="mt-0.5 size-5 shrink-0 text-sky-accent" strokeWidth={2} aria-hidden />
-          <span className="text-on-lapis">{text}</span>
-        </li>
-      ))}
-    </ul>
   );
 }
 

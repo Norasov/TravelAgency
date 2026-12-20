@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { BedDouble, CalendarDays, ChevronRight, Map } from 'lucide-react';
+import { BedDouble, CalendarDays, Map } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { tabOf, useMyBookings, type BookingTab, type MyBooking } from '@/api/bookings';
@@ -37,7 +37,10 @@ export function MyBookingsPage() {
   const list = groups[tab];
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-headline text-headline-md uppercase">{t('layout.bookings')}</h1>
+      <div className="lake-bookings-banner">
+        <h1>{t('layout.bookings')}</h1>
+        <Link className="font-label text-sky-light underline underline-offset-4" to="/favorites">{t('lake.saved')}</Link>
+      </div>
       <div role="tablist" aria-label={t('myBookings.tabs')} className="flex gap-2">
         {TABS.map((key) => (
           <button
@@ -123,7 +126,6 @@ function BookingCard({ booking: b }: { booking: MyBooking }) {
           {money.short(debt)}
         </dd>
       </dl>
-      <ChevronRight className="size-6 shrink-0 text-dark-on-surface-variant" aria-hidden />
     </>
   );
   const cls =

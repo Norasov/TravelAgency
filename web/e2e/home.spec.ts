@@ -8,13 +8,13 @@ test.describe('Главная Э-1.1', () => {
 
   test('блоки идут в порядке эталона и данные приходят из API', async ({ page }, info) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('От Душанбе до крыши мира');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Откройте Таджикистан');
 
     const order = await page.locator('main h2').allInnerTexts();
     expect(order.map((s) => s.toLowerCase())).toEqual([
-      'профиль высот памирского тракта',
       'на выходные из душанбе',
       'ночёвка у памирской семьи',
+      'профиль высот памирского тракта',
       'бронь за три шага',
       'свой маршрут по памиру',
     ]);

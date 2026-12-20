@@ -1,0 +1,485 @@
+/* Stitch — Blue Lake */
+:root {
+  --deep: #041b32;
+  --lagoon: #27d9df;
+}
+.lake-site,
+.lake-auth {
+  background: var(--deep);
+  color: #f5fbff;
+}
+.lake-header {
+  background: rgba(8, 39, 72, 0.92);
+  backdrop-filter: blur(18px);
+  border-color: #ffffff12;
+}
+.lake-header > div {
+  height: 68px;
+  max-width: 1500px;
+}
+.lake-header a[href='/login'] {
+  background: transparent;
+  border: 1px solid #75e5f3;
+  color: white;
+}
+.lake-site main > section:is(.bg-lake, .bg-lapis, .bg-glacier-slate),
+.lake-site main > div.bg-lake {
+  background: var(--deep);
+}
+.lake-site main h2,
+.lake-site main h1,
+.lake-site main h3 {
+  text-transform: none;
+}
+.lake-site main h2 {
+  letter-spacing: -0.035em;
+}
+.lake-hero {
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: clamp(48px, 5vw, 92px) 24px 88px;
+  min-height: clamp(450px, 35vw, 650px);
+  overflow: hidden;
+}
+.lake-hero > img,
+.lake-hero:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.lake-hero:before {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(#031b3560, #03193120 55%, #03193255 78%, var(--deep));
+}
+.lake-hero h1,
+.lake-panel h1,
+.pamir-stop strong {
+  font:
+    normal clamp(56px, 5.5vw, 96px)/1.1 Georgia,
+    'Times New Roman',
+    serif;
+  letter-spacing: -0.035em;
+  text-shadow: 0 3px 24px #00152f99;
+}
+.lake-hero p {
+  font-size: clamp(19px, 1.64vw, 28px);
+  margin: 10px 0 clamp(68px, 7vw, 116px);
+  text-shadow: 0 1px 9px #001733;
+}
+.lake-hero > div {
+  width: min(890px, 96%);
+}
+.lake-hero form {
+  background: #052543ce;
+  border: 1px solid #a1edffad;
+  backdrop-filter: blur(14px);
+  border-radius: 32px;
+  padding: 7px 9px;
+}
+.lake-hero button[type='submit'],
+.lake-panel button[type='submit'] {
+  background: var(--lagoon);
+  color: #03233a;
+  border-radius: 22px;
+}
+#guesthouses {
+  background: #08243c;
+}
+#weekend {
+  padding-top: 18px;
+}
+#weekend > div,
+#guesthouses > div {
+  max-width: 1500px;
+}
+.lake-tile {
+  isolation: isolate;
+  min-height: 350px;
+  justify-content: flex-end;
+  background: #0e3451;
+  color: white;
+  border: 1px solid #ffffff14;
+  border-radius: 20px;
+}
+.lake-tile > div > .tile-art {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  z-index: -2;
+}
+.tile-art > img,
+.tile-art > div {
+  transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.tile-art:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #02182630, transparent 22%, #0116298a 52%, #02172bf5);
+  pointer-events: none;
+}
+.lake-tile :is(h3, p, .text-light-on-surface, .text-lake, .text-light-primary, .text-light-on-surface-variant) {
+  color: white;
+  text-shadow: 0 1px 4px #001425;
+}
+.lake-tile footer {
+  margin: 0;
+  border: none;
+  padding-top: 5px;
+}
+.lake-tile .tile-art > span {
+  background: #041b32d9;
+  color: white;
+}
+.lake-tile .tile-art > span.right-3 {
+  right: auto;
+  left: 12px;
+  top: 54px;
+}
+.lake-tile .tile-art > span.right-3:first-of-type {
+  top: 12px;
+}
+.lake-tile:hover .tile-art > img {
+  transform: scale(1.055);
+}
+.lake-tile:hover {
+  box-shadow: 0 14px 36px #0004;
+}
+.lake-panel {
+  width: min(490px, 88vw);
+  border: 1px solid #b9e8ff35;
+  background: linear-gradient(125deg, #082c49d6, #071f37b8);
+  box-shadow: 0 22px 82px #00122245;
+  backdrop-filter: blur(18px);
+  border-radius: 28px;
+  padding: 32px;
+  display: grid;
+  gap: 16px;
+}
+.lake-panel.lake-wide {
+  width: min(710px, 86vw);
+}
+.lake-panel h1 {
+  font-size: 44px;
+}
+.lake-panel > p {
+  color: #d2e8fa;
+  margin-bottom: 6px;
+}
+.lake-auth {
+  isolation: isolate;
+  min-height: 100vh;
+}
+.lake-auth main {
+  display: grid;
+  align-items: center;
+  min-height: calc(100vh - 68px);
+  padding: 36px 7vw;
+}
+.lake-auth .lake-header {
+  background: linear-gradient(#041b3299, transparent);
+  border: none;
+  backdrop-filter: none;
+}
+.lake-scene,
+.lake-scene > * {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lake-scene {
+  z-index: -1;
+  background: #041b32;
+}
+.lake-scene div {
+  background: url(/lake/1.webp) center/cover;
+}
+.lake-scene span {
+  background:
+    radial-gradient(ellipse 28% 9% at 65% 42%, #e3f7ff33, transparent),
+    radial-gradient(ellipse 38% 7% at 42% 47%, #def4ff33, transparent);
+}
+.lake-scene:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #021629bb, transparent 88%), linear-gradient(transparent 70%, #02182e66);
+}
+.lake-pause {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  color: white;
+  padding: 12px;
+  border: 1px solid #fff4;
+  background: #06223dc9;
+  border-radius: 50%;
+  z-index: 4;
+}
+.lake-scene[data-paused='true'] * {
+  animation-play-state: paused;
+}
+.lake-panel label:focus-within {
+  border-color: var(--lagoon);
+}
+.lake-panel label {
+  transition:
+    background 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+.lake-panel label:focus-within .text-label-sm {
+  color: #74f4fb;
+}
+.pamir {
+  max-width: 1330px;
+  margin: auto;
+  padding: 36px;
+}
+.pamir-stop {
+  height: 310px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #102c54;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  padding: 36px;
+  gap: 8px;
+}
+.pamir-stop strong {
+  font-size: 50px;
+}
+.pamir button {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 14px;
+  border-radius: 15px;
+  font-size: 18px;
+}
+.pamir button[aria-pressed='true'] {
+  color: #49edf3;
+  background: #16446188;
+}
+.pamir button:hover {
+  background: #ffffff10;
+}
+@keyframes drift {
+  from {
+    transform: translateX(-12%);
+  }
+  to {
+    transform: translateX(10%);
+  }
+}
+@keyframes breathe {
+  to {
+    transform: scale(1.06);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes beat {
+  40% {
+    transform: scale(1.24);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lake-scene div {
+    animation: breathe 28s ease-in-out infinite alternate;
+  }
+  .lake-scene span {
+    animation: drift 24s ease-in-out infinite alternate;
+  }
+  .lake-panel,
+  .lake-tile,
+  .pamir-stop > div,
+  .lake-switch {
+    animation: appear 0.38s cubic-bezier(0.17, 0.72, 0.26, 1) both;
+  }
+  .lake-tile:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .lake-tile:nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .lake-hero > img {
+    animation: breathe 4.5s ease-out reverse;
+  }
+  button[aria-pressed='true'] .lucide-heart,
+  .lake-panel .lucide-check {
+    animation: beat 0.32s ease-out;
+  }
+  button:not(:disabled):active {
+    scale: 0.98;
+  }
+  button[type='submit'] {
+    transition:
+      filter 0.2s,
+      translate 0.2s;
+  }
+  button[type='submit']:hover:not(:disabled) {
+    filter: brightness(1.08);
+    translate: 0 -1px;
+  }
+  @supports (animation-timeline: view()) {
+    #custom-route > div,
+    .pamir-stop {
+      animation: appear linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 42%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lake-pause {
+    display: none;
+  }
+}
+
+.lake-tile > .favorite {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+
+.pamir-stop img,
+.pamir-stop:after {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+}
+.pamir-stop:after {
+  content: '';
+  z-index: -1;
+  background: linear-gradient(20deg, #01142bf5, transparent 68%);
+}
+.pamir-stop img {
+  animation: appear 0.45s ease-out;
+}
+.lake-auth .lake-header nav,
+.lake-auth .lake-header a[href='/login'],
+.lake-auth .lake-header a[href='/favorites'] {
+  display: none;
+}
+.lake-header button[aria-haspopup] {
+  background: transparent;
+  border-color: transparent;
+}
+.lake-site main .lucide-chevron-down,
+.lake-auth .lucide-chevron-down,
+.lake-panel .lucide-log-in,
+.lake-site main .lucide-arrow-right {
+  display: none;
+}
+.lake-hero form .mb-1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+.lake-hero form input::placeholder {
+  color: #fff;
+}
+.lake-hero form svg {
+  color: var(--lagoon);
+}
+.lake-hero form button,
+.lake-hero form label {
+  height: 50px;
+}
+.lake-hero form button[type='submit'] {
+  border-radius: 18px;
+}
+.lake-hero form [class*='text-white/60'] {
+  color: white;
+}
+#guesthouses > div {
+  max-width: 1500px;
+}
+#weekend-title,
+#stays-title {
+  font-family: 'Golos Text', sans-serif;
+  font-weight: 700;
+  font-size: clamp(30px, 2.8vw, 42px);
+}
+#weekend a[href='/weekend'],
+#guesthouses a[href='/stays'] {
+  background: none;
+  color: var(--lagoon);
+  padding: 0;
+}
+#weekend-title + p,
+#stays-title + p {
+  display: none;
+}
+.lake-tile .favorite {
+  isolation: isolate;
+}
+.lake-tile footer span.font-headline {
+  font-family: 'Golos Text', sans-serif;
+  font-weight: 700;
+}
+.lake-site article header h3 {
+  font-weight: 700;
+}
+.lake-site [aria-busy='true'] .skeleton {
+  opacity: 0.3;
+}
+.lake-tile .tile-art > span {
+  pointer-events: none;
+}
+
+.lake-bookings-banner {
+  padding: 36px;
+  border-radius: 24px;
+  background:
+    linear-gradient(90deg, #03152ce6, transparent),
+    url('/lake/1.webp') center 45% / cover;
+}
+.lake-bookings-banner h1 {
+  font:
+    44px Georgia,
+    serif;
+  margin-bottom: 12px;
+}
+.lake-auth .lake-wide:has(input[name='firstName']) {
+  width: min(570px, 90vw);
+}
+.lake-auth .lake-wide:has(input[name='firstName']) h1 {
+  font-size: 38px;
+}
+.lake-auth input {
+  min-width: 0;
+}
+.lake-auth .lake-wide:has(input[name='firstName']) label:has(input[type='tel']) {
+  gap: 5px;
+  padding-inline: 10px;
+}
+.lake-auth .lake-wide:has(input[name='firstName']) label:has(input[type='tel']) input {
+  font-size: 14px;
+}

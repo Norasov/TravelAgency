@@ -10,6 +10,7 @@ import {
   BusFront,
   ChartColumn,
   CalendarCheck,
+  Heart,
   Home,
   LayoutDashboard,
   Map,
@@ -77,21 +78,21 @@ function CabinetShell({ title, items, roles, toasts }: { title: string; items: M
     <div className="flex min-h-screen flex-col bg-dark-background text-dark-on-background">
       <SessionWarning />
       <Header />
-      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-6 py-8 xl:gap-8 xl:px-12">
-        <nav aria-label={title} className="w-56 shrink-0 xl:w-60">
-          <p className="mb-3 px-3 font-label text-label-sm uppercase tracking-wider text-dark-on-surface-variant">{title}</p>
-          <ul className="flex flex-col gap-1">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-6 py-8 xl:gap-8 xl:px-12">
+        <nav aria-label={title} className="shrink-0 border-b border-white/10 pb-3">
+          <p className="sr-only mb-3 px-3 font-label text-label-sm uppercase tracking-wider text-dark-on-surface-variant">{title}</p>
+          <ul className="flex flex-wrap gap-1">
             {visible.map((item, i) => (
               <li key={item.to}>
                 {item.section && item.section !== visible[i - 1]?.section ? (
-                  <p className="mb-2 mt-5 px-3 font-label text-label-sm uppercase tracking-wider text-dark-on-surface-variant">{item.section}</p>
+                  <p className="sr-only mb-2 mt-5 px-3 font-label text-label-sm uppercase tracking-wider text-dark-on-surface-variant">{item.section}</p>
                 ) : null}
                 <NavLink
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
                     cn(
-                      'flex min-h-[44px] items-center gap-3 rounded-field px-3 font-label text-label-lg',
+                      'flex min-h-[44px] items-center gap-2 rounded-field px-3 font-label text-label-md',
                       'transition-colors duration-state-change ease-state-change [&_svg]:size-5',
                       isActive
                         ? 'bg-dark-surface-container-high text-dark-on-surface [&_svg]:text-sky-accent'
@@ -125,6 +126,7 @@ export function AccountLayout() {
       title={t('layout.account')}
       items={[
         { to: '/account/bookings', label: t('layout.bookings'), icon: <CalendarCheck strokeWidth={1.75} /> },
+        { to: '/favorites', label: t('lake.saved'), icon: <Heart /> },
         { to: '/account/profile', label: t('layout.profile'), icon: <UserRound strokeWidth={1.75} /> },
       ]}
     />

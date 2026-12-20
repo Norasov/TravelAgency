@@ -40,7 +40,7 @@
       "tourists": "Add traveller details later, before full payment"
     },
     "login": {
-      "title": "Sign in",
+      "title": "Welcome back!",
       "lead": "Sign in to see your bookings and make new ones.",
       "leadBooking": "Sign in and we will take you back to the booking with your dates, room and travellers.",
       "locked": "Too many failed attempts. Sign-in reopens in 15 minutes — or set a new password now.",
@@ -56,7 +56,7 @@
       "toPartner": "Become a partner"
     },
     "register": {
-      "title": "Register",
+      "title": "Great journeys start here",
       "lead": "An account lets you book tours and guesthouses and follow your payments.",
       "terms": "By registering you accept the",
       "termsLink": "booking and cancellation terms",

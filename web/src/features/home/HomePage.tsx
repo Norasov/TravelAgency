@@ -13,24 +13,11 @@ const rise = (step: number) => ({ style: { '--rise-step': step } as React.CSSPro
 function Hero() {
   const { t } = useTranslation();
   return (
-    <section className="relative overflow-hidden bg-lapis text-on-lapis">
-      {/* Ссылка Stitch на фото закрылась входом в Google; своё фото первого экрана — public/hero.webp (решение 159). */}
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-10 px-6 xl:px-12 py-16">
-        <div className="flex min-w-0 max-w-5xl flex-col gap-5">
-          <h1 {...rise(0)} className="rise-in text-balance font-headline text-display-lg uppercase tracking-tight text-on-lapis">
-            {t('hero.title')}
-          </h1>
-          <p {...rise(1)} className="rise-in max-w-prose text-pretty font-body text-body-lg text-ice-blue">
-            {t('hero.subtitle')}
-          </p>
-        </div>
-        <div className="rise-in" {...rise(2)}>
-          <SearchPill />
-        </div>
-        <div className="rise-in" {...rise(3)}>
-          <AltitudeProfile />
-        </div>
-      </div>
+    <section className="lake-hero">
+      <img src="/lake/1.webp" alt="" fetchPriority="high" />
+      <h1 {...rise(0)} className="rise-in">{t('hero.title')} <em>{t('lake.country')}</em></h1>
+      <p {...rise(1)} className="rise-in">{t('hero.subtitle')}</p>
+      <div className="rise-in" {...rise(2)}><SearchPill /></div>
     </section>
   );
 }
@@ -96,6 +83,7 @@ export function HomePage() {
       <Hero />
       <WeekendBand />
       <StaysBand />
+      <AltitudeProfile />
       <StepsBand />
       <CustomRouteBand />
     </>

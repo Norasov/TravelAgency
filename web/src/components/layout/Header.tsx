@@ -1,4 +1,4 @@
-import { Mountain } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router';
 import { ButtonLink } from '@/components/ui/Button';
@@ -10,7 +10,7 @@ import { LanguageMenu } from './PrefsMenus';
 export function Logo({ size = 28 }: { size?: number }) {
   return (
     <>
-      <Mountain className="shrink-0 text-sky-accent" style={{ width: size, height: size }} strokeWidth={2} aria-hidden />
+      <svg width={size*1.6} height={size} viewBox="0 0 48 30" fill="#24d7dd" aria-hidden><path d="M0 28 15 12l5 5L30 3l18 25h-7L30 12 15 28h-5l7-8-2-2-9 10Z" /></svg>
       <span className="whitespace-nowrap font-headline text-title-lg tracking-tight text-on-lapis xl:text-headline-sm">TravelAgency</span>
     </>
   );
@@ -31,7 +31,7 @@ export function Header() {
   const { t } = useTranslation();
   const signedIn = useToken((s) => Boolean(s.token));
   return (
-    <header className="sticky top-0 z-30 border-b border-white/15 bg-lapis text-on-lapis">
+    <header className="lake-header sticky top-0 z-30 border-b border-white/15 bg-lapis text-on-lapis">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-field focus:bg-sky-accent focus:px-4 focus:py-2 focus:text-on-sky-accent"
@@ -62,6 +62,7 @@ export function Header() {
           </nav>
         </div>
         <div className="flex shrink-0 items-center gap-2 xl:gap-3">
+          <Link className="grid size-10 place-items-center rounded-full hover:bg-white/10" aria-label={t('lake.saved')} title={t('lake.saved')} to="/favorites"><Heart size={20}/></Link>
           <LanguageMenu />
           {signedIn ? (
             <AccountMenu />

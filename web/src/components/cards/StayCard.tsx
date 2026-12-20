@@ -1,3 +1,5 @@
+import { Favorite } from '@/components/Favorite';
+import { listingImage } from '@/lib/listingImage';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Photo } from '@/components/Photo';
@@ -20,16 +22,16 @@ export interface StayCardProps {
 
 const AVATAR_COLORS = ['bg-lake text-on-lake', 'bg-lapis text-on-lapis', 'bg-glacier-slate text-on-glacier-slate'];
 
-/** Светлая карточка гостевого дома (11.3): фото 176 px, аватар и имя хозяина, цена за ночь. */
 export function StayCard({ id, name, meta, imageUrl, hostName, hostAvatarUrl, pricePerNight, approxPrices, note, href }: StayCardProps) {
   const { t } = useTranslation();
   const money = useMoney();
   const initial = hostName?.trim().charAt(0).toUpperCase();
   const colour = AVATAR_COLORS[(hostName?.length ?? 0) % AVATAR_COLORS.length];
   return (
-    <article data-surface="light" className="group relative flex h-full flex-col justify-between overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-shadow duration-state-change ease-state-change hover:shadow-md">
+    <article className="lake-tile group relative flex h-full flex-col justify-between overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-shadow duration-state-change ease-state-change hover:shadow-md">
+      <Favorite type="stays" id={id} title={name} />
       <div>
-        <Photo src={imageUrl} alt={name} className="h-44 w-full" />
+        <div className="tile-art"><Photo src={listingImage(imageUrl,name,'stays')} alt={name} className="h-full w-full" /></div>
         <header className="p-4 pb-2">
           <h3 className="break-words font-title text-title-md text-light-on-surface">
             <Link to={href ?? `/stays/${id}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none group-has-[:focus-visible]:underline">

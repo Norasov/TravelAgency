@@ -47,6 +47,7 @@ function Row({ icon, label, value }: { icon: React.ReactNode; label: string; val
 
 function ProfileDetailsCard({ user }: { user: CurrentUser }) {
   const { t } = useTranslation();
+  const [editing,setEditing] = useState(false);
   const [firstName, setFirstName] = useState(user.firstName ?? '');
   const [lastName, setLastName] = useState(user.lastName ?? '');
   const [middleName, setMiddleName] = useState(user.middleName ?? '');
@@ -65,6 +66,20 @@ function ProfileDetailsCard({ user }: { user: CurrentUser }) {
     },
   });
 
+  if (!editing) return (
+    <section className="lake-switch rounded-pill bg-dark-surface-container-low p-8">
+      <div className="mb-8 flex items-center gap-5">
+        <span className="grid size-16 place-items-center rounded-full bg-teal-deep font-title text-title-lg">{user.fullName.split(' ').slice(0,2).map(x=>x[0]).join('')}</span>
+        <h2 className="mr-auto font-title text-headline-md">{user.fullName}</h2>
+        <Button variant="secondary" onClick={()=>setEditing(true)}>{t('lake.edit')}</Button>
+      </div>
+      <dl className="grid grid-cols-3 gap-6">
+        <Row icon={<UserRound/>} label={t('account.phone')} value={user.phone || '—'} />
+        <Row icon={<Mail/>} label={t('auth.email')} value={user.email} />
+        <Row icon={<Languages/>} label={t('account.letters')} value={t(`language.${language}`)} />
+      </dl>
+    </section>
+  );
   return (
     <form
       className="grid grid-cols-2 items-start gap-6"
@@ -109,6 +124,15 @@ function ProfileDetailsCard({ user }: { user: CurrentUser }) {
         <Button type="submit" icon={<Save strokeWidth={2} />} disabled={save.isPending} className="self-start">
           {t('account.save')}
         </Button>
+        <Button type="button" className="self-start" variant="secondary" disabled={save.isPending} onClick={()=>{
+          setFirstName(user.firstName ?? '');
+          setLastName(user.lastName ?? '');
+          setMiddleName(user.middleName ?? '');
+          setPhone(user.phone ?? '');
+          setLanguage(user.preferredLanguage || 'ru');
+          setEditing(false);
+          save.reset();
+        }}>{t('lake.back')}</Button>
       </div>
     </form>
   );

@@ -15,7 +15,7 @@ import { PhoneField } from '@/components/ui/PhoneField';
 import { Select } from '@/components/ui/Select';
 import { cn } from '@/lib/cn';
 import { useToken } from '@/lib/token';
-import { AuthShell, Benefits, PasswordField, ServerErrors, emailSchema, passwordSchema, useErrorText } from './parts';
+import { AuthShell, PasswordField, ServerErrors, emailSchema, passwordSchema, useErrorText } from './parts';
 
 const TYPE_ICONS: Record<PartnerType, typeof Compass> = { Guide: Compass, TourOperator: Building2, GuesthouseOwner: BedDouble };
 
@@ -87,7 +87,6 @@ export function PartnerJoinPage() {
       wide
       title={t('auth.partner.title')}
       lead={t('auth.partner.lead')}
-      aside={<Benefits items={[t('auth.partner.benefitCatalog'), t('auth.partner.benefitBookings'), t('auth.partner.benefitPayouts')]} />}
     >
       <form noValidate onSubmit={handleSubmit((v) => send.mutate(v))} className="grid grid-cols-2 gap-4">
         <fieldset className="col-span-2">

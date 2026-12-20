@@ -1,3 +1,5 @@
+import { Favorite } from '@/components/Favorite';
+import { listingImage } from '@/lib/listingImage';
 import { UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -26,16 +28,16 @@ export interface TourCardProps {
   compact?: boolean;
 }
 
-/** Светлая карточка тура на цветной полосе (11.3): радиус 16, фото 224 px, бейдж высоты, цена Unbounded цвета lake. */
 export function TourCard({ id, title, meta, imageUrl, altitude, priceFrom, approxPrices, seatsLeft, guideName, badge, href, compact }: TourCardProps) {
   const { t } = useTranslation();
   const language = usePrefs((s) => s.language);
   const money = useMoney();
   return (
-    <article data-surface="light" className="group relative flex h-full flex-col justify-between overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface shadow-md transition-shadow duration-state-change ease-state-change hover:shadow-lg">
+    <article className="lake-tile group relative flex h-full flex-col justify-between overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface shadow-md transition-shadow duration-state-change ease-state-change hover:shadow-lg">
+      <Favorite type="tours" id={id} title={title} />
       <div>
-        <div className={cn('relative', compact ? 'h-44' : 'h-56')}>
-          <Photo src={imageUrl} alt={title} className="h-full w-full" />
+        <div className={cn('tile-art', compact ? 'h-44' : 'h-56')}>
+          <Photo src={listingImage(imageUrl,title,'tours')} alt={title} className="h-full w-full" />
           {altitude ? (
             <span className="absolute left-3 top-3 inline-flex items-center rounded-full bg-ice-blue px-3 py-1 text-on-ice-blue">
               <span className="font-headline text-label-sm tabular-nums">

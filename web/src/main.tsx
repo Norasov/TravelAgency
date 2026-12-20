@@ -8,6 +8,7 @@ import { usePrefs } from '@/lib/prefs';
 import { initI18n } from '@/i18n';
 import { UpdateBanner } from '@/components/SiteNotices';
 import './index.css';
+import './lake.css';
 
 // Смена языка перезапрашивает данные с новым Accept-Language (ТЗ 6.1).
 usePrefs.subscribe((s, prev) => {

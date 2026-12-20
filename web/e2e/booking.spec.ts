@@ -45,17 +45,19 @@ test.describe('Бронь тура Э-2.1', () => {
 
     // Шаг 2 — проверки до отправки: пустые поля и состав по возрасту.
     await expect(page.getByRole('heading', { name: 'Кто едет' })).toBeVisible();
-    await page.getByRole('button', { name: 'Дальше: проверка' }).click();
+    await page.getByRole('button', { name: 'Следующий турист' }).click();
     await expect(page.getByText('Впишите фамилию').first()).toBeVisible();
     await page.getByRole('button', { name: 'Я тоже еду' }).click();
     const t1 = page.getByRole('group', { name: /Турист 1/ });
     await expect(t1.getByLabel('Фамилия')).toHaveValue('Рахимов');
     await expect(t1.getByLabel('Имя')).toHaveValue('Фаррух');
     await t1.getByLabel('Дата рождения').fill('1988-04-12');
+    await page.getByRole('button', { name: /^2( !)?$/, exact:true }).click();
     const t2 = page.getByRole('group', { name: /Турист 2/ });
     await t2.getByLabel('Фамилия').fill('Рахимова');
     await t2.getByLabel('Имя').fill('Зарина');
     await t2.getByLabel('Дата рождения').fill('1990-09-03');
+    await page.getByRole('button', { name: /^3( !)?$/, exact:true }).click();
     const t3 = page.getByRole('group', { name: /Турист 3/ });
     await t3.getByLabel('Фамилия').fill('Рахимов');
     await t3.getByLabel('Имя').fill('Карим');
@@ -119,6 +121,7 @@ test.describe('Бронь тура Э-2.1', () => {
     await page.addInitScript(() => localStorage.removeItem('ta.draft.tour'));
     await page.goto(`${BOOK_URL}&step=2`);
     const fill = async (n: number, last: string, birth: string) => {
+      await page.getByRole('button', { name: String(n), exact: true }).click();
       const g = page.getByRole('group', { name: new RegExp(`Турист ${n}`) });
       await g.getByLabel('Фамилия').fill(last);
       await g.getByLabel('Имя').fill('Тест');

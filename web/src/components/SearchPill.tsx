@@ -87,7 +87,7 @@ export function SearchPill({ className }: { className?: string }) {
               type="search"
               value={where}
               onChange={(e) => setWhere(e.target.value)}
-              placeholder={t('search.wherePlaceholder')}
+              placeholder={t('search.where')}
               className="w-full min-w-0 border-0 bg-transparent p-0 font-body text-body-md font-medium text-on-lapis outline-none placeholder:text-white/60 [&::-webkit-search-cancel-button]:hidden"
             />
           </SegmentLabel>
@@ -98,7 +98,7 @@ export function SearchPill({ className }: { className?: string }) {
             <button type="button" className={cn(segment, 'col-span-3 focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_#38C6D9,0_0_16px_rgba(56,198,217,0.35)]')}>
               <SegmentLabel icon={<CalendarDays strokeWidth={1.75} />} label={t('search.when')}>
                 <span className={cn('truncate font-body text-body-md font-medium', datesText ? 'text-on-lapis' : 'text-white/60')}>
-                  {datesText || t('search.whenPlaceholder')}
+                  {datesText || t('search.when')}
                 </span>
               </SegmentLabel>
             </button>

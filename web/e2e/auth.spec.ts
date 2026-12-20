@@ -72,6 +72,12 @@ test.describe('Регистрация Э-1.9 и Э-1.10', () => {
   test('клиент: подсказки пароля, ошибки сервера и возврат к брони', async ({ page }, info) => {
     const returnTo = '/tours/40000000-0000-0000-0000-000000000001';
     await page.goto(`/register?returnTo=${encodeURIComponent(returnTo)}`);
+    await page.getByLabel('Фамилия').fill('Рахимов');
+    await page.getByLabel('Имя', { exact: true }).fill('Фаррух');
+    await page.getByLabel('Дата рождения').fill('1990-05-14');
+    await page.getByLabel('Телефон', { exact: true }).fill('931234567');
+    await page.getByLabel('Email').fill('farrukh@example.com');
+    await page.getByRole('button', {name:'Продолжить'}).click();
     const password = page.getByLabel('Пароль', { exact: true });
     await password.fill('abc');
     const hints = page.getByRole('list').filter({ hasText: 'Не короче 8 символов' });
@@ -80,11 +86,6 @@ test.describe('Регистрация Э-1.9 и Э-1.10', () => {
     await expect(hints).toContainText('Не короче 8 символоввыполнено');
     await expect(hints).toContainText('Есть цифравыполнено');
 
-    await page.getByLabel('Фамилия').fill('Рахимов');
-    await page.getByLabel('Имя', { exact: true }).fill('Фаррух');
-    await page.getByLabel('Дата рождения').fill('1990-05-14');
-    await page.getByLabel('Телефон', { exact: true }).fill('931234567');
-    await page.getByLabel('Email').fill('farrukh@example.com');
     await page.screenshot({ path: shot('register', info.project.name), fullPage: true });
 
     // Новые пользователи не создаются в базе разработчика: ответы сервера подменяются.
@@ -177,6 +178,7 @@ test('Профиль Э-2.5: ФИО, телефон, язык писем ухо�
   const { user } = await loginResult(page.request, DEMO.client);
   await page.goto('/account/profile');
   await expect(page.getByText(user.fullName, { exact: true })).toBeVisible();
+  await page.getByRole('button',{name:'Редактировать'}).click();
   await page.getByLabel('Имя', { exact: true }).fill('Новое имя');
   await page.getByLabel('Телефон', { exact: true }).fill('+992 90 123 4567');
   await page.getByLabel('Язык писем').click();
@@ -197,6 +199,7 @@ test('Профиль Э-2.5: таджикский язык писем сохра
     await route.fulfill({ json: { success: true, code: 200, message: 'Успешно', data: body } });
   });
   await page.goto('/account/profile');
+  await page.getByRole('button',{name:'Редактировать'}).click();
   await page.getByLabel('Язык писем').click();
   await page.getByRole('listbox').locator('[data-value="tg"]').click();
   await page.getByRole('button', { name: 'Сохранить' }).click();
@@ -219,7 +222,7 @@ test('Профиль Э-2.5: смена пароля требует текущи
   await page.getByLabel('Повторите новый пароль').fill('different1');
   await expect(page.getByText('Пароли не совпадают')).toBeVisible();
   await page.getByLabel('Повторите новый пароль').fill('new-password1');
-  await page.getByRole('button', { name: 'Сменить пароль' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Сменить пароль' }).click();
   await expect(page.getByText('Пароль изменён')).toBeVisible();
   expect(body).toEqual({ currentPassword: 'old-password', newPassword: 'new-password1' });
 });

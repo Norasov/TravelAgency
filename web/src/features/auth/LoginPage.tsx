@@ -11,7 +11,7 @@ import { ApiError } from '@/api/client';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { useToken } from '@/lib/token';
-import { AuthShell, Benefits, FormNotice, PasswordField, emailSchema, useErrorText } from './parts';
+import { AuthShell, FormNotice, PasswordField, emailSchema, useErrorText } from './parts';
 
 const schema = z.object({ email: emailSchema, password: z.string().min(1, 'auth.err.passwordRequired') });
 type Values = z.infer<typeof schema>;
@@ -74,7 +74,6 @@ export function LoginPage() {
     <AuthShell
       title={t('auth.login.title')}
       lead={returnTo?.startsWith('/book/') ? t('auth.login.leadBooking') : t('auth.login.lead')}
-      aside={<Benefits items={[t('auth.benefit.bookings'), t('auth.benefit.pay'), t('auth.benefit.tourists')]} />}
     >
       <form noValidate onSubmit={handleSubmit((v) => login.mutate(v))} className="flex flex-col gap-4">
         <Field

@@ -210,11 +210,9 @@ test('отчёты: период в адресе, графики с подска
   await page.goto('/admin/reports?p=year');
   await expect(page.getByRole('button', { name: 'С начала года', pressed: true })).toBeVisible();
   await expect(page.getByTestId('sales')).toContainText('1 284');
-  const chart = page.getByRole('img', { name: 'Выручка по месяцам' });
-  await expect(chart).toBeVisible();
-  const box = (await chart.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page.getByRole('status').filter({ hasText: 'сом.' }).first()).toBeVisible();
+  const report=page.getByRole('region',{name:'Выручка по месяцам'});
+  await expect(report.getByText(/В среднем за месяц/)).toBeVisible();
+  await expect(report.getByText('Максимум').first()).toBeVisible();
   await expect(page.getByRole('img', { name: 'Внутренний и выездной туризм' })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Топ направлений по выручке' }).getByRole('listitem')).toHaveCount(7);
   await page.mouse.move(0, 0);

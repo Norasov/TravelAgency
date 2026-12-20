@@ -154,6 +154,7 @@ function BookingWizard({ departureId, tour, departures, fullName, params, setPar
   const standardRoom = roomTypes.data?.slice().sort((a, b) => (a.priceCoefficient ?? 1) - (b.priceCoefficient ?? 1))[0]?.id;
   const calc: CalcState = { ...rawCalc, roomTypeId: rawCalc.roomTypeId ?? (tour.hotelId ? standardRoom : undefined) };
   const [tourists, setTourists] = useState<TouristDraft[]>(() => resize([], calc.adults + calc.children + calc.infants));
+  const [selected,setSelected] = useState(0);
   const [passportsNow, setPassportsNow] = useState(false);
   const [comment, setComment] = useState('');
   const [agree, setAgree] = useState(false);
@@ -163,6 +164,7 @@ function BookingWizard({ departureId, tour, departures, fullName, params, setPar
 
   const departure = departures.find((d) => d.id === calc.departureId);
   const total = calc.adults + calc.children + calc.infants;
+  const active = Math.max(0, Math.min(selected,total-1));
   const list = useMemo(() => resize(tourists, total), [tourists, total]);
   const price = usePriceCalculation(calcInput(calc, Boolean(tour.hotelId)));
   const mealPlans = useMealPlans();
@@ -342,7 +344,16 @@ function BookingWizard({ departureId, tour, departures, fullName, params, setPar
                   checked={passportsNow}
                   onChange={(e) => setPassportsNow(e.target.checked)}
                 />
-                {list.map((tourist, i) => (
+                <div className="flex max-h-24 flex-wrap items-center gap-2 overflow-y-auto">
+                  {list.map((_,i) => {
+                    const valid = check && !Object.keys(check.errors[i] ?? {}).length;
+                    return <button key={i} type="button" aria-pressed={i===active} onClick={()=>setSelected(i)}
+                      className={i===active ? 'h-10 rounded-full bg-sky-accent px-4 text-on-sky-accent' : 'h-10 rounded-full bg-white/10 px-4'}>
+                      {i+1}{valid ? ' ✓' : showErrors ? ' !' : ''}
+                    </button>;
+                  })}
+                </div>
+                {list.map((tourist, i) => i===active && (
                   <TouristFields
                     key={i}
                     index={i}
@@ -374,10 +385,17 @@ function BookingWizard({ departureId, tour, departures, fullName, params, setPar
                     icon={<ArrowRight strokeWidth={2} />}
                     onClick={() => {
                       setShowErrors(true);
-                      if (check?.ok) goStep(3);
+                      if (active < total-1 && !Object.keys(check?.errors[active] ?? {}).length) {
+                        setSelected(active+1);
+                        setShowErrors(false);
+                        return;
+                      }
+                      const invalid = check?.errors.findIndex(e => Object.keys(e).length > 0) ?? -1;
+                      if (invalid >= 0) setSelected(invalid);
+                      else if (check?.ok) goStep(3);
                     }}
                   >
-                    {t('booking.toReview')}
+                    {active < total-1 ? t('lake.nextTourist') : t('booking.toReview')}
                   </Button>
                 </div>
               </div>

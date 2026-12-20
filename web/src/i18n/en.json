@@ -7,8 +7,27 @@
     "country": "TravelAgency · Tajikistan",
     "address": "48 Rudaki Ave, Dushanbe"
   },
-  "map": { "open": "Open map", "latitude": "Latitude", "longitude": "Longitude", "altitude": "Elevation above sea level, m", "altitudeError": "Enter an integer from 0 to 9000" },
-  "publicPartner": { "type": { "Guide": "Guide", "TourOperator": "Tour operator", "GuesthouseOwner": "Guesthouse host" }, "about": "About this partner", "tours": "Tours", "stays": "Guesthouses", "noTours": "No published tours yet.", "noStays": "No published guesthouses yet.", "notFound": "Partner not found", "toCatalog": "Browse tours" },
+  "map": {
+    "open": "Open map",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "altitude": "Elevation above sea level, m",
+    "altitudeError": "Enter an integer from 0 to 9000"
+  },
+  "publicPartner": {
+    "type": {
+      "Guide": "Guide",
+      "TourOperator": "Tour operator",
+      "GuesthouseOwner": "Guesthouse host"
+    },
+    "about": "About this partner",
+    "tours": "Tours",
+    "stays": "Guesthouses",
+    "noTours": "No published tours yet.",
+    "noStays": "No published guesthouses yet.",
+    "notFound": "Partner not found",
+    "toCatalog": "Browse tours"
+  },
   "nav": {
     "main": "Main navigation",
     "tours": "Tours",
@@ -37,16 +56,13 @@
     "perNight": "{{price}} per night"
   },
   "hero": {
-    "title": "From Dushanbe to the Roof of the World",
-    "subtitle": "Weekend lakes, the Pamir Highway and guesthouses with local families.",
-    "imageAlt": "The Pamir Highway among the snowy mountains of Tajikistan"
+    "title": "Discover",
+    "subtitle": "From the Fann lakes to the peaks of the Pamirs"
   },
   "search": {
     "label": "Trip search",
     "where": "Where",
-    "wherePlaceholder": "Iskanderkul, Khorog, Pamirs",
     "when": "When",
-    "whenPlaceholder": "Any dates",
     "who": "Travellers",
     "submit": "Find a trip",
     "adults_one": "{{count}} adult",
@@ -78,8 +94,7 @@
     "dushanbe": "Dushanbe",
     "khorog": "Khorog",
     "murghab": "Murghab",
-    "akBaital": "Ak-Baital",
-    "summary": "Elevations along the Pamir Highway: Dushanbe 800 m, Khorog 2,200 m, Murghab 3,650 m, Ak-Baital Pass 4,655 m."
+    "akBaital": "Ak-Baital"
   },
   "weekend": {
     "title": "Weekend trips from Dushanbe",
@@ -175,5 +190,31 @@
     "reload": "Refresh",
     "session_one": "Your session ends in {{count}} minute. Save your changes — you will need to sign in again.",
     "session_other": "Your session ends in {{count}} minutes. Save your changes — you will need to sign in again."
+  },
+  "lake": {
+    "country": "Tajikistan",
+    "pause": "Pause animation",
+    "play": "Play animation",
+    "saved": "Favorites",
+    "empty": "Tap the heart to save places",
+    "local": "Saved in this browser",
+    "next": "Continue",
+    "avg": "Monthly average",
+    "peak": "Highest",
+    "stops": [
+      "The capital and starting point",
+      "Where the Gunt meets the Panj",
+      "The high plateau of the Eastern Pamirs",
+      "A pass on the roof of the world"
+    ],
+    "missing": "Currently unavailable",
+    "photos": "Photo credits",
+    "edit": "Edit",
+    "step": "Step",
+    "program": "Daily itinerary",
+    "day": "Day",
+    "back": "Back",
+    "cancel": "Cancel",
+    "nextTourist": "Next traveler"
   }
 }

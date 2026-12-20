@@ -145,6 +145,7 @@ export const createAppRouter = () => createBrowserRouter([
       { path: 'weekend', ...tours('catalog', { weekend: true }) },
       { path: 'tours/:id', ...tours('tour') },
       { path: 'destinations/:id', ...tours('destination') },
+      { path: 'favorites', lazy: async () => ({ Component: (await import('@/features/account/SavedPage')).SavedPage }) },
       { path: 'login', ...auth('login') },
       { path: 'register', ...auth('register') },
       { path: 'partners/join', ...auth('partner') },

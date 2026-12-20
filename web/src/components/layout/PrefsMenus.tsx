@@ -14,9 +14,7 @@ export function LanguageMenu() {
       trigger={
         <>
           <Globe className="size-[18px] text-ice-blue" strokeWidth={1.75} aria-hidden />
-          {/* До 1280 px — код языка (RU), шире — полное название. */}
-          <span className="font-label text-label-md xl:hidden">{language === 'tg' ? 'TJ' : language.toUpperCase()}</span>
-          <span className="hidden font-label text-label-md xl:inline">{t(`language.${language}`)}</span>
+          <span className="font-label text-label-md">{language === 'tg' ? 'TJ' : language.toUpperCase()}</span>
         </>
       }
     >
