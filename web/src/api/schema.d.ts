@@ -6313,6 +6313,8 @@ export interface components {
             phone?: string | null;
             /** Format: uri */
             imageUrl?: string | null;
+            /** @description Б-2: галерея по порядку, первое — главное. null — галерея не меняется. */
+            photoUrls?: string[] | null;
             breakfastIncluded?: boolean;
             isActive?: boolean;
         };
@@ -6391,6 +6393,8 @@ export interface components {
             includedTg?: string | null;
             /** Format: uri */
             imageUrl?: string | null;
+            /** @description Б-2: галерея по порядку, первое — главное. null — галерея не меняется. */
+            photoUrls?: string[] | null;
             isActive?: boolean;
             meetingPoint?: string | null;
             /** Format: double */
@@ -6860,6 +6864,8 @@ export interface components {
             longitude?: number | null;
             phone?: string | null;
             imageUrl?: string | null;
+            /** @description Б-2: фото галереи по порядку; первое — главное. */
+            photos?: string[] | null;
             breakfastIncluded?: boolean;
             isActive?: boolean;
             moderationStatus?: components["schemas"]["ModerationStatus"];
@@ -7706,6 +7712,8 @@ export interface components {
             included?: string | null;
             includedTg?: string | null;
             imageUrl?: string | null;
+            /** @description Б-2: фото галереи по порядку; первое — главное. */
+            photos?: string[] | null;
             meetingPoint?: string | null;
             /** Format: double */
             latitude?: number | null;
@@ -7946,6 +7954,8 @@ export interface components {
             phone?: string | null;
             /** Format: uri */
             imageUrl?: string | null;
+            /** @description Б-2: галерея по порядку, первое — главное. null — галерея не меняется. */
+            photoUrls?: string[] | null;
             breakfastIncluded?: boolean;
             isActive?: boolean;
         };
@@ -8033,6 +8043,8 @@ export interface components {
             includedTg?: string | null;
             /** Format: uri */
             imageUrl?: string | null;
+            /** @description Б-2: галерея по порядку, первое — главное. null — галерея не меняется. */
+            photoUrls?: string[] | null;
             isActive?: boolean;
             meetingPoint?: string | null;
             /** Format: double */

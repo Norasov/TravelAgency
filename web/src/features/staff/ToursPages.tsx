@@ -37,7 +37,7 @@ import { formatDay, parseDateOnly, toDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 import { ModerationBadge, ModerationNote } from '@/features/partner/Moderation';
 import { Load } from './ReportsPages';
-import { Dialog, Empty, isPhotoUrl, LangTabs, LeaveGuard, PhotoField, type TextLang, PageHead, Panel, rowHover, SaveError, SkeletonRows, table, td, TextArea, th, useReportDirty, useSlashFocus, useUrlState, type DialogHandle } from './ui';
+import { Dialog, Empty, isPhotoUrl, LangTabs, LeaveGuard, GalleryField, type TextLang, PageHead, Panel, rowHover, SaveError, SkeletonRows, table, td, TextArea, th, useReportDirty, useSlashFocus, useUrlState, type DialogHandle } from './ui';
 
 /** Туры Э-3.3: все туры агентства и партнёров, серверный поиск и пагинация. */
 export function ToursPage() {
@@ -154,6 +154,7 @@ const emptyTour: TourInput = {
   includedEn: '',
   includedTg: '',
   imageUrl: '',
+  photoUrls: [],
   isActive: true,
   meetingPoint: '',
   latitude: null,
@@ -183,6 +184,7 @@ function fromTour(ru: TourFull, en: TourFull, meetingPoint?: string | null): Tou
     includedEn: enOrEmpty(en.included, ru.included),
     includedTg: ru.includedTg ?? '',
     imageUrl: ru.imageUrl ?? '',
+    photoUrls: ru.photos ?? [],
     isActive: ru.isActive ?? true,
     meetingPoint: meetingPoint ?? '',
     latitude: ru.latitude ?? null,
@@ -255,7 +257,7 @@ function TourEditor({ id, initial, partner, own }: { id?: string; initial: TourI
     destinationId: !v.destinationId ? t('staff.required') : undefined,
     basePrice: !((v.basePrice ?? 0) > 0) ? t('staff.tours.priceError') : undefined,
     nights: (v.nights ?? 0) < 0 || (v.nights ?? 0) > 30 ? t('staff.tours.nightsError') : undefined,
-    imageUrl: isPhotoUrl(v.imageUrl) ? undefined : t('staff.tours.urlError'),
+    imageUrl: (v.photoUrls ?? []).every(isPhotoUrl) ? undefined : t('staff.tours.urlError'),
   };
   const valid = !Object.values(errors).some(Boolean);
   const save = useMutation({
@@ -271,7 +273,8 @@ function TourEditor({ id, initial, partner, own }: { id?: string; initial: TourI
         included: v.included?.trim() || null,
         includedEn: v.includedEn?.trim() || null,
         includedTg: v.includedTg?.trim() || null,
-        imageUrl: v.imageUrl?.trim() || null,
+        imageUrl: v.photoUrls?.[0] ?? null,
+        photoUrls: v.photoUrls ?? [],
         meetingPoint: v.meetingPoint?.trim() || null,
         hotelId: v.hotelId || null,
         guideLanguages: v.guideLanguages || null,
@@ -403,7 +406,7 @@ function TourEditor({ id, initial, partner, own }: { id?: string; initial: TourI
         </Panel>
 
         <Panel title={t('staff.tours.photo')}>
-          <PhotoField value={v.imageUrl ?? ''} onChange={(imageUrl) => set({ imageUrl })} error={show('imageUrl')} />
+          <GalleryField value={v.photoUrls ?? []} onChange={(photoUrls) => set({ photoUrls })} error={show('imageUrl')} />
         </Panel>
 
         <SaveError error={save.error} />

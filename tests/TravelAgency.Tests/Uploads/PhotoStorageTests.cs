@@ -91,3 +91,17 @@ public sealed class PhotoStorageTests : IDisposable
     public void Photo_url_accepts_https_and_own_uploads_only(string url, bool valid) =>
         Assert.Equal(valid, new PhotoUrlAttribute().IsValid(url));
 }
+
+/// <summary>Б-2: список фото галереи проверяется поштучно.</summary>
+public class GalleryValidationTests
+{
+    [Fact]
+    public void Gallery_list_accepts_only_photo_urls()
+    {
+        var attribute = new PhotoUrlAttribute();
+        Assert.True(attribute.IsValid(new List<string> { "https://example.com/a.jpg", "/uploads/0123456789abcdef0123456789abcdef-1600.webp" }));
+        Assert.False(attribute.IsValid(new List<string> { "https://example.com/a.jpg", "file:///etc/passwd" }));
+        Assert.False(attribute.IsValid(new List<string> { "https://example.com/" + new string('a', 500) }));
+        Assert.True(attribute.IsValid(null));
+    }
+}

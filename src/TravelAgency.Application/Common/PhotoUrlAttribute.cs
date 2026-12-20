@@ -9,7 +9,13 @@ namespace TravelAgency.Application.Common;
 /// </summary>
 public sealed partial class PhotoUrlAttribute() : ValidationAttribute("Укажите ссылку на фото, начинающуюся с https://, или загрузите фото")
 {
-    public override bool IsValid(object? value) => value is not string s || string.IsNullOrEmpty(s) || IsPhotoUrl(s);
+    /// <summary>Строка или список строк (галерея Б-2): каждая должна быть ссылкой на фото.</summary>
+    public override bool IsValid(object? value) => value switch
+    {
+        string s => s.Length == 0 || IsPhotoUrl(s),
+        IEnumerable<string> list => list.All(s => s.Length <= 500 && (s.Trim().Length == 0 || IsPhotoUrl(s.Trim()))),
+        _ => true
+    };
 
     public static bool IsPhotoUrl(string s) =>
         Uploaded().IsMatch(s) ||

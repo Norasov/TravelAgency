@@ -31,6 +31,7 @@ public interface IAppDbContext
     DbSet<PartnerPayout> PartnerPayouts { get; }
     DbSet<GuesthouseBooking> GuesthouseBookings { get; }
     DbSet<TourRequest> TourRequests { get; }
+    DbSet<Photo> Photos { get; }
     DbSet<AppUser> Users { get; }
     DbSet<IdentityRole<Guid>> Roles { get; }
     DbSet<IdentityUserRole<Guid>> UserRoles { get; }

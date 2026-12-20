@@ -1,12 +1,12 @@
-import { createContext, forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, X } from 'lucide-react';
+import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useImperativeHandle, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useBlocker, useSearchParams } from 'react-router';
 import { ApiError } from '@/api/client';
 import { Button } from '@/components/ui/Button';
 import { Field, FieldError, fieldShellClass } from '@/components/ui/Field';
 import { cn } from '@/lib/cn';
-import { PHOTO_ACCEPT, photoFileError } from '@/lib/photo';
+import { isPhotoUrl, PHOTO_ACCEPT, photoFileError } from '@/lib/photo';
 import { uploadPhoto } from '@/api/uploads';
 
 /** Общие детали панели менеджера: тёмные поверхности dark-*, таблицы на #0E2238 с разделителями #2C4259 (ТЗ 11.4). */
@@ -341,6 +341,99 @@ export function PhotoField({ value, onChange, error, label }: { value: string; o
       <div className="aspect-[4/3] overflow-hidden rounded-field border border-dark-outline-variant bg-dark-surface-container">
         {value && !shown ? <img src={value} alt="" className="size-full object-cover" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} onLoad={(e) => (e.currentTarget.style.visibility = 'visible')} /> : null}
       </div>
+    </div>
+  );
+}
+
+const GALLERY_MAX = 12;
+
+/** Б-2: галерея — несколько фото по порядку, первое главное (оно на карточке). Загрузка сразу нескольких файлов или ссылка. */
+export function GalleryField({ value, onChange, error }: { value: string[]; onChange: (v: string[]) => void; error?: string }) {
+  const { t } = useTranslation();
+  const input = useRef<HTMLInputElement>(null);
+  const [link, setLink] = useState('');
+  const errorId = useId();
+  const [state, setState] = useState<{ busy: boolean; error?: string }>({ busy: false });
+  const full = value.length >= GALLERY_MAX;
+  const add = (urls: string[]) => onChange([...value, ...urls.filter((u) => !value.includes(u))].slice(0, GALLERY_MAX));
+  const move = (i: number, to: number) => {
+    const next = [...value];
+    next.splice(to, 0, ...next.splice(i, 1));
+    onChange(next);
+  };
+  const pick = async (files: File[]) => {
+    const room = files.slice(0, GALLERY_MAX - value.length);
+    const bad = room.map(photoFileError).find(Boolean);
+    if (bad) return setState({ busy: false, error: t(bad === 'size' ? 'staff.photo.tooBig' : 'staff.photo.badType') });
+    setState({ busy: true });
+    const uploaded: string[] = [];
+    try {
+      for (const file of room) uploaded.push((await uploadPhoto(file)).url);
+      setState({ busy: false, error: files.length > room.length ? t('staff.photo.full', { count: GALLERY_MAX }) : undefined });
+    } catch (e) {
+      setState({ busy: false, error: e instanceof ApiError && !e.isNetwork ? e.message : t('staff.photo.failed') });
+    }
+    add(uploaded);
+  };
+  const linkError = link.trim() && !isPhotoUrl(link.trim()) ? t('staff.tours.urlError') : undefined;
+  return (
+    <div className="flex flex-col gap-3">
+      {value.length ? (
+        <ul className="grid grid-cols-4 gap-3 xl:grid-cols-6">
+          {value.map((src, i) => (
+            <li key={src} className="relative overflow-hidden rounded-field border border-dark-outline-variant bg-dark-surface-container">
+              <img src={src} alt={t('staff.photo.n', { n: i + 1 })} className="aspect-[4/3] w-full object-cover" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
+              {i === 0 ? <span className="absolute left-2 top-2 rounded-full bg-ice-blue px-2 py-0.5 font-body text-label-sm text-on-ice-blue">{t('staff.photo.main')}</span> : null}
+              <div className="flex justify-between bg-dark-surface-container-high px-1 py-1">
+                <button type="button" className="rounded p-1 hover:bg-dark-surface-container disabled:opacity-30" disabled={i === 0} aria-label={t('staff.photo.earlier', { n: i + 1 })} onClick={() => move(i, i - 1)}>
+                  <ArrowLeft className="size-4" aria-hidden />
+                </button>
+                <button type="button" className="rounded p-1 hover:bg-dark-surface-container disabled:opacity-30" disabled={i === value.length - 1} aria-label={t('staff.photo.later', { n: i + 1 })} onClick={() => move(i, i + 1)}>
+                  <ArrowRight className="size-4" aria-hidden />
+                </button>
+                <button type="button" className="rounded p-1 hover:bg-dark-surface-container" aria-label={t('staff.photo.remove', { n: i + 1 })} onClick={() => onChange(value.filter((_, j) => j !== i))}>
+                  <X className="size-4" aria-hidden />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" variant="secondary" disabled={state.busy || full} aria-busy={state.busy || undefined} onClick={() => input.current?.click()}>
+          {state.busy ? t('staff.photo.uploading') : t('staff.photo.upload')}
+        </Button>
+        <input
+          ref={input}
+          type="file"
+          multiple
+          accept={PHOTO_ACCEPT}
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden
+          onChange={(e) => {
+            void pick([...(e.target.files ?? [])]);
+            e.target.value = '';
+          }}
+        />
+        <span className="font-body text-body-sm text-dark-on-surface-variant">{full ? t('staff.photo.full', { count: GALLERY_MAX }) : t('staff.photo.galleryHint', { count: GALLERY_MAX })}</span>
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+        <Field label={t('staff.tours.imageUrl')} placeholder="https://" maxLength={500} value={link} disabled={full} onChange={(e) => setLink(e.target.value)} error={linkError} />
+        <Button
+          type="button"
+          variant="secondary"
+          className="mt-7"
+          disabled={!link.trim() || Boolean(linkError) || full}
+          onClick={() => {
+            add([link.trim()]);
+            setLink('');
+          }}
+        >
+          {t('staff.photo.add')}
+        </Button>
+      </div>
+      <FieldError id={errorId} message={state.error ?? error} />
     </div>
   );
 }

@@ -16,11 +16,14 @@ public class TourProfile : Profile
 
         CreateMap<CreateTourDto, Tour>(MemberList.Source)
             .ForMember(d => d.BasePriceCurrency, o => o.MapFrom(s => s.BasePriceCurrency.ToUpperInvariant()))
-            .ForSourceMember(s => s.BasePriceCurrency, o => o.DoNotValidate());
+            .ForSourceMember(s => s.BasePriceCurrency, o => o.DoNotValidate())
+            .ForSourceMember(s => s.PhotoUrls, o => o.DoNotValidate());
         CreateMap<UpdateTourDto, Tour>(MemberList.Source)
             .ForMember(d => d.BasePriceCurrency, o => o.MapFrom(s => s.BasePriceCurrency.ToUpperInvariant()))
-            .ForSourceMember(s => s.BasePriceCurrency, o => o.DoNotValidate());
+            .ForSourceMember(s => s.BasePriceCurrency, o => o.DoNotValidate())
+            .ForSourceMember(s => s.PhotoUrls, o => o.DoNotValidate());
         CreateMap<Tour, TourDto>()
+            .ForMember(d => d.Photos, o => o.Ignore())
             .ForMember(d => d.AltitudeMeters, o => o.MapFrom(s => s.Destination!.AltitudeMeters))
             .ForMember(d => d.Title, o => o.MapFrom(s => tg && s.TitleTg != null ? s.TitleTg : en && s.TitleEn != null ? s.TitleEn : s.Title))
             .ForMember(d => d.Description, o => o.MapFrom(s => tg && s.DescriptionTg != null ? s.DescriptionTg : en && s.DescriptionEn != null ? s.DescriptionEn : s.Description))

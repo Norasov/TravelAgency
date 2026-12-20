@@ -293,7 +293,7 @@ export function TourPage() {
           </div>
 
           <div className="relative">
-            <Gallery photos={[listingImage(data.imageUrl, data.title ?? '', 'tours')].filter((url): url is string => Boolean(url))} title={data.title ?? ''} />
+            <Gallery photos={data.photos?.length ? data.photos : [listingImage(data.imageUrl, data.title ?? '', 'tours')].filter((url): url is string => Boolean(url))} title={data.title ?? ''} />
             {altitude ? (
               <span className="absolute left-4 top-4 rounded-full bg-ice-blue px-3 py-1 font-headline text-label-md text-on-ice-blue tabular-nums">
                 {t('profile.meters', { value: new Intl.NumberFormat(language === 'en' ? 'en-US' : 'ru-RU').format(altitude) })}

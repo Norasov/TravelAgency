@@ -22,6 +22,8 @@ public class CreateGuesthouseDto
     /// <summary>Телефон дома; клиент видит его только после оплаты брони.</summary>
     [MaxLength(30)] public string? Phone { get; set; }
     [MaxLength(500), PhotoUrl] public string? ImageUrl { get; set; }
+    /// <summary>Б-2: галерея по порядку, первое — главное (оно же ImageUrl). null — галерея не меняется.</summary>
+    [MaxLength(PhotoGallery.MaxPhotos), PhotoUrl] public List<string>? PhotoUrls { get; set; }
     public bool BreakfastIncluded { get; set; }
     public bool IsActive { get; set; } = true;
 }
@@ -50,6 +52,8 @@ public class GuesthouseDto
     /// <summary>Телефон дома или партнёра — только сотруднику, партнёру и клиенту с оплаченной бронью (ФТ-13.3).</summary>
     public string? Phone { get; set; }
     public string? ImageUrl { get; set; }
+    /// <summary>Б-2: фото галереи по порядку; первое — главное.</summary>
+    public List<string> Photos { get; set; } = [];
     public bool BreakfastIncluded { get; set; }
     public bool IsActive { get; set; }
     public ModerationStatus ModerationStatus { get; set; }

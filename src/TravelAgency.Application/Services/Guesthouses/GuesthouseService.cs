@@ -183,6 +183,7 @@ public class GuesthouseService(
 
         var dto = house.Dto;
         dto.CheckIn = checkIn;
+        dto.Photos = await PhotoGallery.LoadAsync(db, PhotoOwnerType.Guesthouse, id, dto.ImageUrl, ct);
         dto.CheckOut = checkOut;
         var manage = CanManage(dto.PartnerId);
         dto.Rooms = await RoomsQuery(id, checkIn, checkOut)
@@ -227,6 +228,7 @@ public class GuesthouseService(
             CreatedAt = clock.UtcNow
         };
         Apply(house, dto, phone);
+        if (dto.PhotoUrls is not null) house.ImageUrl = await PhotoGallery.ReplaceAsync(db, PhotoOwnerType.Guesthouse, house.Id, dto.PhotoUrls, ct);
         db.Guesthouses.Add(house);
         await db.SaveChangesAsync(ct);
 
@@ -249,6 +251,7 @@ public class GuesthouseService(
         }
 
         Apply(house, dto, phone);
+        if (dto.PhotoUrls is not null) house.ImageUrl = await PhotoGallery.ReplaceAsync(db, PhotoOwnerType.Guesthouse, house.Id, dto.PhotoUrls, ct);
         if (house.ModerationStatus == ModerationStatus.Rejected)
         {
             // Как у туров (DECISIONS п. 55): исправленный дом снова уходит на модерацию.
@@ -272,6 +275,7 @@ public class GuesthouseService(
             return GenericResponse.Fail("По дому есть брони — удалить нельзя, сделайте его неактивным (IsActive = false)", 409);
         }
         db.Guesthouses.Remove(house);
+        await PhotoGallery.RemoveAllAsync(db, PhotoOwnerType.Guesthouse, house.Id, ct);
         await db.SaveChangesAsync(ct);
         logger.LogInformation("Гостевой дом {GuesthouseId} удалён", id);
         return GenericResponse.Done("Гостевой дом удалён");

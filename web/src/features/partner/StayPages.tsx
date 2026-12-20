@@ -30,7 +30,7 @@ import { Field } from '@/components/ui/Field';
 import { Select } from '@/components/ui/Select';
 import { TableScroll } from '@/components/ui/TableScroll';
 import { cn } from '@/lib/cn';
-import { Dialog, Empty, isPhotoUrl, LangTabs, LeaveGuard, PageHead, Panel, PhotoField, rowHover, SaveError, SkeletonRows, table, td, TextArea, th, useReportDirty, type DialogHandle, type TextLang } from '../staff/ui';
+import { Dialog, Empty, isPhotoUrl, LangTabs, LeaveGuard, PageHead, Panel, GalleryField, rowHover, SaveError, SkeletonRows, table, td, TextArea, th, useReportDirty, type DialogHandle, type TextLang } from '../staff/ui';
 import { ModerationBadge, ModerationNote } from './Moderation';
 
 /** Мои гостевые дома Э-4.3: статус проверки, число комнат, переход к комнатам и календарю. */
@@ -130,7 +130,7 @@ export function PartnerStaysPage() {
   );
 }
 
-const emptyStay: StayInput = { destinationId: '', name: '', nameEn: '', nameTg: '', description: '', descriptionEn: '', descriptionTg: '', address: '', altitudeMeters: null, latitude: null, longitude: null, phone: '', imageUrl: '', breakfastIncluded: false, isActive: true };
+const emptyStay: StayInput = { destinationId: '', name: '', nameEn: '', nameTg: '', description: '', descriptionEn: '', descriptionTg: '', address: '', altitudeMeters: null, latitude: null, longitude: null, phone: '', imageUrl: '', photoUrls: [], breakfastIncluded: false, isActive: true };
 
 const fromStay = (s: StayFull): StayInput => ({
   destinationId: s.destinationId ?? '',
@@ -146,6 +146,7 @@ const fromStay = (s: StayFull): StayInput => ({
   longitude: s.longitude ?? null,
   phone: s.phone ?? '',
   imageUrl: s.imageUrl ?? '',
+  photoUrls: s.photos ?? [],
   breakfastIncluded: s.breakfastIncluded ?? false,
   isActive: s.isActive ?? true,
 });
@@ -195,7 +196,7 @@ function StayEditor({ id, initial, own, rooms }: { id?: string; initial: StayInp
   const errors = {
     name: v.name.trim() ? undefined : t('staff.required'),
     destinationId: v.destinationId ? undefined : t('staff.required'),
-    imageUrl: isPhotoUrl(v.imageUrl) ? undefined : t('staff.tours.urlError'),
+    imageUrl: (v.photoUrls ?? []).every(isPhotoUrl) ? undefined : t('staff.tours.urlError'),
     altitudeMeters: v.altitudeMeters != null && (!Number.isInteger(v.altitudeMeters) || v.altitudeMeters < 0 || v.altitudeMeters > 9000) ? t('map.altitudeError') : undefined,
   };
   const valid = !Object.values(errors).some(Boolean);
@@ -214,7 +215,8 @@ function StayEditor({ id, initial, own, rooms }: { id?: string; initial: StayInp
         descriptionTg: trim(v.descriptionTg),
         address: trim(v.address),
         phone: trim(v.phone),
-        imageUrl: trim(v.imageUrl),
+        imageUrl: v.photoUrls?.[0] ?? null,
+        photoUrls: v.photoUrls ?? [],
       };
       return id ? updateStay(id, body) : createStay(body);
     },
@@ -303,7 +305,7 @@ function StayEditor({ id, initial, own, rooms }: { id?: string; initial: StayInp
         </Panel>
 
         <Panel title={t('staff.tours.photo')}>
-          <PhotoField value={v.imageUrl ?? ''} onChange={(imageUrl) => set({ imageUrl })} error={show('imageUrl')} />
+          <GalleryField value={v.photoUrls ?? []} onChange={(photoUrls) => set({ photoUrls })} error={show('imageUrl')} />
         </Panel>
 
         <SaveError error={save.error} />

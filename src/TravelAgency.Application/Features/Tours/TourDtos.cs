@@ -32,6 +32,8 @@ public class CreateTourDto
     public string? IncludedEn { get; set; }
     public string? IncludedTg { get; set; }
     [MaxLength(500), PhotoUrl] public string? ImageUrl { get; set; }
+    /// <summary>Б-2: галерея по порядку, первое — главное (оно же ImageUrl). null — галерея не меняется.</summary>
+    [MaxLength(PhotoGallery.MaxPhotos), PhotoUrl] public List<string>? PhotoUrls { get; set; }
     public bool IsActive { get; set; } = true;
     /// <summary>Место сбора: клиент получает его в письме после оплаты (ФТ-12.7).</summary>
     [MaxLength(300)] public string? MeetingPoint { get; set; }
@@ -109,6 +111,8 @@ public class TourDto
     public string? Included { get; set; }
     public string? IncludedTg { get; set; }
     public string? ImageUrl { get; set; }
+    /// <summary>Б-2: фото галереи по порядку; первое — главное.</summary>
+    public List<string> Photos { get; set; } = [];
     public string? MeetingPoint { get; set; }
     public decimal? Latitude { get; set; }
     public decimal? Longitude { get; set; }

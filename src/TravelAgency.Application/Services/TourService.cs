@@ -153,10 +153,15 @@ public class TourService(
         // Ключ кэша — с суффиксом языка (tour:{id}:ru / tour:{id}:en, ФТ-14.3); перевод выбирается в SQL.
         var en = AppLanguage.IsEnglish;
         var home = _home;
-        var cached = await cache.GetOrCreateTourAsync(id, token => db.Tours.AsNoTracking()
-            .Where(t => t.Id == id)
-            .ProjectTo<TourDto>(mapper.ConfigurationProvider, new { en, tg = AppLanguage.IsTajik, home })
-            .FirstOrDefaultAsync(token), ct);
+        var cached = await cache.GetOrCreateTourAsync(id, async token =>
+        {
+            var tour = await db.Tours.AsNoTracking()
+                .Where(t => t.Id == id)
+                .ProjectTo<TourDto>(mapper.ConfigurationProvider, new { en, tg = AppLanguage.IsTajik, home })
+                .FirstOrDefaultAsync(token);
+            if (tour is not null) tour.Photos = await PhotoGallery.LoadAsync(db, PhotoOwnerType.Tour, id, tour.ImageUrl, token);
+            return tour;
+        }, ct);
         if (cached is null)
         {
             cache.RemoveTour(id);
@@ -214,6 +219,7 @@ public class TourService(
         tour.CreatedAt = clock.UtcNow;
         tour.PartnerId = partnerId;
         tour.ModerationStatus = partnerId is null ? ModerationStatus.Approved : ModerationStatus.Pending;
+        if (dto.PhotoUrls is not null) tour.ImageUrl = await PhotoGallery.ReplaceAsync(db, PhotoOwnerType.Tour, tour.Id, dto.PhotoUrls, ct);
         db.Tours.Add(tour);
         await db.SaveChangesAsync(ct);
         cache.RemoveTour(tour.Id);
@@ -243,6 +249,7 @@ public class TourService(
         // Цены уже оформленных броней не меняются (3.6): они хранятся в самих бронях.
         mapper.Map(dto, tour);
         tour.UpdatedAt = clock.UtcNow;
+        if (dto.PhotoUrls is not null) tour.ImageUrl = await PhotoGallery.ReplaceAsync(db, PhotoOwnerType.Tour, tour.Id, dto.PhotoUrls, ct);
         if (tour.ModerationStatus == ModerationStatus.Rejected && !currentUser.IsStaff)
         {
             // Исправленный партнёром тур снова уходит на модерацию (DECISIONS п. 55).
@@ -269,6 +276,7 @@ public class TourService(
         }
 
         db.Tours.Remove(tour);
+        await PhotoGallery.RemoveAllAsync(db, PhotoOwnerType.Tour, tour.Id, ct);
         await db.SaveChangesAsync(ct);
         cache.RemoveTour(tour.Id);
 

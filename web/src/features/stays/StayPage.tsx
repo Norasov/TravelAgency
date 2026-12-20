@@ -122,7 +122,7 @@ export function StayPage() {
             <Favorite type="stays" id={data.id!} title={data.name ?? ''} />
             <ShareButtons title={data.name ?? ''} price={data.priceFrom != null ? t('money.perNight', { price: money.long(data.priceFrom) }) : ''} sharePath={`/share/stays/${data.id}`} />
           </div>
-          <Gallery photos={[listingImage(data.imageUrl, data.name ?? '', 'stays')].filter((url): url is string => Boolean(url))} title={data.name ?? ''} />
+          <Gallery photos={data.photos?.length ? data.photos : [listingImage(data.imageUrl, data.name ?? '', 'stays')].filter((url): url is string => Boolean(url))} title={data.name ?? ''} />
           {data.description ? <p className="max-w-prose font-body text-body-lg">{data.description}</p> : null}
           <MapLink latitude={data.latitude} longitude={data.longitude} />
         </div>
