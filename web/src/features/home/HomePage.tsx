@@ -1,13 +1,14 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SearchPill } from '@/components/SearchPill';
-import { AltitudeProfile } from '@/components/AltitudeProfile';
+
 import { StepCard } from '@/components/cards/StepCard';
 import { WeekendBand } from './WeekendBand';
 import { StaysBand } from './StaysBand';
 // Форма с библиотекой телефонов (~90 КБ) — внизу страницы и грузится, только когда до неё долистали (ТЗ 8.2: публичный JS до 200 КБ).
 const CustomRouteForm = lazy(() => import('./CustomRouteForm').then((m) => ({ default: m.CustomRouteForm })));
 
+const AltitudeProfile = lazy(() => import('@/components/AltitudeProfile').then((m) => ({ default: m.AltitudeProfile })));
 const rise = (step: number) => ({ style: { '--rise-step': step } as React.CSSProperties });
 
 function Hero() {
@@ -91,7 +92,9 @@ export function HomePage() {
       <Hero />
       <WeekendBand />
       <StaysBand />
-      <AltitudeProfile />
+      <Suspense fallback={<div className="h-[520px]" />}>
+        <AltitudeProfile />
+      </Suspense>
       <StepsBand />
       <CustomRouteBand />
     </>

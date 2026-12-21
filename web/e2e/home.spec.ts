@@ -10,6 +10,7 @@ test.describe('Главная Э-1.1', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Откройте Таджикистан');
 
+    await expect(page.locator('#altitude-title')).toBeVisible();
     const order = await page.locator('main h2').allInnerTexts();
     expect(order.map((s) => s.toLowerCase())).toEqual([
       'на выходные из душанбе',
