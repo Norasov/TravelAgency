@@ -16,7 +16,8 @@ test('Б-2: API хранит галерею по порядку, первое ф
   const { token } = await loginResult(request, DEMO.manager);
   const headers = { Authorization: `Bearer ${token}`, 'Accept-Language': 'ru' };
   const original = (await (await request.get(`/api/v1/tours/${TOUR}`, { headers })).json()).data;
-  const { id: _id, photos, ...rest } = original;
+  const { id, photos, ...rest } = original;
+  expect(id).toBe(TOUR);
   const put = (photoUrls: string[] | null) => request.put(`/api/v1/tours/${TOUR}`, { headers, data: { ...rest, photoUrls } });
   try {
     const r = await put([B, A, B, ' ']);
@@ -72,11 +73,11 @@ test('Б-2: редактор галереи — загрузка несколь�
 test('Б-2: страница тура показывает все фото галереи', async ({ page }) => {
   await page.route(/\/api\/v1\/tours\/[0-9a-f-]{36}$/, async (route) => {
     const json = await (await route.fetch()).json();
-    await route.fulfill({ json: { ...json, data: { ...json.data, photos: [A, B, C] } } });
+    await route.fulfill({ json: { ...json, data: { ...json.data, photos: [A, B, C, A + '?4', B + '?5', C + '?6'] } } });
   });
   await page.goto(`/tours/${TOUR}`);
   const gallery = page.getByRole('region', { name: 'Фото тура' });
-  await expect(gallery.getByRole('button', { name: /Фото 3 из 3/ })).toBeVisible();
-  await gallery.getByRole('button', { name: /Фото 2 из 3/ }).click();
-  await expect(gallery.getByRole('button', { name: /Фото 2 из 3/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(gallery.getByRole('button', { name: /Фото 6 из 6/ })).toBeVisible();
+  await gallery.getByRole('button', { name: /Фото 2 из 6/ }).click();
+  await expect(gallery.getByRole('button', { name: /Фото 2 из 6/ })).toHaveAttribute('aria-pressed', 'true');
 });

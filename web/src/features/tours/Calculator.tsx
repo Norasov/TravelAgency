@@ -133,7 +133,6 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
       <h2 className="font-headline text-headline-sm uppercase text-light-primary">{t('calc.title')}</h2>
 
       <Select
-        tone="light"
         label={t('calc.departure')}
         value={state.departureId ?? ''}
         onChange={(e) => onChange({ departureId: e.target.value || undefined })}
@@ -177,7 +176,7 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
         </fieldset>
       ) : null}
 
-      <Select tone="light" label={t('calc.meal')} value={state.mealPlanId ?? ''} onChange={(e) => onChange({ mealPlanId: e.target.value || undefined })}>
+      <Select label={t('calc.meal')} value={state.mealPlanId ?? ''} onChange={(e) => onChange({ mealPlanId: e.target.value || undefined })}>
         {mealPlans.data
           ?.slice()
           .sort((a, b) => (a.pricePerNight ?? 0) - (b.pricePerNight ?? 0))
@@ -190,9 +189,9 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
 
       <fieldset className="flex flex-col">
         <legend className="mb-1 font-label text-label-md text-light-on-surface-variant">{t('calc.tourists')}</legend>
-        <Stepper tone="light" title={t('calc.adults')} hint={t('calc.adultsHint')} value={state.adults} min={1} max={20} onChange={(v) => onChange({ adults: v })} />
-        <Stepper tone="light" title={t('calc.children')} hint={t('calc.childrenHint')} value={state.children} min={0} max={20} onChange={(v) => onChange({ children: v })} />
-        <Stepper tone="light" title={t('calc.infants')} hint={t('calc.infantsHint')} value={state.infants} min={0} max={10} onChange={(v) => onChange({ infants: v })} />
+        <Stepper title={t('calc.adults')} hint={t('calc.adultsHint')} value={state.adults} min={1} max={20} onChange={(v) => onChange({ adults: v })} />
+        <Stepper title={t('calc.children')} hint={t('calc.childrenHint')} value={state.children} min={0} max={20} onChange={(v) => onChange({ children: v })} />
+        <Stepper title={t('calc.infants')} hint={t('calc.infantsHint')} value={state.infants} min={0} max={10} onChange={(v) => onChange({ infants: v })} />
       </fieldset>
 
       {activeServices.length ? (
@@ -201,7 +200,6 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
           {activeServices.map((s) => (
             <Checkbox
               key={s.id}
-              tone="light"
               label={s.name}
               hint={t(`calc.${s.priceType}`, { price: money.short(s.price ?? 0) })}
               checked={state.services.includes(s.id!)}
@@ -289,6 +287,7 @@ export function Calculator({ tour, departures, state, onChange, onShowDepartures
         )}
       </div>
 
+      {!embedded && <p className="payment-note">{t('calc.paymentOnly')}</p>}
       {embedded ? null : signedIn ? (
         <Link to={bookUrl} className={buttonClass('primary', 'lg', cn('w-full', (!result || conflict) && 'pointer-events-none opacity-60'))} aria-disabled={!result || Boolean(conflict)}>
           {t('calc.book')}

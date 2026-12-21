@@ -126,7 +126,8 @@ test('модерация тура: вид как у клиента, отказ �
   await expect(review.getByRole('link', { name: 'Открыть как увидит клиент' })).toHaveAttribute('href', `/tours/${PENDING_TOUR}`);
   await shot(page, 'moderation', info.project.name);
 
-  await review.getByRole('button', { name: 'Отклонить' }).click();
+  await review.getByRole('button', { name: 'Отклонить с комментарием', exact: true }).click();
+  await expect(review.getByText(/снова отправить её на проверку/)).toBeVisible();
   await review.getByRole('button', { name: 'Отклонить с причиной' }).click();
   await expect(review.getByText('Без причины отклонить нельзя')).toBeVisible();
   const rejected = await capture(page, 'PATCH', `/tours/${PENDING_TOUR}/moderation`, 'Тур отклонён');

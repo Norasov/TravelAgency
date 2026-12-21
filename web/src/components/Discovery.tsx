@@ -1,5 +1,4 @@
 import { type ReactNode, useState } from 'react';
-import { NavLink } from 'react-router';
 import { SlidersHorizontal, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -30,13 +29,6 @@ export function Discovery({ choices, selected, onSelect, sort, sorts, onSort, ch
   }
   return (
     <>
-      <nav className="discovery-links">
-        {['tours', 'weekend', 'stays'].map((s) => (
-          <NavLink key={s} to={'/' + s} end>
-            {t('nav.' + s)}
-          </NavLink>
-        ))}
-      </nav>
       <div className="discovery">
         <form
           onBlur={(e) => {

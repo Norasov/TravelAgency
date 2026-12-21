@@ -203,6 +203,10 @@
       "Completed": "Прошёл"
     },
     "stayOccupancy": {
+      "available": "Свободно",
+      "closed": "Закрыто",
+      "allHouses": "Все дома",
+      "allRegions": "Все направления",
       "lead": "С {{from}} по {{to}}",
       "next30": "Ближайшие 30 дней",
       "houses": "По домам",

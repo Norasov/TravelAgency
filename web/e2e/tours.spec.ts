@@ -67,6 +67,8 @@ test('Туры выходного дня Э-1.3 — только Таджики�
 test.describe('Карточка тура Э-1.4', () => {
   test('калькулятор на данных примера 5.4 даёт 1 510 227 и предоплату 453 068', async ({ page }, info) => {
     await page.goto(`/tours/${ANTALYA}`);
+    await expect(page.getByText('Оплата только в сомони', { exact: true })).toBeVisible();
+    await expect(page.locator('aside')).not.toContainText(/Visa|Mastercard/i);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Анталья, 7 ночей');
 
     // Выезд в высокий сезон (k = 1,20) за 75 дней, Superior, «всё включено», 2 взрослых и ребёнок, трансфер и страховка.
@@ -114,4 +116,20 @@ test('Направление Э-1.5 — туры и отели', async ({ page }
   await expect(page.locator('#dest-tours ~ * article, section[aria-labelledby="dest-tours"] article').first()).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: path.join(SHOTS, `f2-destination-${info.project.name.replace('chrome-', '')}.png`), fullPage: true });
+});
+
+test('Длинная программа тура показывает один день и позволяет выбрать последний', async ({ page }) => {
+  await page.route('**/api/v1/tours/' + ANTALYA, async route => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.data.description = Array.from({ length: 12 }, (_, i) => 'День ' + (i + 1) + '. Остановка ' + (i + 1)).join('\n');
+    await route.fulfill({ response, json: body });
+  });
+  await page.goto('/tours/' + ANTALYA);
+  const program = page.getByRole('group', { name: 'Программа по дням' });
+  await expect(program.getByRole('button', { name: /^День / })).toHaveCount(5);
+  await program.getByRole('combobox').click();
+  await page.getByRole('option', { name: 'День 12', exact: true }).click();
+  await expect(page.getByText('День 12. Остановка 12')).toBeVisible();
+  await expect(page.getByText('День 1. Остановка 1', { exact: true })).toHaveCount(0);
 });

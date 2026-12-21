@@ -1,0 +1,287 @@
+/* Blue Lake desktop — shared frame geometry and motion */
+:root {
+  --field-blue: #0a2742;
+  --hairline: #254564;
+  --lake-ease: cubic-bezier(.22, 1, .36, 1);
+}
+:is(.lake-site, .lake-auth, .workspace) {
+  color-scheme: dark;
+  scrollbar-color: #47718d transparent;
+}
+:is(.workspace, .lake-site) main {
+  color: var(--ink);
+  font: 400 16px/1.5 'Golos Text', sans-serif;
+}
+:is(.lake-site, .workspace) main :is(.text-headline-lg, header h1.font-headline) {
+  font: 700 36px/44px var(--heading);
+  letter-spacing: -.5px;
+  text-transform: none;
+}
+:is(.lake-site, .workspace) main :is(h2.text-headline-md, .booking-steps h2, .identity-panel h2) {
+  font: 700 28px/36px var(--heading);
+  letter-spacing: -.25px;
+}
+:is(.lake-site, .workspace) main :is(.text-body-md, .text-label-lg) {
+  font-size: 14px;
+  line-height: 22px;
+}
+:is(.lake-site, .workspace, .lake-auth) :focus-visible {
+  outline: 2px solid var(--lagoon);
+  outline-offset: 3px;
+}
+:is(.lake-site, .workspace, .lake-auth) .stitch-field:not([aria-invalid=true]) {
+  background-color: var(--field-blue);
+  border-radius: 14px;
+  border-color: var(--hairline);
+}
+:is(.lake-site, .workspace, .lake-auth) .stitch-field:focus-within {
+  border-color: var(--lagoon);
+  box-shadow: 0 0 0 3px #24d7dd1f;
+}
+:is(.lake-site, .workspace) main .text-sky-light { color: var(--muted) }
+:is(.lake-site, .workspace) main .text-sky-accent { color: var(--lagoon) }
+.lake-site main > section.bg-teal-deep,
+.lake-site main > section.bg-lapis,
+.lake-site main > section.bg-lake { background: var(--deep) }
+.lake-site main > section:not(.discovery-results,.discovery-head) > .max-w-7xl,
+.workspace > div:has(> main) { max-width: 1440px; padding-inline: var(--edge) }
+.lake-site main[data-page=home] .booking-steps ol { gap: 24px }
+.lake-site main[data-page=home] .booking-steps li { padding: 24px; border-radius: 16px }
+.lake-site main[data-page=home] .route-box { border-radius: 24px; background-color: var(--navy) }
+.lake-site :is(.discovery-results, .region-cover) h1 { text-wrap: balance }
+.tour-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(155px,1fr));
+  padding-block: 18px;
+  border-block: 1px solid var(--hairline);
+  gap: 16px;
+}
+.tour-facts li { overflow-wrap: anywhere }
+.lake-site .tour-facts li svg { color: var(--lagoon) }
+.day-description { padding: 22px; border-radius: 16px; background: var(--navy) }
+.day-description p { max-width: 75ch; line-height: 1.65 }
+.lake-site main[data-page=tours] [aria-labelledby=departures-title] { scroll-margin-top: 96px }
+.lake-site main[data-page=book] section.py-12 { padding-top: 0 }
+.lake-site main[data-page=book] .grid-cols-12 > div.rounded-pill,
+.workspace .agent-booking aside[data-surface=light] {
+  background: var(--navy);
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  color: var(--ink);
+}
+.lake-site main[data-page=book] .grid-cols-12 > aside,
+.agent-booking .grid-cols-12 > aside {
+  position: sticky;
+  top: 92px;
+  align-self: start;
+}
+.workspace main[data-page=profile] { width: min(100%, 960px); margin-inline: auto }
+.workspace main[data-page=profile] .identity-panel dl { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px }
+.workspace main[data-page=profile] .identity-panel { padding-inline: 0; background: none; border: 0 }
+.workspace main[data-page=profile] .identity-panel dl { padding-block: 28px; border-block: 1px solid var(--hairline) }
+.workspace main .bg-dark-surface-container-low:not(table),
+.workspace main dialog {
+  background-color: var(--navy);
+  border-color: var(--hairline);
+  border-radius: 18px;
+}
+.workspace main .bg-dark-surface-container-low .bg-dark-surface-container-low { background-color: var(--raised) }
+.workspace main table:not(.availability) td { padding: 13px 16px; border-color: var(--hairline) }
+.workspace main table:not(.availability) tr:focus-within { background-color: var(--raised) }
+.workspace main table :is(th,td) { font-variant-numeric: tabular-nums }
+.workspace main dialog::backdrop { background: #021224ab; backdrop-filter: blur(5px) }
+
+/* 22 — use the actual property cover when only one photo is available */
+.stay-cover { display: grid; isolation: isolate; border-radius: 22px; overflow: hidden; background: var(--raised) }
+.stay-cover > *, .stay-cover::before { grid-area: 1/1; min-width: 0 }
+.stay-cover::before {
+  content: '';
+  z-index: 1;
+  background: linear-gradient(180deg, transparent 15%, #031a2e55 52%, #02172bf5);
+  pointer-events: none;
+}
+.stay-cover .listing-gallery > :first-child { height: clamp(340px,32vw,460px) }
+.listing-gallery:has(> div.grid) {
+  display: grid;
+  grid-template-columns: minmax(0,7fr) minmax(0,5fr);
+  align-items: stretch;
+}
+.listing-gallery > div.grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-auto-rows: minmax(0,1fr);
+  min-height: 0;
+  gap: 10px;
+  z-index: 3;
+}
+.listing-gallery > div.grid > button { min-height: 0; position: relative }
+.listing-gallery > div.grid > button > * { position: absolute; inset: 0; height: 100% }
+.listing-gallery > div.grid > button:last-child:nth-child(odd) { grid-column: 1/-1 }
+.stay-cover:has(.listing-gallery > div.grid) .stay-caption { width: 58%; padding: 24px }
+.stay-cover:has(.listing-gallery > div.grid) .stay-caption h1 { font-size: 30px; line-height: 36px }
+.stay-cover:has(.listing-gallery > div.grid) .stay-caption > div:first-child { flex-basis: 100% }
+.lake-site .payment-note { color: var(--muted); text-align: center; font-size: 14px; line-height: 22px }
+.lake-auth main[data-page=partners] > section[role], .lake-auth main[data-page=partners] > section.bg-lapis {
+  width: min(720px,100%); border-radius: 24px; padding: 40px 0; background: var(--navy);
+}
+.lake-auth main[data-page=partners] h1 { text-transform: none }
+.lake-site .discovery-results form[role=search] { background: var(--navy); border: 1px solid var(--hairline); border-radius: 18px }
+.lake-site .discovery-results form[role=search] h2 { text-transform: none; letter-spacing: normal; color: var(--ink) }
+.lake-site main[data-page=tours] aside [data-surface=light] { background: var(--navy); border: 1px solid var(--hairline); color: var(--ink) }
+.lake-site main[data-page=tours] aside [data-surface=light] .text-light-primary { color: var(--ink) }
+.lake-site main[data-page=tours] aside [data-surface=light] .text-light-on-surface-variant { color: var(--muted) }
+.workspace .agent-booking .traveler-summary { display: flex; gap: 16px; align-items: center; justify-content: space-between }
+.workspace .agent-booking progress { accent-color: var(--lagoon); height: 8px }
+@media (prefers-reduced-motion:no-preference) {
+  .listing-gallery:has(> div.grid) > img { animation: gallery-fade .35s ease-out }
+  @keyframes gallery-fade { from { opacity: .55 } to { opacity: 1 } }
+}
+.stay-caption { z-index: 2; align-self: end; padding: 32px }
+.stay-caption > div:first-child { flex: 1 1 55% }
+.stay-caption [role=group] { padding: 6px; border-radius: 24px; background: #041b32b8 }
+.lake-site .stay-availability { padding-top: 0 }
+.stay-availability > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(330px, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 24px 32px;
+  align-items: start;
+}
+.stay-availability > div > :not(aside) { grid-column: 1 }
+.lake-site .stay-availability .stay-picker {
+  grid-column: 2;
+  grid-row: 1/3;
+  position: sticky;
+  top: 96px;
+  padding: 24px;
+  display: grid;
+  gap: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  background: var(--navy);
+}
+.lake-site .stay-picker > div { padding: 0; border: none; background: transparent }
+.stay-picker > div > div { width: 100% }
+.stay-availability article { border-radius: 16px }
+.stay-availability article:focus-within { outline: 1px solid var(--lagoon) }
+
+/* 23 — wider application, same atmosphere as sign in */
+.lake-auth main[data-page=partners] { justify-content: center; padding: 32px var(--edge) 64px }
+.lake-auth main[data-page=partners] .lake-panel {
+  margin: auto;
+  width: min(960px,100%);
+  max-width: 960px;
+  background: #082947ed;
+  padding: 32px;
+  border-radius: 24px;
+}
+.lake-auth main[data-page=partners] .lake-panel h1 { font: 700 36px/44px var(--heading); letter-spacing: -.5px }
+.lake-auth main[data-page=partners] fieldset label { border-radius: 14px }
+.lake-auth main[data-page=partners] fieldset label:has(:checked) { background: #24d7dd12; border-color: var(--lagoon) }
+
+/* 26–31 — review queues, room inventory, availability and rates */
+.workspace dialog[data-inline] {
+  position: static;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  box-shadow: none;
+  background-color: var(--navy);
+}
+.decision-grid, .moderation-workbench, .room-inventory:has(dialog[data-inline][open]) {
+  display: grid;
+  align-items: start;
+  gap: 24px;
+  grid-template-columns: minmax(0,1fr);
+}
+.room-inventory:has(dialog[data-inline][open]) { grid-template-columns: minmax(0,7fr) minmax(360px,5fr) }
+.room-inventory > div:first-child { grid-column: 1/-1 }
+.room-inventory dialog[data-inline] { background-color: var(--field-blue) }
+.decision-grid:has(dialog[open]) { grid-template-columns: minmax(0,5fr) minmax(0,7fr) }
+.decision-grid:has(dialog[open]) table,
+.room-inventory:has(dialog[data-inline][open]) table {
+  display: block;
+  min-width: 0;
+  background: transparent;
+}
+:is(.decision-grid,.room-inventory):has(dialog[data-inline][open]) table thead {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+:is(.decision-grid,.room-inventory):has(dialog[data-inline][open]) tbody { display: grid; gap: 12px }
+:is(.decision-grid,.room-inventory):has(dialog[data-inline][open]) tbody tr {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 16px;
+  background: var(--raised);
+  border-radius: 14px;
+  gap: 8px;
+}
+.workspace main :is(.decision-grid,.room-inventory):has(dialog[data-inline][open]) table tbody td {
+  padding: 0;
+  border: none;
+  text-align: left;
+  white-space: normal;
+}
+:is(.decision-grid,.room-inventory):has(dialog[data-inline][open]) td:is(:first-child,:last-child),
+.decision-grid:has(dialog[open]) td:nth-child(2) { grid-column: 1/-1 }
+.decision-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; overflow-wrap: anywhere; color: var(--muted) }
+.moderation-workbench:has(.review-detail) { grid-template-columns: minmax(300px,1fr) minmax(0,2fr) }
+.moderation-workbench:has(.review-detail) > div,
+.workspace .moderation-workbench .review-detail { grid-template-columns: minmax(0,1fr) }
+.workspace .moderation-workbench .review-detail { padding: 0; border: none; background: none }
+.workspace main .availability td button { height: 56px; border-radius: 10px; font-variant-numeric: tabular-nums }
+.workspace main .availability td button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--lagoon); background: #115965 }
+.workspace .rate-editor { max-width: 760px; margin-right: auto }
+.workspace .rate-editor [role=alert] { background: #ffb94414; border: 1px solid #ffb94455; color: #ffdc94 }
+.rate-comparison { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; background: var(--field-blue); padding: 16px; border-radius: 12px }
+.rate-comparison strong { color: var(--lagoon) }
+
+/* Animate the content, keeping the sticky navigation and active forms stable. */
+@keyframes lake-arrive {
+  from { opacity: 0; translate: 0 10px }
+  to { opacity: 1; translate: 0 0 }
+}
+@keyframes lake-reveal {
+  from { opacity: 0; clip-path: inset(0 0 8% round 16px) }
+  to { opacity: 1; clip-path: inset(0 round 16px) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace main > div, .lake-site main:not([data-page=home]) > section,
+  .workspace dialog[open], .workspace .review-detail, .stay-caption, .lake-site main [role=tabpanel] {
+    animation: lake-arrive .36s var(--lake-ease) backwards;
+  }
+  :is(.workspace,.lake-site,.lake-auth) :is(button,a, .stitch-field) {
+    transition: background-color .18s, border-color .18s, color .18s, box-shadow .18s, scale .18s var(--lake-ease);
+  }
+  :is(.workspace,.lake-site,.lake-auth) button:not(:disabled):active { scale: .975 }
+  :is(.lake-tile,.stay-cover) img { transition: scale .65s var(--lake-ease) }
+  :is(.lake-tile,.stay-cover):hover img { scale: 1.035 }
+  .workspace tbody tr { transition: background-color .18s }
+  .lake-site .booking-steps li, .lake-site .route-box, .workspace .booking-row {
+    transition: translate .24s var(--lake-ease), box-shadow .24s;
+  }
+  .lake-site .booking-steps li:hover, .workspace .booking-row:hover {
+    translate: 0 -3px;
+    box-shadow: 0 12px 28px #02122652;
+  }
+  @supports (animation-timeline: view()) {
+    .lake-site .booking-steps li, .lake-site .route-box {
+      animation: lake-reveal linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 38%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.workspace,.lake-site,.lake-auth) *, :is(.workspace,.lake-site,.lake-auth) *::before,
+  :is(.workspace,.lake-site,.lake-auth) *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

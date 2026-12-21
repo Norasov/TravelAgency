@@ -15,7 +15,7 @@ export function PublicLayout() {
         </Suspense>
       )}
       <Header />
-      <main id="main" className="flex-1" tabIndex={-1}>
+      <main data-page={pathname.split('/')[1] || 'home'} id="main" className="flex-1" tabIndex={-1}>
         <Outlet />
       </main>
       {!auth && (

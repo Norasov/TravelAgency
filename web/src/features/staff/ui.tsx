@@ -91,17 +91,21 @@ export interface DialogHandle {
 }
 
 /** Окно по центру с затемнением (ТЗ 3.1); Esc закрывает его — это умеет сам <dialog>. */
-export const Dialog = forwardRef<DialogHandle, { title: string; children: ReactNode; wide?: boolean; onClose?: () => void }>(function Dialog(
-  { title, children, wide, onClose },
+export const Dialog = forwardRef<DialogHandle, { title: string; children: ReactNode; wide?: boolean; inline?: boolean; onClose?: () => void }>(function Dialog(
+  { title, children, wide, inline, onClose },
   handle,
 ) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
-  useImperativeHandle(handle, () => ({ open: () => ref.current?.showModal(), close: () => ref.current?.close() }), []);
+  useImperativeHandle(handle, () => ({ open: () => inline ? ref.current?.show() : ref.current?.showModal(), close: () => ref.current?.close() }), [inline]);
   return (
     <dialog
       ref={ref}
       aria-label={title}
+      data-inline={inline || undefined}
+      onKeyDown={(event) => {
+        if (inline && event.key === 'Escape' && !event.defaultPrevented) ref.current?.close();
+      }}
       onClose={onClose}
       className={cn(
         'm-auto max-h-[calc(100vh-48px)] rounded-pill border border-dark-outline-variant bg-dark-surface-container-high p-0 text-dark-on-surface backdrop:bg-black/60',

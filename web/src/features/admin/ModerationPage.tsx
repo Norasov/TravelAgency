@@ -1,3 +1,5 @@
+import { Photo } from '@/components/Photo';
+import { listingImage } from '@/lib/listingImage';
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Check, ExternalLink, Search, Users, X } from 'lucide-react';
@@ -100,6 +102,7 @@ export function ModerationPage() {
           </ButtonLink>
         </Panel>
       </div>
+      <div className="moderation-workbench">
       <div className="grid grid-cols-2 items-start gap-6">
         <PendingList kind="tour" items={pendingTours.data?.data ?? []} total={pendingTours.data?.totalRecords}
           page={tourPage} totalPages={pendingTours.data?.totalPages ?? 1} onPage={setTourPage}
@@ -111,6 +114,7 @@ export function ModerationPage() {
           onOpen={(id) => set({ kind: 'stay', id })} />
       </div>
       {current ? <Review key={`${current.kind}-${current.id}`} kind={current.kind} id={current.id} /> : null}
+      </div>
     </div>
   );
 }
@@ -181,7 +185,7 @@ function Review({ kind, id }: { kind: Kind; id: string }) {
         <h2 className="font-headline text-headline-sm uppercase">{title}</h2>
         {item.data.imageUrl ? (
           <div className="aspect-[16/7] overflow-hidden rounded-field bg-dark-surface-container">
-            <img src={item.data.imageUrl} alt="" className="size-full object-cover" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
+            <Photo src={listingImage(item.data.imageUrl, title, kind === 'tour' ? 'tours' : 'stays')} alt={title} sizes="48vw" className="size-full" />
           </div>
         ) : (
           <p className="font-body text-body-md text-ice-blue">{t('admin.moderation.noPhoto')}</p>

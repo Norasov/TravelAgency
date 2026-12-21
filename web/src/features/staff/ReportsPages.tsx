@@ -7,6 +7,7 @@ import { DatesField } from '@/components/DatesField';
 import { ErrorState } from '@/components/ErrorState';
 import { useMoney } from '@/components/Money';
 import { StatusBadge, type BookingStatus } from '@/components/StatusBadge';
+import { Select } from '@/components/ui/Select';
 import { TableScroll } from '@/components/ui/TableScroll';
 import { cn } from '@/lib/cn';
 import { formatDay, formatNumber, parseDateOnly } from '@/lib/format';
@@ -236,8 +237,11 @@ export function StayOccupancyPage() {
 
   if (report.isError) return <ErrorState error={report.error} onRetry={() => void report.refetch()} />;
   const data = report.data;
-  const houses = data?.guesthouses
-    ?.slice()
+  const region = get('region') ?? '';
+  const house = get('house') ?? '';
+  const regionHouses = data?.guesthouses?.filter(h => !region || h.destinationId === region);
+  const houses = regionHouses
+    ?.filter(h => !house || h.guesthouseId === house)
     .sort((a, b) => (sort.by === 'name' ? (a.name ?? '').localeCompare(b.name ?? '') : (a.occupancyPercent ?? 0) - (b.occupancyPercent ?? 0)) * (sort.desc ? -1 : 1));
   const day = (v: string) => formatDay(parseDateOnly(v), language);
 
@@ -248,6 +252,17 @@ export function StayOccupancyPage() {
         lead={data ? t('staff.stayOccupancy.lead', { from: day(data.from!), to: day(data.to!) }) : undefined}
         actions={<DatesField className="w-80" label={t('staff.period')} placeholder={t('staff.stayOccupancy.next30')} from={from} to={to} onChange={(f, tt) => set({ from: f, to: tt })} />}
       />
+      <div className="grid max-w-2xl grid-cols-2 gap-3">
+        <Select label={t('staff.stayOccupancy.destination')} value={region} onChange={event => set({ region: event.target.value || undefined, house: undefined })}>
+          <option value="">{t('staff.stayOccupancy.allRegions')}</option>
+          {Array.from(new Map(data?.guesthouses?.map(h => [h.destinationId, h.destinationName]))).map(([id, name]) =>
+            <option key={id} value={id}>{name}</option>)}
+        </Select>
+        <Select label={t('staff.col.stay')} value={house} onChange={event => set({ house: event.target.value || undefined })}>
+          <option value="">{t('staff.stayOccupancy.allHouses')}</option>
+          {regionHouses?.map(h => <option key={h.guesthouseId} value={h.guesthouseId}>{h.name}</option>)}
+        </Select>
+      </div>
       <div className="grid grid-cols-12 items-start gap-6">
         <div className="col-span-12 xl:col-span-8">
           <TableScroll label={t('staff.stayOccupancy.houses')}>
@@ -259,6 +274,8 @@ export function StayOccupancyPage() {
                   <th scope="col" className={cn(th, 'text-right')}>
                     {t('staff.stayOccupancy.nights')}
                   </th>
+                  <th scope="col" className={cn(th, 'text-right')}>{t('staff.stayOccupancy.available')}</th>
+                  <th scope="col" className={cn(th, 'text-right')}>{t('staff.stayOccupancy.closed')}</th>
                   <SortTh label={t('staff.departures.load')} field="occupancy" sortBy={sort.by} desc={sort.desc} onSort={(by, desc) => setSort({ by, desc })} />
                 </tr>
               </thead>
@@ -274,14 +291,15 @@ export function StayOccupancyPage() {
                         </td>
                         <td className={cn(td, 'whitespace-nowrap text-right tabular-nums')}>
                           {t('staff.stayOccupancy.booked', { booked: h.bookedNights, total: h.roomNights })}
-                          {h.blockedNights ? <span className="block text-body-sm text-dark-on-surface-variant">{t('staff.stayOccupancy.blocked', { count: h.blockedNights })}</span> : null}
                         </td>
+                        <td className={cn(td, 'text-right')}>{formatNumber(Math.max(0, (h.roomNights ?? 0) - (h.bookedNights ?? 0) - (h.blockedNights ?? 0)), language)}</td>
+                        <td className={cn(td, 'text-right')}>{formatNumber(h.blockedNights ?? 0, language)}</td>
                         <td className={td}>
                           <Load percent={h.occupancyPercent ?? 0} />
                         </td>
                       </tr>
                     ))
-                  : <SkeletonRows cols={3} />}
+                  : <SkeletonRows cols={5} />}
               </tbody>
             </table>
           </TableScroll>

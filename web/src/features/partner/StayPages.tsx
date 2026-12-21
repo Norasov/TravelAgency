@@ -341,6 +341,7 @@ function Rooms({ stayId, rooms }: { stayId: string; rooms: Room[] }) {
 
   return (
     <Panel
+      className="room-inventory"
       title={t('partner.stays.roomsTitle')}
       actions={
         <Button
@@ -423,7 +424,7 @@ function Rooms({ stayId, rooms }: { stayId: string; rooms: Room[] }) {
         </TableScroll>
       )}
 
-      <Dialog ref={formDialog} title={editing ? t('partner.stays.editRoom', { name: editing.name }) : t('partner.stays.addRoom')} onClose={() => setEditing(null)}>
+      <Dialog inline ref={formDialog} title={editing ? t('partner.stays.editRoom', { name: editing.name }) : t('partner.stays.addRoom')} onClose={() => setEditing(null)}>
         <RoomForm
           key={editing?.id ?? 'new'}
           initial={editing ?? undefined}

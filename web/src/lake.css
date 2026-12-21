@@ -864,7 +864,6 @@
   font: 700 32px/40px var(--heading);
   letter-spacing: -0.5px;
 }
-.discovery-links,
 .discovery,
 .discovery > div,
 .saved-tabs {
@@ -873,12 +872,6 @@
   gap: 6px;
   flex-wrap: wrap;
 }
-.discovery-links {
-  border-radius: 99px;
-  background: #0b2c50;
-  padding: 5px;
-}
-.discovery-links a,
 .discovery button,
 .saved-tabs button,
 .workspace [role='tab'] {
@@ -897,12 +890,10 @@
 }
 .discovery a:hover,
 .discovery button:hover,
-.saved-tabs button:hover,
-.discovery-links a:hover {
+.saved-tabs button:hover {
   color: white;
   background: #174269;
 }
-.discovery-links [aria-current],
 .saved-tabs button[aria-pressed='true'],
 .workspace [role='tab'][aria-selected='true'] {
   background: var(--lagoon);

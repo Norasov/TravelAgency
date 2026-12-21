@@ -150,7 +150,7 @@ function CabinetShell({ title, items, roles, toasts }: { title: string; items: M
             )}
           </ul>
         </nav>
-        <main id="main" className="min-w-0 flex-1" tabIndex={-1}>
+        <main data-page={here.pathname.split('/')[2] || 'overview'} id="main" className="min-w-0 flex-1" tabIndex={-1}>
           <Guard roles={roles} />
         </main>
       </div>

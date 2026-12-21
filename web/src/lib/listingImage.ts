@@ -25,3 +25,10 @@ export function listingImage(src: string | null | undefined, title: string, kind
   const match = places.findIndex((pattern) => pattern.test(title));
   return match < 0 ? src : '/lake/' + (match + (kind === 'tours' ? 2 : 5)) + '.webp';
 }
+
+/** Normalize the demo URLs in legacy covers and the newer Photos array alike. */
+export function listingGallery(photos: string[] | null | undefined, cover: string | null | undefined, title: string, kind: 'tours' | 'stays') {
+  return (photos?.length ? photos : [cover])
+    .map(src => listingImage(src, title, kind))
+    .filter((url): url is string => Boolean(url));
+}

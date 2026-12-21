@@ -1,4 +1,4 @@
-import { listingImage } from '@/lib/listingImage';
+import { listingGallery } from '@/lib/listingImage';
 import { Favorite } from '@/components/Favorite';
 import { useEffect } from 'react';
 import { BedDouble, ChevronRight, Coffee, LogIn, MapPin, Phone, ShieldCheck, UserRound, Users } from 'lucide-react';
@@ -77,7 +77,7 @@ export function StayPage() {
   const nights = datesSet ? nightsBetween(query.checkIn!, query.checkOut!) : 0;
   const altitude = data.altitudeMeters ?? data.destinationAltitudeMeters ?? altitudeOf(data.destinationName);
   const facts = [
-    { icon: <MapPin />, text: data.address || data.destinationName || '' },
+    { icon: <MapPin />, text: data.destinationName || '' },
     altitude ? { icon: <MapPin />, text: t('profile.meters', { value: formatNumber(altitude, language) }) } : null,
     { icon: <Coffee />, text: data.breakfastIncluded ? t('stays.breakfast') : t('stays.noBreakfast') },
     { icon: <UserRound />, text: <Link to={`/partners/${data.partnerId}`} className="hover:text-sky-accent hover:underline">{t('stays.host', { name: data.partnerName })}</Link> },
@@ -107,30 +107,32 @@ export function StayPage() {
               </li>
             </ol>
           </nav>
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div className="flex min-w-0 max-w-4xl flex-col gap-3">
-              <h1 className="break-words font-headline text-headline-lg uppercase">{data.name}</h1>
-              <ul className="flex flex-wrap gap-x-5 gap-y-2">
-                {facts.map((f, i) => (
-                  <li key={i} className="flex items-center gap-2 font-body text-body-md text-sky-light [&_svg]:size-[18px] [&_svg]:shrink-0 [&_svg]:text-ice-blue">
-                    {f.icon}
-                    {f.text}
-                  </li>
-                ))}
-              </ul>
+          <div className="stay-cover">
+            <Gallery photos={listingGallery(data.photos, data.imageUrl, data.name ?? '', 'stays')} title={data.name ?? ''} />
+            <div className="stay-caption flex flex-wrap items-end justify-between gap-6">
+              <div className="flex min-w-0 max-w-4xl flex-col gap-3">
+                <h1 className="break-words font-headline text-headline-lg uppercase">{data.name}</h1>
+                <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                  {facts.map((f, i) => (
+                    <li key={i} className="flex items-center gap-2 font-body text-body-md text-sky-light [&_svg]:size-[18px] [&_svg]:shrink-0 [&_svg]:text-ice-blue">
+                      {f.icon}
+                      {f.text}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <Favorite type="stays" id={data.id!} title={data.name ?? ''} />
+              <ShareButtons title={data.name ?? ''} price={data.priceFrom != null ? t('money.perNight', { price: money.long(data.priceFrom) }) : ''} sharePath={`/share/stays/${data.id}`} />
             </div>
-            <Favorite type="stays" id={data.id!} title={data.name ?? ''} />
-            <ShareButtons title={data.name ?? ''} price={data.priceFrom != null ? t('money.perNight', { price: money.long(data.priceFrom) }) : ''} sharePath={`/share/stays/${data.id}`} />
           </div>
-          <Gallery photos={data.photos?.length ? data.photos : [listingImage(data.imageUrl, data.name ?? '', 'stays')].filter((url): url is string => Boolean(url))} title={data.name ?? ''} />
           {data.description ? <p className="max-w-prose font-body text-body-lg">{data.description}</p> : null}
           <MapLink latitude={data.latitude} longitude={data.longitude} />
         </div>
       </section>
 
-      <section className="bg-teal-deep py-12 text-on-teal-deep" aria-labelledby="rooms-title">
+      <section className="stay-availability bg-teal-deep py-12 text-on-teal-deep" aria-labelledby="rooms-title">
         <div className={cn(container, 'flex flex-col gap-6')}>
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <aside className="stay-picker">
             <h2 id="rooms-title" className="font-headline text-headline-md uppercase">
               {t('stayPage.rooms')}
             </h2>
@@ -147,7 +149,6 @@ export function StayPage() {
                 <Stepper title={t('stayCatalog.guests')} value={guests} min={1} max={20} onChange={(v) => update({ guests: v })} />
               </div>
             </div>
-          </div>
           {datesError ? (
             <p role="alert" className="rounded-field border border-dashed border-ice-blue/60 bg-white/5 p-4 font-body text-body-md">
               {datesError}
@@ -156,6 +157,7 @@ export function StayPage() {
             <p className="font-body text-body-md text-sky-light">{t('stayPage.datesHint')}</p>
           ) : null}
 
+          </aside>
           <ul className={cn('flex flex-col gap-3 transition-opacity', stay.isFetching && 'opacity-60')} aria-busy={stay.isFetching}>
             {rooms.map((room) => (
               <li key={room.id}>

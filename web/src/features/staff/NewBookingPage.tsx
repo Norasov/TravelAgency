@@ -74,6 +74,8 @@ function Wizard({ clientId, tourId, urlStep, go }: { clientId: string; tourId: s
   const hasHotel = Boolean(tour.data?.hotelId);
   const calc: CalcState = { ...rawCalc, roomTypeId: rawCalc.roomTypeId ?? (hasHotel ? standardRoom : undefined) };
   const total = calc.adults + calc.children + calc.infants;
+  const [selected, setSelected] = useState(0);
+  const active = Math.max(0, Math.min(selected, total - 1));
   const [tourists, setTourists] = useState<TouristDraft[]>([]);
   const list = useMemo(() => resize(tourists, total), [tourists, total]);
   const [passportsNow, setPassportsNow] = useState(true);
@@ -132,7 +134,7 @@ function Wizard({ clientId, tourId, urlStep, go }: { clientId: string; tourId: s
   const failed = [client, tour, departures].find((q) => q.isError && q.fetchStatus !== 'idle');
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="agent-booking flex flex-col gap-6">
       <PageHead title={t('staff.newBooking')} />
       <ol className="grid grid-cols-4 gap-3" aria-label={t('booking.stepsLabel')}>
         {steps.map((label, i) => {
@@ -192,7 +194,20 @@ function Wizard({ clientId, tourId, urlStep, go }: { clientId: string; tourId: s
           {step === 3 ? (
             <Panel title={t('booking.touristsTitle')}>
               <Checkbox label={t('booking.passportsNow')} hint={t('staff.passportsHint')} checked={passportsNow} onChange={(e) => setPassportsNow(e.target.checked)} />
-              {list.map((tourist, i) => (
+              <div className="traveler-summary">
+                <span>{t('booking.step.tourists')} · {active+1} / {total}</span>
+                <progress max={Math.max(1,total)} value={check?.errors.filter(e=>!Object.keys(e).length).length??0} aria-label={t('booking.touristsTitle')}/>
+              </div>
+              <div className="flex max-h-24 flex-wrap items-center gap-2 overflow-y-auto">
+                {list.map((_,i) => {
+                  const valid = check && !Object.keys(check.errors[i] ?? {}).length;
+                  return <button key={i} type="button" aria-pressed={i===active} onClick={()=>setSelected(i)}
+                    className={i===active ? 'h-10 rounded-full bg-sky-accent px-4 text-on-sky-accent' : 'h-10 rounded-full bg-white/10 px-4'}>
+                    {i+1}{valid ? ' ✓' : showErrors ? ' !' : ''}
+                  </button>;
+                })}
+              </div>
+              {list.map((tourist, i) => i === active && (
                 <TouristFields
                   key={i}
                   index={i}
@@ -209,17 +224,24 @@ function Wizard({ clientId, tourId, urlStep, go }: { clientId: string; tourId: s
               {showErrors && check?.composition ? <FieldError id="composition" message={t('booking.err.composition', { got: personsText(t, check.composition), want: personsText(t, calc) })} /> : null}
               {showErrors && check?.duplicatePassport ? <FieldError id="dup" message={t('booking.err.duplicatePassport')} /> : null}
               <div className="flex justify-between gap-3">
-                <Button variant="secondary" icon={<ArrowLeft strokeWidth={2} />} onClick={() => go({ step: '2' })}>
+                <Button variant="secondary" icon={<ArrowLeft strokeWidth={2} />} onClick={() => active > 0 ? setSelected(active - 1) : go({ step: '2' })}>
                   {t('booking.back')}
                 </Button>
                 <Button
                   icon={<ArrowRight strokeWidth={2} />}
                   onClick={() => {
                     setShowErrors(true);
-                    if (check?.ok) go({ step: '4' });
+                    if (active < total - 1 && !Object.keys(check?.errors[active] ?? {}).length) {
+                      setSelected(active + 1);
+                      setShowErrors(false);
+                      return;
+                    }
+                    const invalid = check?.errors.findIndex(e => Object.keys(e).length > 0) ?? -1;
+                    if (invalid >= 0) setSelected(invalid);
+                    else if (check?.ok) go({ step: '4' });
                   }}
                 >
-                  {t('booking.toReview')}
+                  {active < total - 1 ? t('lake.nextTourist') : t('booking.toReview')}
                 </Button>
               </div>
             </Panel>

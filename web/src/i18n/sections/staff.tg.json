@@ -179,6 +179,10 @@
       "Completed": "Гузашт"
     },
     "stayOccupancy": {
+      "available": "Озод",
+      "closed": "Баста",
+      "allHouses": "Ҳамаи хонаҳо",
+      "allRegions": "Ҳамаи самтҳо",
       "lead": "Аз {{from}} то {{to}}",
       "next30": "30 рӯзи наздик",
       "houses": "Аз рӯи хонаҳо",

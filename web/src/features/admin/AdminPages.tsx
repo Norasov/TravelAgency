@@ -264,7 +264,7 @@ export function PartnersPage() {
   const rows = partners.data?.data;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="partner-queue flex flex-col gap-6">
       <PageHead title={t('layout.partners')} lead={partners.data ? t('admin.partners.found', { count: partners.data.totalRecords }) : undefined} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <Segmented
@@ -285,6 +285,7 @@ export function PartnersPage() {
           ))}
         </Select>
       </div>
+      <div className="decision-grid">
       {partners.isError ? (
         <ErrorState error={partners.error} onRetry={() => void partners.refetch()} />
       ) : rows && rows.length === 0 ? (
@@ -369,10 +370,12 @@ export function PartnersPage() {
           </table>
         </TableScroll>
       )}
-      <Pagination page={page} total={partners.data?.totalPages ?? 1} onChange={(p) => set({ page: p })} />
-      <Dialog ref={dialog} title={action ? t(action.to === 'Approved' ? (action.partner.status === 'Approved' ? 'admin.partners.commissionOne' : 'admin.partners.approveOne') : 'admin.partners.blockOne', { name: action.partner.companyName }) : ''} onClose={() => setAction(null)}>
+      <Dialog inline ref={dialog} title={action ? t(action.to === 'Approved' ? (action.partner.status === 'Approved' ? 'admin.partners.commissionOne' : 'admin.partners.approveOne') : 'admin.partners.blockOne', { name: action.partner.companyName }) : ''} onClose={() => setAction(null)}>
+        {action && <div className="decision-contact"><strong>{action.partner.fullName}</strong><span>{action.partner.destinationName}</span><span>{action.partner.phone}</span><span>{action.partner.email}</span></div>}
         {action ? <PartnerDecision key={`${action.partner.id}-${action.to}`} partner={action.partner} to={action.to} onDone={() => dialog.current?.close()} /> : null}
       </Dialog>
+      </div>
+      <Pagination page={page} total={partners.data?.totalPages ?? 1} onChange={(p) => set({ page: p })} />
     </div>
   );
 }
@@ -584,7 +587,7 @@ export function CurrenciesPage() {
   const stale = list?.filter((c) => isStale(c, now)) ?? [];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="rate-editor flex flex-col gap-6">
       <PageHead title={t('layout.currencies')} lead={t('admin.rates.lead')} />
       {stale.length ? (
         <p role="alert" className="flex items-start gap-3 rounded-field border border-dashed border-ice-blue/70 bg-white/5 p-4 font-body text-body-md">
@@ -657,7 +660,7 @@ export function CurrenciesPage() {
           </table>
         </TableScroll>
       )}
-      <Dialog ref={dialog} title={editing ? t('admin.rates.editOne', { code: editing.code }) : ''} onClose={() => setEditing(null)}>
+      <Dialog inline ref={dialog} title={editing ? t('admin.rates.editOne', { code: editing.code }) : ''} onClose={() => setEditing(null)}>
         {editing ? <RateForm key={editing.code} currency={editing} onDone={() => dialog.current?.close()} /> : null}
       </Dialog>
     </div>
@@ -690,6 +693,10 @@ function RateForm({ currency, onDone }: { currency: Currency; onDone: () => void
         if (!error) send.mutate();
       }}
     >
+      <div className="rate-comparison">
+        <span>{t('admin.rates.oneIs', { code: currency.code, value: formatDecimal(currency.rateToTjs ?? 0, language, 4) })}</span>
+        <strong aria-live="polite">{!error && t('admin.rates.oneIs', { code: currency.code, value: formatDecimal(value, language, 4) })}</strong>
+      </div>
       <Field label={t('admin.rates.rateLabel', { code: currency.code })} inputMode="decimal" autoFocus value={rate} onChange={(e) => setRate(e.target.value)} error={touched ? error : undefined} />
       {!error ? (
         <p className="font-body text-body-md text-dark-on-surface-variant">

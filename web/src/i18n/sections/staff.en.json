@@ -179,6 +179,10 @@
       "Completed": "Completed"
     },
     "stayOccupancy": {
+      "available": "Available",
+      "closed": "Blocked",
+      "allHouses": "All guesthouses",
+      "allRegions": "All destinations",
       "lead": "{{from}} to {{to}}",
       "next30": "Next 30 days",
       "houses": "By guesthouse",

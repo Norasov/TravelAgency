@@ -1,5 +1,5 @@
 import { Itinerary } from './Itinerary';
-import { listingImage } from '@/lib/listingImage';
+import { listingGallery } from '@/lib/listingImage';
 import { Favorite } from '@/components/Favorite';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, Check, ChevronRight, Copy, Hotel, Languages, MapPin, Moon, Send, Star, UserRound, Users } from 'lucide-react';
@@ -102,14 +102,15 @@ export function ShareButtons({ title, price, sharePath }: { title: string; price
 /** Галерея: крупное фото и до четырёх маленьких (Б-2: фото из Photos, первое — главное). */
 export function Gallery({ photos, title }: { photos: string[]; title: string }) {
   const { t } = useTranslation();
-  const [active, setActive] = useState(0);
+  const [selected, setActive] = useState(0);
   const list = photos.length ? photos : [''];
+  const active = Math.min(selected, list.length - 1);
   return (
-    <section aria-label={t('tourPage.gallery')} className="flex flex-col gap-3">
-      <Photo src={list[active] || null} alt={title} eager sizes="(min-width: 1280px) 60vw, 66vw" className="h-[clamp(280px,32vw,440px)] w-full max-w-full rounded-xl" />
+    <section aria-label={t('tourPage.gallery')} className="listing-gallery flex flex-col gap-3">
+      <Photo key={list[active]} src={list[active] || null} alt={title} eager sizes="(min-width: 1280px) 60vw, 66vw" className="h-[clamp(280px,32vw,440px)] w-full max-w-full rounded-xl" />
       {list.length > 1 ? (
         <div className="grid grid-cols-5 gap-3">
-          {list.slice(0, 5).map((src, i) => (
+          {list.map((src, i) => (
             <button
               key={src}
               type="button"
@@ -242,8 +243,8 @@ export function TourPage() {
     .filter(Boolean)
     .map((l) => t(`guideLanguages.${l}`, { defaultValue: l }))
     .join(', ');
+  const locationLabel = data.isDomestic ? data.destinationName : `${data.destinationName}, ${data.countryName}`;
   const facts = [
-    { icon: <MapPin />, text: data.isDomestic ? data.destinationName : `${data.destinationName}, ${data.countryName}` },
     { icon: <Moon />, text: data.nights ? t('catalog.nights', { count: data.nights }) : t('tour.days', { count: 1 }) },
     { icon: <CalendarDays />, text: t(`tourTypes.${data.tourType}`) },
     data.hotelName ? { icon: <Hotel />, text: `${data.hotelName}${data.hotelStars ? ` · ${'★'.repeat(data.hotelStars)}` : ''}` } : null,
@@ -279,21 +280,17 @@ export function TourPage() {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="flex min-w-0 max-w-4xl flex-col gap-3">
               <h1 className="break-words font-headline text-headline-lg uppercase">{data.title}</h1>
-              <ul className="flex flex-wrap gap-x-5 gap-y-2">
-                {facts.map((f, i) => (
-                  <li key={i} className="flex items-center gap-2 font-body text-body-md text-sky-light [&_svg]:size-[18px] [&_svg]:shrink-0 [&_svg]:text-ice-blue">
-                    {f.icon}
-                    {f.text}
-                  </li>
-                ))}
-              </ul>
+              <div className="flex items-center gap-2 text-body-md text-sky-light">
+                <MapPin className="size-4 text-sky-accent" aria-hidden />
+                {locationLabel}
+              </div>
             </div>
             <Favorite type="tours" id={data.id!} title={data.title ?? ''} />
             <ShareButtons title={data.title ?? ''} price={data.priceFrom != null ? t('money.from', { price: money.long(data.priceFrom) }) : ''} sharePath={`/share/tours/${data.id}`} />
           </div>
 
           <div className="relative">
-            <Gallery photos={data.photos?.length ? data.photos : [listingImage(data.imageUrl, data.title ?? '', 'tours')].filter((url): url is string => Boolean(url))} title={data.title ?? ''} />
+            <Gallery photos={listingGallery(data.photos, data.imageUrl, data.title ?? '', 'tours')} title={data.title ?? ''} />
             {altitude ? (
               <span className="absolute left-4 top-4 rounded-full bg-ice-blue px-3 py-1 font-headline text-label-md text-on-ice-blue tabular-nums">
                 {t('profile.meters', { value: new Intl.NumberFormat(language === 'en' ? 'en-US' : 'ru-RU').format(altitude) })}
@@ -306,6 +303,14 @@ export function TourPage() {
       <section className="bg-teal-deep py-12 text-on-teal-deep">
         <div className={cn(container, 'grid grid-cols-12 items-start gap-6 xl:gap-10')}>
           <div className="col-span-7 flex min-w-0 flex-col gap-10 xl:col-span-8">
+            <ul className="tour-facts">
+              {facts.map((f, i) => (
+                <li key={i} className="flex items-center gap-2 font-body text-body-md text-sky-light [&_svg]:size-[18px] [&_svg]:shrink-0 [&_svg]:text-ice-blue">
+                  {f.icon}
+                  {f.text}
+                </li>
+              ))}
+            </ul>
             {data.description ? (
               <section aria-labelledby="about-title" className="flex flex-col gap-3">
                 <h2 id="about-title" className="font-headline text-headline-md uppercase">

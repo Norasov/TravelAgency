@@ -15,7 +15,7 @@ import { usePrefs } from '@/lib/prefs';
 import { PageHead, Panel, SaveError, useUrlState } from '../staff/ui';
 
 /** Сколько ночей видно за раз: три недели помещаются на экране 1280 px без прокрутки. */
-const DAYS = 21;
+const DAYS = 14;
 
 const addDays = (date: string, n: number) => {
   const d = parseDateOnly(date);

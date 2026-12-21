@@ -109,9 +109,9 @@
       "decision": "Decision",
       "approvedNote": "Already live. If something is wrong, reject it with a reason — it will leave the catalog.",
       "approve": "Approve and publish",
-      "reject": "Reject",
+      "reject": "Reject with comment",
       "reason": "Reason for rejection",
-      "reasonHint": "The partner sees it in their account and can fix and resubmit.",
+      "reasonHint": "The partner will see your comment in their account and can edit and resubmit the listing.",
       "reasonRequired": "A reason is required to reject",
       "rejectSend": "Reject with reason"
     },

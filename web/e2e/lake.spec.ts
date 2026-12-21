@@ -83,7 +83,7 @@ test('Поиск и режимы каталога', async ({ page }) => {
   await page.locator('.place-hints button').first().click();
   await expect(page).toHaveURL(/destination=/);
   await expect(page.locator('main article').first()).toContainText(/Исканд/);
-  await page.locator('.discovery-links a[href="/stays"]').click();
+  await page.locator('header.lake-header nav a[href="/stays"]').click();
   await expect(page).toHaveURL(/stays/);
   await expect(page.locator('main article').first()).toBeVisible();
 });
@@ -117,4 +117,15 @@ test('Гостям недоступны избранное и кнопки со�
   await page.goto('/favorites');
   await expect(page).toHaveURL(/login\?returnTo=%2Ffavorites/);
   await expect(page.locator('.saved-list')).toHaveCount(0);
+});
+
+test('Навигация между каталогами есть только в шапке', async ({ page }) => {
+  for (const route of ['/tours', '/weekend', '/stays']) {
+    await page.goto(route);
+    await expect(page.locator('main .discovery input')).toBeVisible();
+    await expect(page.locator('main .discovery-head nav')).toHaveCount(0);
+    for (const path of ['/tours', '/weekend', '/stays']) {
+      await expect(page.locator('header.lake-header nav a[href="' + path + '"]')).toBeVisible();
+    }
+  }
 });

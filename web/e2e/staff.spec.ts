@@ -182,7 +182,10 @@ test('должники, выезды и загрузка домов', async ({ p
   await shot(page, 'departures', info.project.name);
 
   await page.goto('/staff/stay-occupancy');
-  await expect(page.getByRole('table', { name: 'По домам' }).locator('tbody tr')).not.toHaveCount(0);
+  const table = page.getByRole('table', { name: 'По домам' });
+  await expect(table.locator('tbody a').first()).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: 'Свободно' })).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: 'Закрыто' })).toBeVisible();
   await shot(page, 'stay-occupancy', info.project.name);
 });
 

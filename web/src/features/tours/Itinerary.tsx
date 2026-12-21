@@ -1,3 +1,4 @@
+import { Select } from '@/components/ui/Select';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -14,7 +15,7 @@ export function Itinerary({ text }: { text: string }) {
   return (
     <>
       {intro && <p className={body}>{intro}</p>}
-      <div role="group" aria-label={t('lake.program')} className="flex flex-wrap gap-2">
+      <div role="group" aria-label={t('lake.program')} className="flex flex-wrap items-center gap-2">
         {headings.slice(start, start + 5).map((h, i) => (
           <button
             key={h[1]}
@@ -26,8 +27,15 @@ export function Itinerary({ text }: { text: string }) {
             {t('lake.day')} {h[1]}
           </button>
         ))}
+        {headings.length > 5 && (
+          <Select compact className="ml-auto w-48" label={t('lake.program')} value={String(day)} onChange={event => setIndex(Number(event.target.value))}>
+            {headings.map((heading, i) => (
+              <option key={i} value={String(i)}>{t('lake.day')} {heading[1]}</option>
+            ))}
+          </Select>
+        )}
       </div>
-      <div aria-live="polite">
+      <div aria-live="polite" className="day-description">
         <p key={day} className={'lake-switch ' + body}>
           {text.slice(headings[day]!.index, headings[day + 1]?.index)}
         </p>

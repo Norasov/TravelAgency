@@ -140,6 +140,7 @@
     "calculating": "Calculating…",
     "book": "Book",
     "loginToBook": "Sign in to book",
+    "paymentOnly": "Payment in somoni only",
     "loginHint": "After signing in you’ll return to booking with these options.",
     "cancellation": "Cancellation terms",
     "cancelForeign": "Free 30+ days before; 25% fee 15–29 days before, 50% 7–14 days before, 100% after that.",
