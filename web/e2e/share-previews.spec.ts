@@ -4,7 +4,7 @@ import { DEMO, loginResult } from './session';
 const TOUR = '40000000-0000-0000-0000-000000000001';
 const STAY = '90000000-0000-0000-0000-000000000001';
 
-test('Б-9: Nginx отдаёт HTML Open Graph для опубликованных тура и дома', async ({ request, page }) => {
+test('Б-9: Прокси отдаёт HTML Open Graph для опубликованных тура и дома', async ({ request, page }) => {
   for (const path of [`/share/tours/${TOUR}`, `/share/stays/${STAY}`]) {
     const response = await request.get(path);
     expect(response.status()).toBe(200);
@@ -12,7 +12,7 @@ test('Б-9: Nginx отдаёт HTML Open Graph для опубликованны
     const html = await response.text();
     expect(html).toContain('property="og:title"');
     expect(html).toContain('property="og:description"');
-    expect(html).toContain(`property="og:url" content="http://127.0.0.1:8086${path}"`);
+    expect(html).toContain(`property="og:url" content="${new URL(response.url()).origin}${path}"`);
     const description = await page.evaluate((raw) => new DOMParser().parseFromString(raw, 'text/html').querySelector('meta[property="og:description"]')?.getAttribute('content'), html);
     expect(description).toContain('сомони');
   }

@@ -41,7 +41,7 @@ export default defineConfig({
     proxy: {
       '/api': { target: apiTarget, changeOrigin: true },
       '/swagger': { target: apiTarget, changeOrigin: true },
-      '/share': { target: apiTarget, changeOrigin: true },
+      '/share': { target: apiTarget, changeOrigin: false },
       '/uploads': { target: apiTarget, changeOrigin: true },
     },
   },

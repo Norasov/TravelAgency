@@ -1,0 +1,1741 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TravelAgency — Откройте Таджикистан</title>
+
+  <style>
+@import '../web/node_modules/@fontsource-variable/montserrat/index.css';
+@import '../web/node_modules/@fontsource-variable/lora/index.css';
+@import '../web/node_modules/@fontsource-variable/lora/wght-italic.css';
+@import '../web/node_modules/@fontsource/golos-text/cyrillic-400.css';
+@import '../web/node_modules/@fontsource/golos-text/cyrillic-ext-400.css';
+@import '../web/node_modules/@fontsource/golos-text/latin-400.css';
+@import '../web/node_modules/@fontsource/golos-text/cyrillic-500.css';
+@import '../web/node_modules/@fontsource/golos-text/cyrillic-ext-500.css';
+@import '../web/node_modules/@fontsource/golos-text/latin-500.css';
+@import '../web/node_modules/@fontsource/golos-text/cyrillic-600.css';
+@import '../web/node_modules/@fontsource/golos-text/cyrillic-ext-600.css';
+@import '../web/node_modules/@fontsource/golos-text/latin-600.css';
+/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+@layer properties;
+@layer theme, base, components, utilities;
+@layer theme {
+  :root, :host {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+      "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+      "Segoe UI Symbol", "Noto Color Emoji";
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+      "Courier New", monospace;
+    --spacing: 0.25rem;
+    --container-lg: 32rem;
+    --container-xl: 36rem;
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --tracking-tight: -0.025em;
+    --drop-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.15);
+    --blur-sm: 8px;
+    --blur-md: 12px;
+    --default-transition-duration: 150ms;
+    --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    --default-font-family: var(--font-sans);
+    --default-mono-font-family: var(--font-mono);
+  }
+}
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  html, :host {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+    font-feature-settings: var(--default-font-feature-settings, normal);
+    font-variation-settings: var(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+  b, strong {
+    font-weight: bolder;
+  }
+  code, kbd, samp, pre {
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+    font-feature-settings: var(--default-mono-font-feature-settings, normal);
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
+    font-size: 1em;
+  }
+  small {
+    font-size: 80%;
+  }
+  sub, sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+  sub {
+    bottom: -0.25em;
+  }
+  sup {
+    top: -0.5em;
+  }
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+  :-moz-focusring:where(:not(iframe)) {
+    outline: auto;
+  }
+  progress {
+    vertical-align: baseline;
+  }
+  summary {
+    display: list-item;
+  }
+  ol, ul, menu {
+    list-style: none;
+  }
+  img, svg, video, canvas, audio, iframe, embed, object {
+    display: block;
+    vertical-align: middle;
+  }
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+  button, input, select, optgroup, textarea, ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+  ::placeholder {
+    opacity: 1;
+  }
+  @supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: currentcolor;
+      @supports (color: color-mix(in lab, red, red)) {
+        color: color-mix(in oklab, currentcolor 50%, transparent);
+      }
+    }
+  }
+  textarea {
+    resize: vertical;
+  }
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+  ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+  ::-webkit-calendar-picker-indicator {
+    line-height: 1;
+  }
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+  button, input:where([type="button"], [type="reset"], [type="submit"]), ::file-selector-button {
+    appearance: button;
+  }
+  ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
+    height: auto;
+  }
+  [hidden]:where(:not([hidden="until-found"])) {
+    display: none !important;
+  }
+}
+@layer utilities {
+  .pointer-events-none {
+    pointer-events: none;
+  }
+  .absolute {
+    position: absolute;
+  }
+  .fixed {
+    position: fixed;
+  }
+  .relative {
+    position: relative;
+  }
+  .inset-0 {
+    inset: 0px;
+  }
+  .inset-x-0 {
+    inset-inline: 0px;
+  }
+  .top-0 {
+    top: 0px;
+  }
+  .top-gutter-md {
+    top: 16px;
+  }
+  .-right-12 {
+    right: calc(var(--spacing) * -12);
+  }
+  .right-0 {
+    right: 0px;
+  }
+  .right-gutter-md {
+    right: 16px;
+  }
+  .right-gutter-xl {
+    right: 32px;
+  }
+  .-bottom-10 {
+    bottom: calc(var(--spacing) * -10);
+  }
+  .bottom-gutter-lg {
+    bottom: 24px;
+  }
+  .bottom-gutter-md {
+    bottom: 16px;
+  }
+  .left-gutter-md {
+    left: 16px;
+  }
+  .left-gutter-xl {
+    left: 32px;
+  }
+  .z-10 {
+    z-index: 10;
+  }
+  .z-40 {
+    z-index: 40;
+  }
+  .z-50 {
+    z-index: 50;
+  }
+  .mx-auto {
+    margin-inline: auto;
+  }
+  .mt-1 {
+    margin-top: var(--spacing);
+  }
+  .mt-2 {
+    margin-top: calc(var(--spacing) * 2);
+  }
+  .mt-gutter-lg {
+    margin-top: 24px;
+  }
+  .mr-2 {
+    margin-right: calc(var(--spacing) * 2);
+  }
+  .mr-2\.5 {
+    margin-right: calc(var(--spacing) * 2.5);
+  }
+  .mr-3 {
+    margin-right: calc(var(--spacing) * 3);
+  }
+  .mb-gutter-lg {
+    margin-bottom: 24px;
+  }
+  .block {
+    display: block;
+  }
+  .flex {
+    display: flex;
+  }
+  .grid {
+    display: grid;
+  }
+  .hidden {
+    display: none;
+  }
+  .inline-flex {
+    display: inline-flex;
+  }
+  .aspect-\[4\/3\] {
+    aspect-ratio: 4/3;
+  }
+  .h-7 {
+    height: calc(var(--spacing) * 7);
+  }
+  .h-9 {
+    height: calc(var(--spacing) * 9);
+  }
+  .h-11 {
+    height: calc(var(--spacing) * 11);
+  }
+  .h-12 {
+    height: calc(var(--spacing) * 12);
+  }
+  .h-16 {
+    height: calc(var(--spacing) * 16);
+  }
+  .h-\[340px\] {
+    height: 340px;
+  }
+  .h-auto {
+    height: auto;
+  }
+  .h-full {
+    height: 100%;
+  }
+  .min-h-\[680px\] {
+    min-height: 680px;
+  }
+  .min-h-\[1024px\] {
+    min-height: 1024px;
+  }
+  .w-9 {
+    width: calc(var(--spacing) * 9);
+  }
+  .w-28 {
+    width: calc(var(--spacing) * 28);
+  }
+  .w-\[170px\] {
+    width: 170px;
+  }
+  .w-\[190px\] {
+    width: 190px;
+  }
+  .w-\[620px\] {
+    width: 620px;
+  }
+  .w-full {
+    width: 100%;
+  }
+  .w-px {
+    width: 1px;
+  }
+  .max-w-\[820px\] {
+    max-width: 820px;
+  }
+  .max-w-\[1040px\] {
+    max-width: 1040px;
+  }
+  .max-w-\[1440px\] {
+    max-width: 1440px;
+  }
+  .max-w-lg {
+    max-width: var(--container-lg);
+  }
+  .max-w-xl {
+    max-width: var(--container-xl);
+  }
+  .min-w-0 {
+    min-width: 0px;
+  }
+  .flex-1 {
+    flex: 1;
+  }
+  .shrink-0 {
+    flex-shrink: 0;
+  }
+  .grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+  .grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .flex-col {
+    flex-direction: column;
+  }
+  .flex-wrap {
+    flex-wrap: wrap;
+  }
+  .items-baseline {
+    align-items: baseline;
+  }
+  .items-center {
+    align-items: center;
+  }
+  .items-stretch {
+    align-items: stretch;
+  }
+  .justify-between {
+    justify-content: space-between;
+  }
+  .justify-center {
+    justify-content: center;
+  }
+  .gap-0\.5 {
+    gap: calc(var(--spacing) * 0.5);
+  }
+  .gap-1 {
+    gap: var(--spacing);
+  }
+  .gap-1\.5 {
+    gap: calc(var(--spacing) * 1.5);
+  }
+  .gap-2 {
+    gap: calc(var(--spacing) * 2);
+  }
+  .gap-2\.5 {
+    gap: calc(var(--spacing) * 2.5);
+  }
+  .gap-gutter-lg {
+    gap: 24px;
+  }
+  .gap-gutter-md {
+    gap: 16px;
+  }
+  .gap-gutter-sm {
+    gap: 8px;
+  }
+  .gap-gutter-xl {
+    gap: 32px;
+  }
+  .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .overflow-hidden {
+    overflow: hidden;
+  }
+  .overflow-x-hidden {
+    overflow-x: hidden;
+  }
+  .rounded-full {
+    border-radius: 9999px;
+  }
+  .rounded-lg {
+    border-radius: 16px;
+  }
+  .rounded-md {
+    border-radius: 12px;
+  }
+  .rounded-sm {
+    border-radius: 6px;
+  }
+  .rounded-xl {
+    border-radius: 24px;
+  }
+  .border {
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+  }
+  .border-0 {
+    border-style: var(--tw-border-style);
+    border-width: 0px;
+  }
+  .border-t {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 1px;
+  }
+  .border-r {
+    border-right-style: var(--tw-border-style);
+    border-right-width: 1px;
+  }
+  .border-b {
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 1px;
+  }
+  .border-outline {
+    border-color: #344861;
+  }
+  .border-outline-variant {
+    border-color: #1D3149;
+  }
+  .border-outline-variant\/60 {
+    border-color: color-mix(in oklab, #1D3149 60%, transparent);
+  }
+  .border-outline-variant\/70 {
+    border-color: color-mix(in oklab, #1D3149 70%, transparent);
+  }
+  .border-outline\/80 {
+    border-color: color-mix(in oklab, #344861 80%, transparent);
+  }
+  .bg-outline\/70 {
+    background-color: color-mix(in oklab, #344861 70%, transparent);
+  }
+  .bg-primary {
+    background-color: #24D7DD;
+  }
+  .bg-surface {
+    background-color: #041B32;
+  }
+  .bg-surface-field\/85 {
+    background-color: color-mix(in oklab, #0A2742 85%, transparent);
+  }
+  .bg-surface-navy {
+    background-color: #0B2C50;
+  }
+  .bg-surface-navy\/75 {
+    background-color: color-mix(in oklab, #0B2C50 75%, transparent);
+  }
+  .bg-surface-navy\/80 {
+    background-color: color-mix(in oklab, #0B2C50 80%, transparent);
+  }
+  .bg-surface-navy\/85 {
+    background-color: color-mix(in oklab, #0B2C50 85%, transparent);
+  }
+  .bg-surface-raised {
+    background-color: #103755;
+  }
+  .bg-surface\/70 {
+    background-color: color-mix(in oklab, #041B32 70%, transparent);
+  }
+  .bg-surface\/80 {
+    background-color: color-mix(in oklab, #041B32 80%, transparent);
+  }
+  .bg-transparent {
+    background-color: transparent;
+  }
+  .bg-gradient-to-b {
+    --tw-gradient-position: to bottom in oklab;
+    background-image: linear-gradient(var(--tw-gradient-stops));
+  }
+  .bg-gradient-to-br {
+    --tw-gradient-position: to bottom right in oklab;
+    background-image: linear-gradient(var(--tw-gradient-stops));
+  }
+  .bg-gradient-to-t {
+    --tw-gradient-position: to top in oklab;
+    background-image: linear-gradient(var(--tw-gradient-stops));
+  }
+  .from-surface {
+    --tw-gradient-from: #041B32;
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .from-surface-navy {
+    --tw-gradient-from: #0B2C50;
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .from-surface\/45 {
+    --tw-gradient-from: color-mix(in oklab, #041B32 45%, transparent);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .via-surface-raised {
+    --tw-gradient-via: #103755;
+    --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-via-stops);
+  }
+  .via-surface\/30 {
+    --tw-gradient-via: color-mix(in oklab, #041B32 30%, transparent);
+    --tw-gradient-via-stops: var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-via) var(--tw-gradient-via-position), var(--tw-gradient-to) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-via-stops);
+  }
+  .to-surface {
+    --tw-gradient-to: #041B32;
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .to-surface-navy {
+    --tw-gradient-to: #0B2C50;
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .to-transparent {
+    --tw-gradient-to: transparent;
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+  .object-cover {
+    object-fit: cover;
+  }
+  .object-center {
+    object-position: center;
+  }
+  .p-0 {
+    padding: 0px;
+  }
+  .p-1 {
+    padding: var(--spacing);
+  }
+  .p-gutter-lg {
+    padding: 24px;
+  }
+  .p-gutter-xl {
+    padding: 32px;
+  }
+  .px-2\.5 {
+    padding-inline: calc(var(--spacing) * 2.5);
+  }
+  .px-3 {
+    padding-inline: calc(var(--spacing) * 3);
+  }
+  .px-3\.5 {
+    padding-inline: calc(var(--spacing) * 3.5);
+  }
+  .px-4 {
+    padding-inline: calc(var(--spacing) * 4);
+  }
+  .px-5 {
+    padding-inline: calc(var(--spacing) * 5);
+  }
+  .px-7 {
+    padding-inline: calc(var(--spacing) * 7);
+  }
+  .px-page-margin {
+    padding-inline: 48px;
+  }
+  .py-1 {
+    padding-block: var(--spacing);
+  }
+  .py-1\.5 {
+    padding-block: calc(var(--spacing) * 1.5);
+  }
+  .py-2 {
+    padding-block: calc(var(--spacing) * 2);
+  }
+  .py-3 {
+    padding-block: calc(var(--spacing) * 3);
+  }
+  .py-gutter-lg {
+    padding-block: 24px;
+  }
+  .py-gutter-xl {
+    padding-block: 32px;
+  }
+  .pt-1 {
+    padding-top: var(--spacing);
+  }
+  .pt-24 {
+    padding-top: calc(var(--spacing) * 24);
+  }
+  .pt-gutter-lg {
+    padding-top: 24px;
+  }
+  .pr-3 {
+    padding-right: calc(var(--spacing) * 3);
+  }
+  .pb-20 {
+    padding-bottom: calc(var(--spacing) * 20);
+  }
+  .pb-section {
+    padding-bottom: 64px;
+  }
+  .text-center {
+    text-align: center;
+  }
+  .text-left {
+    text-align: left;
+  }
+  .font-body {
+    font-family: "Golos Text", sans-serif;
+  }
+  .font-display {
+    font-family: "Lora Variable", sans-serif;
+  }
+  .font-headline {
+    font-family: "Montserrat Variable", sans-serif;
+  }
+  .font-label {
+    font-family: "Golos Text", sans-serif;
+  }
+  .text-body-lg {
+    font-size: 16px;
+    line-height: var(--tw-leading, 24px);
+    letter-spacing: var(--tw-tracking, 0px);
+    font-weight: var(--tw-font-weight, 400);
+  }
+  .text-body-md {
+    font-size: 14px;
+    line-height: var(--tw-leading, 22px);
+    letter-spacing: var(--tw-tracking, 0px);
+    font-weight: var(--tw-font-weight, 400);
+  }
+  .text-body-sm {
+    font-size: 12px;
+    line-height: var(--tw-leading, 18px);
+    letter-spacing: var(--tw-tracking, 0px);
+    font-weight: var(--tw-font-weight, 400);
+  }
+  .text-display-hero-mobile {
+    font-size: 32px;
+    line-height: var(--tw-leading, 40px);
+    letter-spacing: var(--tw-tracking, -0.25px);
+    font-weight: var(--tw-font-weight, 500);
+  }
+  .text-headline-lg {
+    font-size: 36px;
+    line-height: var(--tw-leading, 44px);
+    letter-spacing: var(--tw-tracking, -0.5px);
+    font-weight: var(--tw-font-weight, 700);
+  }
+  .text-headline-md {
+    font-size: 28px;
+    line-height: var(--tw-leading, 36px);
+    letter-spacing: var(--tw-tracking, -0.25px);
+    font-weight: var(--tw-font-weight, 700);
+  }
+  .text-label-lg {
+    font-size: 14px;
+    line-height: var(--tw-leading, 20px);
+    letter-spacing: var(--tw-tracking, 0px);
+    font-weight: var(--tw-font-weight, 600);
+  }
+  .text-label-md {
+    font-size: 13px;
+    line-height: var(--tw-leading, 18px);
+    letter-spacing: var(--tw-tracking, 0px);
+    font-weight: var(--tw-font-weight, 500);
+  }
+  .text-label-sm {
+    font-size: 12px;
+    line-height: var(--tw-leading, 16px);
+    letter-spacing: var(--tw-tracking, 0.2px);
+    font-weight: var(--tw-font-weight, 500);
+  }
+  .text-title-lg {
+    font-size: 18px;
+    line-height: var(--tw-leading, 26px);
+    letter-spacing: var(--tw-tracking, 0px);
+    font-weight: var(--tw-font-weight, 600);
+  }
+  .text-title-md {
+    font-size: 16px;
+    line-height: var(--tw-leading, 24px);
+    letter-spacing: var(--tw-tracking, 0px);
+    font-weight: var(--tw-font-weight, 600);
+  }
+  .font-medium {
+    --tw-font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-medium);
+  }
+  .font-normal {
+    --tw-font-weight: var(--font-weight-normal);
+    font-weight: var(--font-weight-normal);
+  }
+  .font-semibold {
+    --tw-font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
+  }
+  .tracking-tight {
+    --tw-tracking: var(--tracking-tight);
+    letter-spacing: var(--tracking-tight);
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  .whitespace-nowrap {
+    white-space: nowrap;
+  }
+  .text-on-primary {
+    color: #031D31;
+  }
+  .text-on-surface {
+    color: #F7FBFF;
+  }
+  .text-on-surface-variant {
+    color: #BCD2E4;
+  }
+  .text-on-surface\/90 {
+    color: color-mix(in oklab, #F7FBFF 90%, transparent);
+  }
+  .text-primary {
+    color: #24D7DD;
+  }
+  .italic {
+    font-style: italic;
+  }
+  .tabular-nums {
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
+  }
+  .placeholder-on-surface-variant::placeholder {
+    color: #BCD2E4;
+  }
+  .opacity-15 {
+    opacity: 15%;
+  }
+  .opacity-100 {
+    opacity: 100%;
+  }
+  .shadow-2xl {
+    --tw-shadow: 0 25px 50px -12px var(--tw-shadow-color, rgb(0 0 0 / 0.25));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .shadow-xl {
+    --tw-shadow: 0 20px 25px -5px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 8px 10px -6px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .drop-shadow-sm {
+    --tw-drop-shadow-size: drop-shadow(0 1px 2px var(--tw-drop-shadow-color, rgb(0 0 0 / 0.15)));
+    --tw-drop-shadow: drop-shadow(var(--drop-shadow-sm));
+    filter: var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, );
+  }
+  .backdrop-blur-md {
+    --tw-backdrop-blur: blur(var(--blur-md));
+    -webkit-backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
+    backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
+  }
+  .backdrop-blur-sm {
+    --tw-backdrop-blur: blur(var(--blur-sm));
+    -webkit-backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
+    backdrop-filter: var(--tw-backdrop-blur, ) var(--tw-backdrop-brightness, ) var(--tw-backdrop-contrast, ) var(--tw-backdrop-grayscale, ) var(--tw-backdrop-hue-rotate, ) var(--tw-backdrop-invert, ) var(--tw-backdrop-opacity, ) var(--tw-backdrop-saturate, ) var(--tw-backdrop-sepia, );
+  }
+  .transition-all {
+    transition-property: all;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .transition-colors {
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .transition-opacity {
+    transition-property: opacity;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .transition-transform {
+    transition-property: transform, translate, scale, rotate;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .duration-300 {
+    --tw-duration: 300ms;
+    transition-duration: 300ms;
+  }
+  .duration-state-change {
+    --tw-duration: 150ms;
+    transition-duration: 150ms;
+  }
+  .duration-surface-enter {
+    --tw-duration: 250ms;
+    transition-duration: 250ms;
+  }
+  .select-none {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  @media (hover: hover) {
+    :is(:where(.group):hover .group-hover\:scale-\[1\.03\]) {
+      scale: 1.03;
+    }
+    :is(:where(.group):hover .group-hover\:text-primary) {
+      color: #24D7DD;
+    }
+  }
+  .placeholder\:text-on-surface-variant\/60::placeholder {
+    color: color-mix(in oklab, #BCD2E4 60%, transparent);
+  }
+  .focus-within\:border-primary:focus-within {
+    border-color: #24D7DD;
+  }
+  .focus-within\:ring-2:focus-within {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .focus-within\:ring-primary\/30:focus-within {
+    --tw-ring-color: color-mix(in oklab, #24D7DD 30%, transparent);
+  }
+  @media (hover: hover) {
+    .hover\:border-primary:hover {
+      border-color: #24D7DD;
+    }
+    .hover\:bg-primary-hover:hover {
+      background-color: #59F8FE;
+    }
+    .hover\:bg-surface-raised:hover {
+      background-color: #103755;
+    }
+    .hover\:bg-surface-raised\/60:hover {
+      background-color: color-mix(in oklab, #103755 60%, transparent);
+    }
+    .hover\:bg-surface-raised\/70:hover {
+      background-color: color-mix(in oklab, #103755 70%, transparent);
+    }
+    .hover\:text-on-surface:hover {
+      color: #F7FBFF;
+    }
+    .hover\:text-primary:hover {
+      color: #24D7DD;
+    }
+    .hover\:text-primary-hover:hover {
+      color: #59F8FE;
+    }
+  }
+  .focus\:ring-0:focus {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .focus\:outline-none:focus {
+    --tw-outline-style: none;
+    outline-style: none;
+  }
+  .focus-visible\:ring-2:focus-visible {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .focus-visible\:ring-primary:focus-visible {
+    --tw-ring-color: #24D7DD;
+  }
+  .focus-visible\:outline-none:focus-visible {
+    --tw-outline-style: none;
+    outline-style: none;
+  }
+  @media (width >= 40rem) {
+    .sm\:col-span-2 {
+      grid-column: span 2 / span 2;
+    }
+    .sm\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sm\:grid-cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (width >= 48rem) {
+    .md\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (width >= 64rem) {
+    .lg\:col-span-5 {
+      grid-column: span 5 / span 5;
+    }
+    .lg\:col-span-7 {
+      grid-column: span 7 / span 7;
+    }
+    .lg\:flex {
+      display: flex;
+    }
+    .lg\:grid-cols-12 {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .lg\:p-12 {
+      padding: calc(var(--spacing) * 12);
+    }
+    .lg\:text-display-hero {
+      font-size: 64px;
+      line-height: var(--tw-leading, 74px);
+      letter-spacing: var(--tw-tracking, -0.5px);
+      font-weight: var(--tw-font-weight, 500);
+    }
+  }
+}
+@property --tw-border-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+@property --tw-gradient-position {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-from {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-via {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-to {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+@property --tw-gradient-stops {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-via-stops {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-gradient-from-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+@property --tw-gradient-via-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+@property --tw-gradient-to-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-font-weight {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-tracking {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ordinal {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-slashed-zero {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-figure {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-spacing {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-numeric-fraction {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-inset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-ring-inset {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-offset-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --tw-ring-offset-color {
+  syntax: "*";
+  inherits: false;
+  initial-value: #fff;
+}
+@property --tw-ring-offset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-blur {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-brightness {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-contrast {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-grayscale {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-hue-rotate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-invert {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-opacity {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-saturate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-sepia {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-drop-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-drop-shadow-size {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-blur {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-brightness {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-contrast {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-grayscale {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-hue-rotate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-invert {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-opacity {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-saturate {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-backdrop-sepia {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-duration {
+  syntax: "*";
+  inherits: false;
+}
+@layer properties {
+  @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
+    *, ::before, ::after, ::backdrop {
+      --tw-border-style: solid;
+      --tw-gradient-position: initial;
+      --tw-gradient-from: #0000;
+      --tw-gradient-via: #0000;
+      --tw-gradient-to: #0000;
+      --tw-gradient-stops: initial;
+      --tw-gradient-via-stops: initial;
+      --tw-gradient-from-position: 0%;
+      --tw-gradient-via-position: 50%;
+      --tw-gradient-to-position: 100%;
+      --tw-font-weight: initial;
+      --tw-tracking: initial;
+      --tw-ordinal: initial;
+      --tw-slashed-zero: initial;
+      --tw-numeric-figure: initial;
+      --tw-numeric-spacing: initial;
+      --tw-numeric-fraction: initial;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
+      --tw-blur: initial;
+      --tw-brightness: initial;
+      --tw-contrast: initial;
+      --tw-grayscale: initial;
+      --tw-hue-rotate: initial;
+      --tw-invert: initial;
+      --tw-opacity: initial;
+      --tw-saturate: initial;
+      --tw-sepia: initial;
+      --tw-drop-shadow: initial;
+      --tw-drop-shadow-color: initial;
+      --tw-drop-shadow-alpha: 100%;
+      --tw-drop-shadow-size: initial;
+      --tw-backdrop-blur: initial;
+      --tw-backdrop-brightness: initial;
+      --tw-backdrop-contrast: initial;
+      --tw-backdrop-grayscale: initial;
+      --tw-backdrop-hue-rotate: initial;
+      --tw-backdrop-invert: initial;
+      --tw-backdrop-opacity: initial;
+      --tw-backdrop-saturate: initial;
+      --tw-backdrop-sepia: initial;
+      --tw-duration: initial;
+    }
+  }
+}
+</style>
+
+
+
+
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    html { scrollbar-color: #103755 #041B32; color-scheme: dark; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #041B32; }
+    ::-webkit-scrollbar-thumb { background: #103755; border-radius: 9999px; border: 2px solid #041B32; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex flex-col overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Translucent Navy Header -->
+  <header class="fixed top-0 inset-x-0 z-40 bg-surface-navy/75 backdrop-blur-md border-b border-outline-variant/60">
+    <div class="max-w-[1440px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+      <!-- Twin Peaks Logo + Wordmark -->
+      <a href="../01-homepage/Homepage.html" class="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+        <svg width="28" height="22" viewBox="0 0 28 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M1 20L9.5 3L15.5 15L19.5 7.5L27 20H1Z" fill="#24D7DD"></path>
+          <path d="M9.5 3L13.5 11L9.5 14L6 10L9.5 3Z" fill="#031D31" fill-opacity="0.28"></path>
+        </svg>
+        <span class="font-headline text-title-lg text-on-surface tracking-tight" data-design-text-token="title-lg">TravelAgency</span>
+      </a>
+
+      <!-- Primary Navigation -->
+      <nav aria-label="Основная навигация" class="hidden lg:flex items-center gap-gutter-xl">
+        <a href="../02-discovery-catalog/DiscoveryCatalog.html" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Туры</span>
+        </a>
+        <a href="../02-discovery-catalog/DiscoveryCatalog.html" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">На выходные</span>
+        </a>
+        <a href="../02-discovery-catalog/DiscoveryCatalog.html" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Гостевые дома</span>
+        </a>
+        <a href="../05-information-page/InformationPage.html" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Стать партнёром</span>
+        </a>
+      </nav>
+
+      <!-- Language + Sign In -->
+      <div class="flex items-center gap-gutter-md shrink-0">
+        <div class="relative">
+          <button type="button" id="lang-toggle" aria-expanded="false" aria-controls="lang-menu" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-raised/70 font-label text-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">language</span>
+            <span id="lang-current" data-design-text-token="label-md">RU</span>
+          </button>
+          <div id="lang-menu" hidden class="absolute right-0 mt-2 w-28 rounded-md bg-surface-navy border border-outline p-1 shadow-xl z-50">
+            <button type="button" data-lang="RU" class="lang-opt w-full flex items-center justify-between px-3 py-1.5 rounded-sm bg-surface-raised text-on-surface font-label text-label-md">
+              <span>RU</span>
+              <span class="material-symbols-outlined text-primary text-body-lg" aria-hidden="true">check</span>
+            </button>
+            <button type="button" data-lang="TJ" class="lang-opt w-full flex items-center justify-between px-3 py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-raised hover:text-on-surface font-label text-label-md">
+              <span>TJ</span>
+            </button>
+            <button type="button" data-lang="EN" class="lang-opt w-full flex items-center justify-between px-3 py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-raised hover:text-on-surface font-label text-label-md">
+              <span>EN</span>
+            </button>
+          </div>
+        </div>
+
+        <a href="#signin" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-5 py-2 rounded-full border border-outline bg-surface-navy/80 text-on-surface font-label text-label-lg hover:border-primary hover:bg-surface-raised transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span data-design-text-token="label-lg">Войти</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <!-- Full-Width Blue-Hour Alpine Lake Hero -->
+    <section class="relative w-full min-h-[680px] flex flex-col items-center justify-center pt-24 pb-20 px-page-margin overflow-hidden">
+      <img src="../web/public/lake/1.webp" alt="Вечернее горное озеро в Таджикистане и снежные вершины в персиковом закатном свете" class="absolute inset-0 w-full h-full object-cover object-center">
+      <div class="absolute inset-0 bg-gradient-to-b from-surface/45 via-surface/30 to-surface"></div>
+
+      <div class="relative z-10 w-full max-w-[1040px] mx-auto flex flex-col items-center text-center gap-gutter-md">
+        <h1 class="font-display text-display-hero-mobile lg:text-display-hero text-on-surface text-balance drop-shadow-sm" data-design-text-token="display-hero">
+          Откройте <em class="italic font-normal">Таджикистан</em>
+        </h1>
+        <p class="font-body text-body-lg text-on-surface/90 max-w-xl text-pretty" data-design-text-token="body-lg">
+          От озёр Фанских гор до вершин Памира
+        </p>
+
+        <!-- Frosted Navy Search Capsule (56–64px) -->
+        <form action="../02-discovery-catalog/DiscoveryCatalog.html" class="mt-gutter-lg w-full max-w-[820px] h-16 px-2.5 rounded-full bg-surface-navy/85 backdrop-blur-md border border-outline flex items-center justify-between gap-2 shadow-2xl">
+          <!-- Куда -->
+          <div class="flex-1 min-w-0 flex items-center gap-2.5 px-4 h-11 rounded-full hover:bg-surface-raised/60 transition-colors">
+            <span class="material-symbols-outlined text-primary text-title-lg shrink-0" aria-hidden="true">location_on</span>
+            <input type="text" placeholder="Куда" value="Искандеркуль, Фанские горы" aria-label="Куда" class="w-full bg-transparent border-0 p-0 text-on-surface placeholder-on-surface-variant font-body text-body-md focus:ring-0 focus:outline-none truncate">
+          </div>
+
+          <div class="w-px h-7 bg-outline/70 shrink-0" aria-hidden="true"></div>
+
+          <!-- Когда -->
+          <div class="w-[190px] shrink-0 flex items-center gap-2.5 px-4 h-11 rounded-full hover:bg-surface-raised/60 transition-colors">
+            <span class="material-symbols-outlined text-primary text-title-lg shrink-0" aria-hidden="true">calendar_month</span>
+            <input type="text" placeholder="Когда" value="18 – 20 мая" aria-label="Когда" class="w-full bg-transparent border-0 p-0 text-on-surface placeholder-on-surface-variant font-body text-body-md tabular-nums focus:ring-0 focus:outline-none">
+          </div>
+
+          <div class="w-px h-7 bg-outline/70 shrink-0" aria-hidden="true"></div>
+
+          <!-- 2 взрослых -->
+          <div class="w-[170px] shrink-0 flex items-center gap-2.5 px-4 h-11 rounded-full hover:bg-surface-raised/60 transition-colors">
+            <span class="material-symbols-outlined text-primary text-title-lg shrink-0" aria-hidden="true">group</span>
+            <input type="text" value="2 взрослых" aria-label="Количество гостей" class="w-full bg-transparent border-0 p-0 text-on-surface placeholder-on-surface-variant font-body text-body-md focus:ring-0 focus:outline-none">
+          </div>
+
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="h-12 px-7 rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="label-lg">Найти</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Weekend Trips from Dushanbe -->
+    <section class="max-w-[1440px] mx-auto px-page-margin py-gutter-xl">
+      <div class="flex items-baseline justify-between gap-gutter-md mb-gutter-lg">
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">На выходные из Душанбе</h2>
+        <a href="../02-discovery-catalog/DiscoveryCatalog.html" class="font-label text-label-lg text-primary hover:text-primary-hover transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Все маршруты</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <!-- Tile 1: Искандеркуль -->
+        <a href="../03-tour-stay-detail/TourStayDetail.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group relative block rounded-lg overflow-hidden aspect-[4/3] bg-surface-navy border border-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <img src="../web/public/lake/2.webp" alt="Бирюзовое горное озеро Искандеркуль" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-[1.03]">
+          <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/30 to-transparent"></div>
+          <div class="absolute top-gutter-md left-gutter-md px-3 py-1 rounded-full bg-surface/80 border border-outline-variant">
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">1 день · из Душанбе</span>
+          </div>
+          <button type="button" aria-label="Добавить Искандеркуль в избранное" class="fav-btn absolute top-gutter-md right-gutter-md w-9 h-9 rounded-full bg-surface/70 border border-outline-variant flex items-center justify-center text-on-surface hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
+          </button>
+          <div class="absolute bottom-gutter-md left-gutter-md right-gutter-md flex flex-col gap-0.5">
+            <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Искандеркуль</h3>
+            <div class="flex items-baseline gap-2 tabular-nums">
+              <span class="font-body text-title-md text-on-surface font-semibold" data-design-text-token="title-md">650 сомони</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">≈ $60</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Tile 2: Саритаг -->
+        <a href="../03-tour-stay-detail/TourStayDetail.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group relative block rounded-lg overflow-hidden aspect-[4/3] bg-surface-navy border border-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <img src="../web/public/lake/3.webp" alt="Каменная горная деревня Саритаг в Фанских горах" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-[1.03]">
+          <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/30 to-transparent"></div>
+          <div class="absolute top-gutter-md left-gutter-md px-3 py-1 rounded-full bg-surface/80 border border-outline-variant">
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">2 дня · 1 ночь</span>
+          </div>
+          <button type="button" aria-label="Добавить Саритаг в избранное" class="fav-btn absolute top-gutter-md right-gutter-md w-9 h-9 rounded-full bg-surface/70 border border-outline-variant flex items-center justify-center text-on-surface hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
+          </button>
+          <div class="absolute bottom-gutter-md left-gutter-md right-gutter-md flex flex-col gap-0.5">
+            <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Саритаг</h3>
+            <div class="flex items-baseline gap-2 tabular-nums">
+              <span class="font-body text-title-md text-on-surface font-semibold" data-design-text-token="title-md">1 280 сомони</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">≈ $118</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Tile 3: Семь озёр -->
+        <a href="../03-tour-stay-detail/TourStayDetail.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group relative block rounded-lg overflow-hidden aspect-[4/3] bg-surface-navy border border-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <img src="../web/public/lake/4.webp" alt="Маргузорские Семь озёр в ущелье Шинг" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-[1.03]">
+          <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/30 to-transparent"></div>
+          <div class="absolute top-gutter-md left-gutter-md px-3 py-1 rounded-full bg-surface/80 border border-outline-variant">
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">2 дня · Фанские горы</span>
+          </div>
+          <button type="button" aria-label="Добавить Семь озёр в избранное" class="fav-btn absolute top-gutter-md right-gutter-md w-9 h-9 rounded-full bg-surface/70 border border-outline-variant flex items-center justify-center text-on-surface hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
+          </button>
+          <div class="absolute bottom-gutter-md left-gutter-md right-gutter-md flex flex-col gap-0.5">
+            <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Семь озёр</h3>
+            <div class="flex items-baseline gap-2 tabular-nums">
+              <span class="font-body text-title-md text-on-surface font-semibold" data-design-text-token="title-md">1 490 сомони</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">≈ $138</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Guesthouses Section -->
+    <section class="max-w-[1440px] mx-auto px-page-margin py-gutter-xl">
+      <div class="flex items-baseline justify-between gap-gutter-md mb-gutter-lg">
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Гостевые дома</h2>
+        <a href="../02-discovery-catalog/DiscoveryCatalog.html" class="font-label text-label-lg text-primary hover:text-primary-hover transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Все дома</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <a href="../03-tour-stay-detail/TourStayDetail.html" class="group relative block rounded-lg overflow-hidden aspect-[4/3] bg-surface-navy border border-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <img src="../web/public/lake/5.webp" alt="Традиционный памирский дом в Хороге" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-[1.03]">
+          <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/30 to-transparent"></div>
+          <div class="absolute top-gutter-md left-gutter-md px-3 py-1 rounded-full bg-surface/80 border border-outline-variant">
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Хорог · до 6 гостей</span>
+          </div>
+          <button type="button" aria-label="Добавить Памирский дом Лал в избранное" class="fav-btn absolute top-gutter-md right-gutter-md w-9 h-9 rounded-full bg-surface/70 border border-outline-variant flex items-center justify-center text-on-surface hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
+          </button>
+          <div class="absolute bottom-gutter-md left-gutter-md right-gutter-md flex flex-col gap-0.5">
+            <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Памирский дом «Лал»</h3>
+            <div class="flex items-baseline gap-2 tabular-nums">
+              <span class="font-body text-title-md text-on-surface font-semibold" data-design-text-token="title-md">380 сомони / ночь</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">≈ $35</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="../03-tour-stay-detail/TourStayDetail.html" class="group relative block rounded-lg overflow-hidden aspect-[4/3] bg-surface-navy border border-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <img src="../web/public/lake/6.webp" alt="Эко-терраса у реки в Варзобском ущелье" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-[1.03]">
+          <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/30 to-transparent"></div>
+          <div class="absolute top-gutter-md left-gutter-md px-3 py-1 rounded-full bg-surface/80 border border-outline-variant">
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Варзоб · 40 мин от Душанбе</span>
+          </div>
+          <button type="button" aria-label="Добавить Эко-терраса Варзоб в избранное" class="fav-btn absolute top-gutter-md right-gutter-md w-9 h-9 rounded-full bg-surface/70 border border-outline-variant flex items-center justify-center text-on-surface hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
+          </button>
+          <div class="absolute bottom-gutter-md left-gutter-md right-gutter-md flex flex-col gap-0.5">
+            <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Эко-терраса «Варзоб»</h3>
+            <div class="flex items-baseline gap-2 tabular-nums">
+              <span class="font-body text-title-md text-on-surface font-semibold" data-design-text-token="title-md">540 сомони / ночь</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">≈ $50</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="../03-tour-stay-detail/TourStayDetail.html" class="group relative block rounded-lg overflow-hidden aspect-[4/3] bg-surface-navy border border-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <img src="../web/public/lake/7.webp" alt="Каменный гостевой дом в долине Ягноб" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-[1.03]">
+          <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/30 to-transparent"></div>
+          <div class="absolute top-gutter-md left-gutter-md px-3 py-1 rounded-full bg-surface/80 border border-outline-variant">
+            <span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Маргиб · завтрак включён</span>
+          </div>
+          <button type="button" aria-label="Добавить Дом в Ягнобе в избранное" class="fav-btn absolute top-gutter-md right-gutter-md w-9 h-9 rounded-full bg-surface/70 border border-outline-variant flex items-center justify-center text-on-surface hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite</span>
+          </button>
+          <div class="absolute bottom-gutter-md left-gutter-md right-gutter-md flex flex-col gap-0.5">
+            <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Дом в Ягнобе</h3>
+            <div class="flex items-baseline gap-2 tabular-nums">
+              <span class="font-body text-title-md text-on-surface font-semibold" data-design-text-token="title-md">310 сомони / ночь</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">≈ $29</span>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Pamir Highway Photographic Journey -->
+    <section class="max-w-[1440px] mx-auto px-page-margin py-gutter-xl">
+      <div class="flex items-baseline justify-between gap-gutter-md mb-gutter-lg">
+        <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Памирский тракт</h2>
+        <a href="../04-destination-guide/DestinationGuide.html" class="font-label text-label-lg text-primary hover:text-primary-hover transition-colors">
+          <span data-design-text-token="label-lg">Путеводитель по Памиру</span>
+        </a>
+      </div>
+
+      <!-- Wide Cinematic Photograph (340px high at 1440px) -->
+      <div class="relative rounded-xl overflow-hidden h-[340px] bg-surface-navy">
+        <img id="pamir-stop-img" src="../web/public/lake/8.webp" alt="Хорог — зелёная речная долина у слияния Гунта и Пянджа" class="w-full h-full object-cover object-center transition-opacity duration-300 opacity-100">
+        <!-- Soft local navy gradient only behind text at lower left -->
+        <div class="pointer-events-none absolute inset-0" style="background: radial-gradient(ellipse 55% 65% at 12% 92%, rgba(4, 27, 50, 0.88) 0%, rgba(4, 27, 50, 0.48) 48%, transparent 78%);"></div>
+
+        <div class="absolute bottom-gutter-lg left-gutter-xl right-gutter-xl max-w-lg">
+          <h3 id="pamir-stop-name" class="text-headline-lg text-on-surface font-medium" style="font-family: &#39;Lora&#39;, serif;">Хорог</h3>
+          <p id="pamir-stop-caption" class="font-body text-body-md text-on-surface/90 mt-1">Город у слияния Гунта и Пянджа</p>
+        </div>
+      </div>
+
+      <!-- Four Evenly Spaced Text-Only Stop Selectors Directly Below Image -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-lg pt-gutter-lg tabular-nums" role="tablist" aria-label="Остановки Памирского тракта">
+        <button type="button" role="tab" aria-selected="false" class="pamir-stop-btn group text-left flex flex-col gap-1 py-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-name="Душанбе" data-caption="Зелёная столица у подножия Гиссарского хребта" data-img="../../images/dushanbe_panorama.jpg" data-alt="Душанбе — панорама города на фоне Гиссарского хребта">
+          <span class="pamir-stop-label inline-flex items-center gap-1.5 font-headline text-title-md text-on-surface group-hover:text-primary transition-colors">
+            <span>Душанбе</span>
+            <span class="pamir-stop-check material-symbols-outlined text-title-md text-primary hidden" aria-hidden="true">check</span>
+          </span>
+          <span class="font-body text-body-md text-on-surface-variant">800 м</span>
+        </button>
+
+        <button type="button" role="tab" aria-selected="true" class="pamir-stop-btn group text-left flex flex-col gap-1 py-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-name="Хорог" data-caption="Город у слияния Гунта и Пянджа" data-img="../../images/khorog_valley.jpg" data-alt="Хорог — зелёная речная долина у слияния Гунта и Пянджа">
+          <span class="pamir-stop-label inline-flex items-center gap-1.5 font-headline text-title-md text-primary font-semibold transition-colors">
+            <span>Хорог</span>
+            <span class="pamir-stop-check material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span>
+          </span>
+          <span class="font-body text-body-md text-on-surface-variant">2 200 м</span>
+        </button>
+
+        <button type="button" role="tab" aria-selected="false" class="pamir-stop-btn group text-left flex flex-col gap-1 py-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-name="Мургаб" data-caption="Высокогорное плато Восточного Памира" data-img="../../images/murgab_plateau.jpg" data-alt="Мургаб — высокогорное плато Восточного Памира">
+          <span class="pamir-stop-label inline-flex items-center gap-1.5 font-headline text-title-md text-on-surface group-hover:text-primary transition-colors">
+            <span>Мургаб</span>
+            <span class="pamir-stop-check material-symbols-outlined text-title-md text-primary hidden" aria-hidden="true">check</span>
+          </span>
+          <span class="font-body text-body-md text-on-surface-variant">3 650 м</span>
+        </button>
+
+        <button type="button" role="tab" aria-selected="false" class="pamir-stop-btn group text-left flex flex-col gap-1 py-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-name="Ак-Байтал" data-caption="Суровый перевал на крыше мира" data-img="../../images/pamir_highway_pass.jpg" data-alt="Ак-Байтал — высокогорный перевал Памирского тракта">
+          <span class="pamir-stop-label inline-flex items-center gap-1.5 font-headline text-title-md text-on-surface group-hover:text-primary transition-colors">
+            <span>Ак-Байтал</span>
+            <span class="pamir-stop-check material-symbols-outlined text-title-md text-primary hidden" aria-hidden="true">check</span>
+          </span>
+          <span class="font-body text-body-md text-on-surface-variant">4 435 м</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Three Booking Steps -->
+    <section class="max-w-[1440px] mx-auto px-page-margin py-gutter-xl">
+      <h2 class="font-headline text-headline-md text-on-surface mb-gutter-lg" data-design-text-token="headline-md">Как проходит бронирование</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <article class="rounded-lg bg-surface-raised border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">explore</span>
+          <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Выберите маршрут и дату</h3>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Доступные выезды отображаются первыми, а точная стоимость сразу пересчитывается в сомони.</p>
+        </article>
+        <article class="rounded-lg bg-surface-raised border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">payments</span>
+          <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Закрепите место предоплатой</h3>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Данные паспорта можно внести позже, а условия возврата с конкретными датами видны до оплаты.</p>
+        </article>
+        <article class="rounded-lg bg-surface-raised border border-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
+          <span class="material-symbols-outlined text-primary text-headline-md" aria-hidden="true">verified_user</span>
+          <h3 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Получите точку встречи</h3>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Сразу после подтверждения в заказе откроются контакты гида или хозяина дома и точный адрес сбора.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Custom Trip Request -->
+    <section class="max-w-[1440px] mx-auto px-page-margin pt-gutter-lg pb-section">
+      <div class="relative rounded-xl overflow-hidden bg-gradient-to-br from-surface-navy via-surface-raised to-surface-navy border border-outline-variant/70 p-gutter-xl lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <!-- Subtle Topographic Mountain Contour Backdrop -->
+        <svg viewBox="0 0 800 320" class="pointer-events-none absolute -right-12 -bottom-10 w-[620px] h-auto opacity-15 text-primary" fill="none" aria-hidden="true">
+          <path d="M0 290 L140 160 L250 220 L390 80 L530 190 L660 55 L800 210" stroke="currentColor" stroke-width="1.5"></path>
+          <path d="M0 315 L170 205 L290 250 L430 125 L560 225 L695 105 L800 245" stroke="currentColor" stroke-width="1"></path>
+        </svg>
+
+        <div class="relative z-10 lg:col-span-5 flex flex-col gap-gutter-md">
+          <span class="font-label text-label-md text-primary">Индивидуальный маршрут</span>
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Ваше путешествие — по вашим правилам</h2>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Нужен внедорожник с опытным водителем по Памиру или семейный маршрут без спешки? Расскажите о планах — подберём гида, гостевые дома и точный расчёт в сомони.
+          </p>
+        </div>
+
+        <form class="relative z-10 lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Ваше имя</span>
+            <div class="flex items-center h-12 px-4 rounded-lg bg-surface-field/85 backdrop-blur-sm border border-outline/80 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 transition-all">
+              <span class="material-symbols-outlined text-title-md text-primary mr-3 shrink-0" aria-hidden="true">person</span>
+              <input type="text" placeholder="Дильшод Каримов" class="w-full h-full bg-transparent border-0 p-0 text-on-surface placeholder:text-on-surface-variant/60 font-body text-body-md focus:ring-0 focus:outline-none">
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Телефон или WhatsApp</span>
+            <div class="flex items-center h-12 px-4 rounded-lg bg-surface-field/85 backdrop-blur-sm border border-outline/80 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 transition-all">
+              <span class="material-symbols-outlined text-title-md text-primary mr-2.5 shrink-0" aria-hidden="true">call</span>
+              <span class="pr-3 mr-3 border-r border-outline-variant text-on-surface font-label text-label-md whitespace-nowrap shrink-0 select-none tabular-nums" data-design-text-token="label-md">+992 TJ</span>
+              <input type="tel" placeholder="93 000 00 00" class="w-full h-full bg-transparent border-0 p-0 text-on-surface placeholder:text-on-surface-variant/60 font-body text-body-md tabular-nums focus:ring-0 focus:outline-none">
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Направление</span>
+            <div class="flex items-center h-12 px-4 rounded-lg bg-surface-field/85 backdrop-blur-sm border border-outline/80 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 transition-all">
+              <span class="material-symbols-outlined text-title-md text-primary mr-3 shrink-0" aria-hidden="true">explore</span>
+              <input type="text" placeholder="Памир, Фанские горы, Искандеркуль" class="w-full h-full bg-transparent border-0 p-0 text-on-surface placeholder:text-on-surface-variant/60 font-body text-body-md focus:ring-0 focus:outline-none">
+            </div>
+          </label>
+
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Даты</span>
+              <div class="flex items-center h-12 px-3.5 rounded-lg bg-surface-field/85 backdrop-blur-sm border border-outline/80 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 transition-all">
+                <span class="material-symbols-outlined text-title-md text-primary mr-2 shrink-0" aria-hidden="true">calendar_month</span>
+                <input type="text" placeholder="Июль, 7 дн." class="w-full h-full bg-transparent border-0 p-0 text-on-surface placeholder:text-on-surface-variant/60 font-body text-body-md focus:ring-0 focus:outline-none">
+              </div>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Гостей</span>
+              <div class="flex items-center h-12 px-3.5 rounded-lg bg-surface-field/85 backdrop-blur-sm border border-outline/80 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 transition-all">
+                <span class="material-symbols-outlined text-title-md text-primary mr-2 shrink-0" aria-hidden="true">group</span>
+                <input type="number" min="1" max="20" value="4" class="w-full h-full bg-transparent border-0 p-0 text-on-surface font-body text-body-md tabular-nums focus:ring-0 focus:outline-none">
+              </div>
+            </label>
+          </div>
+
+          <div id="extra-prefs-wrap" hidden class="sm:col-span-2">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-on-surface-variant">Дополнительные пожелания</span>
+              <div class="flex items-center h-12 px-4 rounded-lg bg-surface-field/85 backdrop-blur-sm border border-outline/80 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 transition-all">
+                <span class="material-symbols-outlined text-title-md text-primary mr-3 shrink-0" aria-hidden="true">edit_note</span>
+                <input type="text" placeholder="Например: детское кресло, питание без мяса, ночёвка в юртах" class="w-full h-full bg-transparent border-0 p-0 text-on-surface placeholder:text-on-surface-variant/60 font-body text-body-md focus:ring-0 focus:outline-none">
+              </div>
+            </label>
+          </div>
+
+          <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-gutter-md pt-1">
+            <button type="button" onclick="document.getElementById(&#39;extra-prefs-wrap&#39;).toggleAttribute(&#39;hidden&#39;)" class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-variant hover:text-primary transition-colors">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span>Дополнительные пожелания</span>
+            </button>
+            <button type="button" class="px-7 py-3 rounded-full bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Подобрать маршрут</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Compact Footer -->
+  <footer class="bg-surface-navy border-t border-outline-variant">
+    <div class="max-w-[1440px] mx-auto px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg">
+      <a href="../01-homepage/Homepage.html" class="flex items-center gap-2.5">
+        <svg width="24" height="19" viewBox="0 0 28 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M1 20L9.5 3L15.5 15L19.5 7.5L27 20H1Z" fill="#24D7DD"></path>
+        </svg>
+        <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">TravelAgency</span>
+      </a>
+
+      <nav aria-label="Ссылки футера" class="flex flex-wrap items-center gap-gutter-lg">
+        <a href="../05-information-page/InformationPage.html" class="font-body text-body-md text-on-surface-variant hover:text-on-surface transition-colors">О нас</a>
+        <a href="../05-information-page/InformationPage.html" class="font-body text-body-md text-on-surface-variant hover:text-on-surface transition-colors">Контакты</a>
+        <a href="../05-information-page/InformationPage.html" class="font-body text-body-md text-on-surface-variant hover:text-on-surface transition-colors">Условия отмены</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-md">
+        <a href="#telegram" class="font-label text-label-md text-on-surface-variant hover:text-primary transition-colors">Telegram</a>
+        <a href="#instagram" class="font-label text-label-md text-on-surface-variant hover:text-primary transition-colors">Instagram</a>
+        <a href="#whatsapp" class="font-label text-label-md text-on-surface-variant hover:text-primary transition-colors">WhatsApp</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const langBtn = document.getElementById('lang-toggle');
+    const langMenu = document.getElementById('lang-menu');
+    const langCurrent = document.getElementById('lang-current');
+    if (langBtn && langMenu) {
+      langBtn.addEventListener('click', () => {
+        const isHidden = langMenu.hasAttribute('hidden');
+        if (isHidden) { langMenu.removeAttribute('hidden'); langBtn.setAttribute('aria-expanded', 'true'); }
+        else { langMenu.setAttribute('hidden', ''); langBtn.setAttribute('aria-expanded', 'false'); }
+      });
+      document.querySelectorAll('.lang-opt').forEach(opt => {
+        opt.addEventListener('click', () => {
+          langCurrent.textContent = opt.dataset.lang;
+          langMenu.setAttribute('hidden', '');
+          langBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+    document.querySelectorAll('.fav-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        btn.classList.toggle('text-primary');
+        const icon = btn.querySelector('.material-symbols-outlined');
+        if (icon) icon.style.fontVariationSettings = btn.classList.contains('text-primary') ? "'FILL' 1" : "'FILL' 0";
+      });
+    });
+
+    const pamirImg = document.getElementById('pamir-stop-img');
+    const pamirName = document.getElementById('pamir-stop-name');
+    const pamirCaption = document.getElementById('pamir-stop-caption');
+    const pamirBtns = document.querySelectorAll('.pamir-stop-btn');
+    pamirBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        pamirBtns.forEach(b => {
+          b.setAttribute('aria-selected', 'false');
+          const lbl = b.querySelector('.pamir-stop-label');
+          const chk = b.querySelector('.pamir-stop-check');
+          lbl.classList.remove('text-primary', 'font-semibold');
+          lbl.classList.add('text-on-surface');
+          chk.classList.add('hidden');
+        });
+        btn.setAttribute('aria-selected', 'true');
+        const activeLbl = btn.querySelector('.pamir-stop-label');
+        const activeChk = btn.querySelector('.pamir-stop-check');
+        activeLbl.classList.add('text-primary', 'font-semibold');
+        activeLbl.classList.remove('text-on-surface');
+        activeChk.classList.remove('hidden');
+
+        pamirImg.classList.replace('opacity-100', 'opacity-0');
+        setTimeout(() => {
+          pamirImg.src = btn.dataset.img;
+          pamirImg.alt = btn.dataset.alt;
+          pamirName.textContent = btn.dataset.name;
+          pamirCaption.textContent = btn.dataset.caption;
+          pamirImg.classList.replace('opacity-0', 'opacity-100');
+        }, 150);
+      });
+    });
+  </script>
+
+
+</body></html>

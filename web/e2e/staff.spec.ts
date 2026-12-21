@@ -151,6 +151,8 @@ test('новая бронь: клиент → выезд → туристы из
 test('туры: редактор с вкладками языков и выездами, отмена выезда называет последствия', async ({ page }, info) => {
   await page.goto('/staff/tours');
   await page.getByRole('searchbox', { name: 'Поиск по названию или направлению' }).fill('Анталья');
+  await expect(page).toHaveURL(url => url.searchParams.get('q') === 'Анталья');
+  await expect(page.locator('tbody tr').first()).toContainText('Анталья');
   await page.locator('tbody tr').first().click();
   await expect(page).toHaveURL(/\/staff\/tours\/[0-9a-f-]{36}$/);
   await page.getByRole('tab', { name: 'TJ' }).click();
