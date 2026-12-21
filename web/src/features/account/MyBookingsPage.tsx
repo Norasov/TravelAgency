@@ -1,4 +1,4 @@
-import { destinationScene } from '@/lib/destinationScene';
+import { destinationScene } from '@/lib/cabinetDisplay';
 import { SavedPage } from './SavedPage';
 import { useSaved } from '@/lib/saved';
 import { useEffect, useMemo } from 'react';

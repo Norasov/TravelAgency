@@ -1,4 +1,4 @@
-import { destinationScene } from '@/lib/destinationScene';
+import { destinationScene } from '@/lib/cabinetDisplay';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { CalendarPlus, ChevronRight, MapPinned, Phone, Plus, Wallet } from 'lucide-react';

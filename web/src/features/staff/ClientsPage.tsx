@@ -14,6 +14,7 @@ import { Pagination } from '@/components/ui/Pagination';
 import { TableScroll } from '@/components/ui/TableScroll';
 import { cn } from '@/lib/cn';
 import { formatDay, parseDateOnly } from '@/lib/format';
+import { maskPassport } from '@/lib/cabinetDisplay';
 import { usePrefs } from '@/lib/prefs';
 import { ClientForm } from './ClientForm';
 import { Dialog, Empty, LeaveGuard, PageHead, Panel, rowHover, SkeletonRows, SortTh, table, td, th, useSlashFocus, useUrlState, type DialogHandle } from './ui';
@@ -203,7 +204,7 @@ export function ClientPage() {
               </div>
               <dl className="grid grid-cols-3 gap-x-6 gap-y-3 font-body text-body-md">
                 <Item label={t('staff.client.email')} value={c.email ?? '—'} />
-                <Item label={t('booking.passport')} value={c.passportNumber ? `${c.passportNumber}${c.passportExpiry ? ` · ${t('staff.client.until', { date: day(c.passportExpiry) })}` : ''}` : '—'} />
+                <Item label={t('booking.passport')} value={c.passportNumber ? `${maskPassport(c.passportNumber)}${c.passportExpiry ? ` · ${t('staff.client.until', { date: day(c.passportExpiry) })}` : ''}` : '—'} />
                 <Item label={t('staff.client.account')} value={c.hasAccount ? t('staff.client.hasAccount') : t('staff.client.noAccount')} />
                 {c.notes ? <Item label={t('staff.client.notes')} value={c.notes} wide /> : null}
               </dl>

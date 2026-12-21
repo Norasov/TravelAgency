@@ -26,6 +26,7 @@ import {
 } from '@/features/booking/tourists';
 import { cn } from '@/lib/cn';
 import { formatDay, parseDateOnly } from '@/lib/format';
+import { maskPassport } from '@/lib/cabinetDisplay';
 import { downloadIcs } from '@/lib/ics';
 import { CancelDialog } from './CancelDialog';
 import { usePrefs } from '@/lib/prefs';
@@ -367,7 +368,7 @@ export function TouristsSection({ booking: b, staff, onEditing }: { booking: Boo
                 </span>
               </span>
               <span className="text-dark-on-surface-variant">
-                {x.passportNumber ? `${t('booking.passport')} ${x.passportNumber}` : t('myBookings.noPassport')}
+                {x.passportNumber ? `${t('booking.passport')} ${maskPassport(x.passportNumber)}` : t('myBookings.noPassport')}
               </span>
             </li>
           ))}
