@@ -14,15 +14,12 @@ import { useHomeDestinations } from '@/api/tours';
 import { nightsBetween, useStaysCatalog } from '@/api/stays';
 import { PriceField } from '@/features/tours/TourFilters';
 import { altitudeOf } from '@/features/home/altitudes';
-import { formatNumber } from '@/lib/format';
-import { usePrefs } from '@/lib/prefs';
 import { cn } from '@/lib/cn';
 import { stayTripParams, useStayQuery } from './useStayQuery';
 import type { StayQuery } from '@/api/stays';
 
 export function StaysPage() {
   const { t } = useTranslation();
-  const language = usePrefs((s) => s.language);
   const { query, update, reset } = useStayQuery();
   const stays = useStaysCatalog(query);
   const places = useHomeDestinations() ?? [];
@@ -175,12 +172,6 @@ export function StaysPage() {
               >
                 {stays.data.data?.map((stay) => {
                   const altitude = stay.altitudeMeters ?? altitudeOf(stay.destinationName);
-                  const meta = [
-                    stay.destinationName,
-                    altitude ? t('profile.meters', { value: formatNumber(altitude, language) }) : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ');
                   const breakfast = stay.breakfastIncluded ? t('stays.breakfast') : t('stays.noBreakfast');
                   return (
                     <li key={stay.id} className="min-w-0">
@@ -188,7 +179,8 @@ export function StaysPage() {
                         id={stay.id!}
                         href={`/stays/${stay.id}${trip ? `?${trip}` : ''}`}
                         name={stay.name ?? ''}
-                        meta={meta}
+                        meta={stay.destinationName ?? ''}
+                        altitude={altitude}
                         imageUrl={stay.imageUrl}
                         pricePerNight={stay.priceFrom}
                         approxPrices={stay.approxPrices}

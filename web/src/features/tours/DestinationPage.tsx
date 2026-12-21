@@ -1,3 +1,4 @@
+import { Elevation } from '@/components/Elevation';
 import {listingImage} from '@/lib/listingImage';
 import { useEffect } from 'react';
 import { ChevronRight, Hotel, Star } from 'lucide-react';
@@ -86,7 +87,7 @@ export function DestinationPage() {
           <h1 className="break-words font-headline text-display-lg uppercase">{d.name}</h1>
           <p className="flex flex-wrap gap-x-4 font-body text-body-lg text-ice-blue">
             <span>{t('destinationPage.country', { name: d.countryName })}</span>
-            {altitude ? <span>{t('tour.altitude', { value: new Intl.NumberFormat(language === 'en' ? 'en-US' : 'ru-RU').format(altitude) })}</span> : null}
+            {altitude != null && <Elevation meters={altitude} />}
           </p>
           {d.description ? <p className="max-w-prose whitespace-pre-line font-body text-body-lg text-sky-light">{d.description}</p> : null}
         </div>

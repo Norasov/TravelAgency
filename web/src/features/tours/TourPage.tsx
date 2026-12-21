@@ -1,3 +1,4 @@
+import { Elevation } from '@/components/Elevation';
 import { Itinerary } from './Itinerary';
 import { listingGallery } from '@/lib/listingImage';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -208,7 +209,6 @@ function TourSkeleton() {
 export function TourPage() {
   const { id = '' } = useParams();
   const { t } = useTranslation();
-  const language = usePrefs((s) => s.language);
   const money = useMoney();
   const tour = useTour(id);
   const departures = useTourDepartures(id);
@@ -305,11 +305,7 @@ export function TourPage() {
 
           <div className="relative">
             <Gallery photos={listingGallery(data.photos, data.imageUrl, data.title ?? '', 'tours')} title={data.title ?? ''} />
-            {altitude ? (
-              <span className="absolute left-4 top-4 rounded-full bg-ice-blue px-3 py-1 font-headline text-label-md text-on-ice-blue tabular-nums">
-                {t('profile.meters', { value: new Intl.NumberFormat(language === 'en' ? 'en-US' : 'ru-RU').format(altitude) })}
-              </span>
-            ) : null}
+            {altitude != null && <Elevation meters={altitude} badge />}
           </div>
         </div>
       </section>

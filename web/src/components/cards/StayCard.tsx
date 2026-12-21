@@ -1,3 +1,4 @@
+import { Elevation } from '@/components/Elevation';
 import { Favorite } from '@/components/Favorite';
 import { listingImage } from '@/lib/listingImage';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +11,7 @@ export interface StayCardProps {
   id: string;
   name: string;
   meta: string;
+  altitude?: number;
   imageUrl?: string | null;
   hostName?: string | null;
   hostAvatarUrl?: string | null;
@@ -22,7 +24,7 @@ export interface StayCardProps {
 
 const AVATAR_COLORS = ['bg-lake text-on-lake', 'bg-lapis text-on-lapis', 'bg-glacier-slate text-on-glacier-slate'];
 
-export function StayCard({ id, name, meta, imageUrl, hostName, hostAvatarUrl, pricePerNight, approxPrices, note, href }: StayCardProps) {
+export function StayCard({ id, name, meta, altitude, imageUrl, hostName, hostAvatarUrl, pricePerNight, approxPrices, note, href }: StayCardProps) {
   const { t } = useTranslation();
   const money = useMoney();
   const initial = hostName?.trim().charAt(0).toUpperCase();
@@ -34,8 +36,9 @@ export function StayCard({ id, name, meta, imageUrl, hostName, hostAvatarUrl, pr
         <div className="tile-art"><Photo src={listingImage(imageUrl,name,'stays')} alt={name} className="h-full w-full" /></div>
         <header className="p-4 pb-2">
           <h3 className="break-words font-title text-title-md text-light-on-surface">
-            <Link to={href ?? `/stays/${id}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none group-has-[:focus-visible]:underline">
+            <Link aria-label={name} to={href ?? `/stays/${id}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none group-has-[:focus-visible]:underline">
               {name}
+              {altitude != null && <Elevation meters={altitude} badge />}
             </Link>
           </h3>
           <p className="break-words font-body text-body-sm text-light-on-surface-variant">{meta}</p>

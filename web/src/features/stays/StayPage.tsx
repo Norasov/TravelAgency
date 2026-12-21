@@ -1,3 +1,4 @@
+import { Elevation } from '@/components/Elevation';
 import { listingGallery } from '@/lib/listingImage';
 import { useEffect } from 'react';
 import { BedDouble, ChevronRight, Coffee, LogIn, MapPin, Phone, ShieldCheck, UserRound, Users } from 'lucide-react';
@@ -14,8 +15,7 @@ import { Stepper } from '@/components/ui/Stepper';
 import { Gallery, ShareButtons } from '@/features/tours/TourPage';
 import { altitudeOf } from '@/features/home/altitudes';
 import { daysBefore } from '@/lib/penalties';
-import { formatNumber, toDateOnly } from '@/lib/format';
-import { usePrefs } from '@/lib/prefs';
+import { toDateOnly } from '@/lib/format';
 import { useToken } from '@/lib/token';
 import { cn } from '@/lib/cn';
 import { stayTripParams, useStayQuery } from './useStayQuery';
@@ -28,7 +28,6 @@ const container = 'mx-auto w-full max-w-7xl px-6 xl:px-12';
  */
 export function StayPage() {
   const { t } = useTranslation();
-  const language = usePrefs((s) => s.language);
   const money = useMoney();
   const { id = '' } = useParams();
   const { query, update } = useStayQuery();
@@ -77,7 +76,7 @@ export function StayPage() {
   const altitude = data.altitudeMeters ?? data.destinationAltitudeMeters ?? altitudeOf(data.destinationName);
   const facts = [
     { icon: <MapPin />, text: data.destinationName || '' },
-    altitude ? { icon: <MapPin />, text: t('profile.meters', { value: formatNumber(altitude, language) }) } : null,
+    altitude != null ? { icon: null, text: <Elevation meters={altitude} /> } : null,
     { icon: <Coffee />, text: data.breakfastIncluded ? t('stays.breakfast') : t('stays.noBreakfast') },
     { icon: <UserRound />, text: <Link to={`/partners/${data.partnerId}`} className="hover:text-sky-accent hover:underline">{t('stays.host', { name: data.partnerName })}</Link> },
   ].filter(Boolean) as Array<{ icon: React.ReactNode; text: React.ReactNode }>;

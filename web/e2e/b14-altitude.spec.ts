@@ -22,3 +22,21 @@ test('новые поля высоты видны в API; страница пр�
   await page.goto(`/destinations/${destination!.id}`);
   await expect(page.getByText(/4[\s\u00a0]321/).first()).toBeVisible();
 });
+
+test('высота на карточках туров и домов поясняется при наведении и фокусе ссылки', async ({ page }) => {
+  await page.goto('/');
+  for (const section of ['#weekend', '#guesthouses']) {
+    const badge = page.locator(section + ' article .elevation-badge').first();
+    const hint = badge.locator('.elevation-hint');
+    await expect(badge.locator('svg')).toBeVisible();
+    await expect(hint).toBeHidden();
+    await badge.hover();
+    await expect(hint).toBeVisible();
+    await expect(hint).toHaveText('Высота над уровнем моря');
+    await page.mouse.move(0, 0);
+    await expect(hint).toBeHidden();
+    await page.keyboard.press('Tab');
+    await badge.locator('..').focus();
+    await expect(hint).toBeVisible();
+  }
+});

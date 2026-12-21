@@ -4,14 +4,11 @@ import { StayCard } from '@/components/cards/StayCard';
 import { CardSkeleton } from '@/components/cards/CardSkeleton';
 import { ErrorState } from '@/components/ErrorState';
 import { useFeaturedStays, useStayDetails } from '@/api/catalog';
-import { formatNumber } from '@/lib/format';
-import { usePrefs } from '@/lib/prefs';
 import { altitudeOf } from './altitudes';
 
 /** Полоса «Ночёвка у памирской семьи» (teal-deep): от 1280 px текст слева и три дома справа, уже — текст сверху. */
 export function StaysBand() {
   const { t } = useTranslation();
-  const language = usePrefs((s) => s.language);
   const stays = useFeaturedStays(3);
   const details = useStayDetails(stays.data?.map((x) => x.id!) ?? []);
 
@@ -45,15 +42,13 @@ export function StaysBand() {
             <ul className="grid grid-cols-3 items-stretch gap-4 xl:gap-5">
               {stays.data.map((stay, i) => {
                 const altitude = stay.altitudeMeters ?? altitudeOf(stay.destinationName);
-                const meta = [altitude ? t('profile.meters', { value: formatNumber(altitude, language) }) : null, stay.destinationName]
-                  .filter(Boolean)
-                  .join(' · ');
                 return (
                   <li key={stay.id} className="min-w-0">
                     <StayCard
                       id={stay.id!}
                       name={stay.name ?? ''}
-                      meta={meta}
+                      meta={stay.destinationName ?? ''}
+                      altitude={altitude}
                       imageUrl={stay.imageUrl}
                       hostName={details[i]?.data?.partnerName}
                       pricePerNight={stay.priceFrom}
