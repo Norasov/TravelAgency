@@ -38,6 +38,10 @@
   border-color: var(--lagoon);
   box-shadow: 0 0 0 3px #24d7dd1f;
 }
+/* Фокус поля показывает его рамка; вторая обводка вокруг самого текста лишняя. Кнопки внутри поля её сохраняют. */
+:is(.lake-site, .workspace, .lake-auth) .stitch-field :is(input, textarea, select):focus-visible {
+  outline: none;
+}
 :is(.lake-site, .workspace) main .text-sky-light { color: var(--muted) }
 :is(.lake-site, .workspace) main .text-sky-accent { color: var(--lagoon) }
 .lake-site main > section.bg-teal-deep,

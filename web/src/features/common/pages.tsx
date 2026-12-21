@@ -1,6 +1,9 @@
+import { useEffect, useState } from 'react';
 import { Compass } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useRouteError } from 'react-router';
 import { ButtonLink } from '@/components/ui/Button';
+import { ErrorState } from '@/components/ErrorState';
 
 /** Экран, который появится на одном из следующих этапов Ф-2…Ф-8. */
 export function SoonPage({ dark }: { dark?: boolean }) {
@@ -13,6 +16,26 @@ export function SoonPage({ dark }: { dark?: boolean }) {
         <p className="font-body text-body-lg text-sky-light">{t('pages.soonText')}</p>
         <ButtonLink to="/">{t('pages.toHome')}</ButtonLink>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Сбой при открытии страницы. Обычно не скачался её код: пропала сеть или после выкладки старых файлов уже нет.
+ * Тогда один раз перезагружаем адрес, иначе — понятная ошибка с «Повторить» вместо английской заглушки роутера.
+ */
+export function RouteError() {
+  const error = useRouteError();
+  // Сбой скачивания модуля — TypeError; повторная перезагрузка того же адреса не зацикливается.
+  const [reload] = useState(() => error instanceof TypeError && sessionStorage.getItem('reloaded') !== location.href);
+  useEffect(() => {
+    if (!reload) return;
+    sessionStorage.setItem('reloaded', location.href);
+    location.reload();
+  }, [reload]);
+  return reload ? null : (
+    <div className="lost-route">
+      <ErrorState error={error} onRetry={() => location.reload()} />
     </div>
   );
 }

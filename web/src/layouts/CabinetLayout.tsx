@@ -29,7 +29,7 @@ import { useToken } from '@/lib/token';
 import { Header } from '@/components/layout/Header';
 import { cn } from '@/lib/cn';
 import { Toaster } from '@/components/Toast';
-import { SessionWarning } from '@/components/SiteNotices';
+import { SessionWarning } from '@/components/SessionWarning';
 
 interface MenuItem {
   to: string;

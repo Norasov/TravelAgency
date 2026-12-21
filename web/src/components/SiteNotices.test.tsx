@@ -1,6 +1,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { minutesLeft, UpdateBanner } from './SiteNotices';
+import { UpdateBanner } from './SiteNotices';
+import { minutesLeft } from './SessionWarning';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 

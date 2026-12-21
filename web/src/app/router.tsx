@@ -2,7 +2,7 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { loadSection } from '@/i18n';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { HomePage } from '@/features/home/HomePage';
-import { NotFoundPage, SoonPage } from '@/features/common/pages';
+import { NotFoundPage, RouteError, SoonPage } from '@/features/common/pages';
 
 const publicInfo = (name: 'AboutPage' | 'TermsPage') => ({
   lazy: async () => ({ Component: (await import('@/features/common/PublicInfoPages'))[name] }),
@@ -125,6 +125,7 @@ const partner = (name: keyof typeof partnerPages) => ({
 
 // Кабинеты грузятся отдельно и только тем, кто в них заходит: турист их код не скачивает (ТЗ 8.2).
 const cabinet = (name: 'AccountLayout' | 'StaffLayout' | 'PartnerLayout' | 'AdminLayout', pages: RouteObject[] = []) => ({
+  errorElement: <RouteError />,
   lazy: async () => {
     const [layouts] = await Promise.all([import('@/layouts/CabinetLayout'), loadSection('cabinet')]);
     return { Component: layouts[name] };
@@ -140,7 +141,8 @@ const cabinet = (name: 'AccountLayout' | 'StaffLayout' | 'PartnerLayout' | 'Admi
 export const createAppRouter = () => createBrowserRouter([
   {
     element: <PublicLayout />,
-    children: [
+    // Ошибка страницы показывается внутри шапки и подвала.
+    children: [{ errorElement: <RouteError />, children: [
       { index: true, element: <HomePage /> },
       { path: 'tours', ...tours('catalog') },
       { path: 'weekend', ...tours('catalog', { weekend: true }) },
@@ -160,7 +162,7 @@ export const createAppRouter = () => createBrowserRouter([
       { path: 'about', ...publicInfo('AboutPage') },
       { path: 'terms', ...publicInfo('TermsPage') },
       { path: '*', element: <NotFoundPage /> },
-    ],
+    ] }],
   },
   {
     path: 'account',

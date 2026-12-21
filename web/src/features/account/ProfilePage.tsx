@@ -1,10 +1,9 @@
-import { useNavigate } from 'react-router';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Languages, KeyRound, Mail, Save, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, PageHead, type DialogHandle } from '../staff/ui';
-import { endSession, useMe, type CurrentUser } from '@/api/auth';
+import { useMe, type CurrentUser } from '@/api/auth';
 import { api, postData } from '@/api/client';
 import { queryClient } from '@/api/queryClient';
 import { Button } from '@/components/ui/Button';
@@ -18,7 +17,6 @@ const card = 'flex flex-col gap-5 rounded-pill border border-dark-outline-varian
 export function ProfilePage() {
   const { t } = useTranslation();
   const me = useMe();
-  const navigate = useNavigate();
 
   useEffect(() => {
     document.title = `${t('account.title')} — TravelAgency`;
@@ -34,10 +32,6 @@ export function ProfilePage() {
       <section className="profile-settings">
         <h2>{t('account.prefs')}</h2>
         <div><span>{t('auth.password')}</span><PasswordAction /></div>
-        <div><span>{t('account.title')}</span><Button variant="secondary" onClick={() => {
-          void navigate('/', { flushSync: true });
-          endSession();
-        }}>{t('nav.logout')}</Button></div>
       </section>
     </div>
   );

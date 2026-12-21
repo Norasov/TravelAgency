@@ -1,8 +1,8 @@
 import { Itinerary } from './Itinerary';
 import { listingGallery } from '@/lib/listingImage';
-import { Favorite } from '@/components/Favorite';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, Check, ChevronRight, Copy, Hotel, Languages, MapPin, Moon, Send, Star, UserRound, Users } from 'lucide-react';
+import { CalendarDays, Check, ChevronRight, Copy, Hotel, Languages, MapPin, Moon, Send, Share2, Star, UserRound, Users } from 'lucide-react';
+import { itemClass, MenuItem, PopoverMenu } from '@/components/layout/PopoverMenu';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { Photo } from '@/components/Photo';
@@ -66,32 +66,47 @@ export function ShareButtons({ title, price, sharePath }: { title: string; price
   const [copied, setCopied] = useState(false);
   const url = `${window.location.origin}${sharePath}`;
   const text = t('tourPage.shareText', { title, price });
-  const btn = 'inline-flex min-h-[44px] items-center gap-2 rounded-field border border-white/20 bg-white/10 px-3.5 font-label text-label-md hover:bg-white/15 transition-colors';
   useEffect(() => {
     if (!copied) return;
     const timer = window.setTimeout(() => setCopied(false), 2500);
     return () => window.clearTimeout(timer);
   }, [copied]);
+  // Одна кнопка вместо трёх (просьба владельца): способы отправки — в меню.
   return (
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('tourPage.share')}>
-      <button
-        type="button"
-        className={btn}
-        onClick={() => {
-          void navigator.clipboard?.writeText(url).then(() => setCopied(true));
-        }}
+    <div className="flex items-center">
+      <PopoverMenu
+        label={t('tourPage.share')}
+        triggerLabel={copied ? t('tourPage.copied') : t('tourPage.share')}
+        trigger={
+          <span className="inline-flex items-center gap-2 font-label text-label-md">
+            {copied ? <Check className="size-4 text-sky-accent" aria-hidden /> : <Share2 className="size-4 text-ice-blue" aria-hidden />}
+            {copied ? t('tourPage.copied') : t('tourPage.share')}
+          </span>
+        }
       >
-        {copied ? <Check className="size-4 text-sky-accent" aria-hidden /> : <Copy className="size-4 text-ice-blue" aria-hidden />}
-        {copied ? t('tourPage.copied') : t('tourPage.copyLink')}
-      </button>
-      <a className={btn} href={`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`} target="_blank" rel="noreferrer noopener">
-        <Send className="size-4 text-ice-blue" aria-hidden />
-        {t('tourPage.whatsapp')}
-      </a>
-      <a className={btn} href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer noopener">
-        <Send className="size-4 text-ice-blue" aria-hidden />
-        {t('tourPage.telegram')}
-      </a>
+        {(close) => (
+          <>
+            <MenuItem
+              icon={<Copy />}
+              onSelect={() => {
+                close();
+                void navigator.clipboard?.writeText(url).then(() => setCopied(true));
+              }}
+            >
+              {t('tourPage.copyLink')}
+            </MenuItem>
+            {[
+              [t('tourPage.whatsapp'), `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`],
+              [t('tourPage.telegram'), `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`],
+            ].map(([name, href]) => (
+              <a key={name} href={href} target="_blank" rel="noreferrer noopener" role="menuitem" tabIndex={-1} onClick={close} className={itemClass}>
+                <Send className="size-[18px] text-ice-blue" aria-hidden />
+                {name}
+              </a>
+            ))}
+          </>
+        )}
+      </PopoverMenu>
       <span className="sr-only" aria-live="polite">
         {copied ? t('tourPage.copied') : ''}
       </span>
@@ -285,7 +300,6 @@ export function TourPage() {
                 {locationLabel}
               </div>
             </div>
-            <Favorite type="tours" id={data.id!} title={data.title ?? ''} />
             <ShareButtons title={data.title ?? ''} price={data.priceFrom != null ? t('money.from', { price: money.long(data.priceFrom) }) : ''} sharePath={`/share/tours/${data.id}`} />
           </div>
 

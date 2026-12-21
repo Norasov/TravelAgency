@@ -36,5 +36,9 @@
   },
   "pages": {
     "forbiddenText": "This section is for another role. Your account is behind the button below."
+  },
+  "notices": {
+    "session_one": "Your session ends in {{count}} minute. Save your changes — you will need to sign in again.",
+    "session_other": "Your session ends in {{count}} minutes. Save your changes — you will need to sign in again."
   }
 }

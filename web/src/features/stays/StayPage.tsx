@@ -1,5 +1,4 @@
 import { listingGallery } from '@/lib/listingImage';
-import { Favorite } from '@/components/Favorite';
 import { useEffect } from 'react';
 import { BedDouble, ChevronRight, Coffee, LogIn, MapPin, Phone, ShieldCheck, UserRound, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -121,7 +120,6 @@ export function StayPage() {
                   ))}
                 </ul>
               </div>
-              <Favorite type="stays" id={data.id!} title={data.name ?? ''} />
               <ShareButtons title={data.name ?? ''} price={data.priceFrom != null ? t('money.perNight', { price: money.long(data.priceFrom) }) : ''} sharePath={`/share/stays/${data.id}`} />
             </div>
           </div>

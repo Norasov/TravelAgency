@@ -17,9 +17,12 @@ test('Б-9: Nginx отдаёт HTML Open Graph для опубликованны
     expect(description).toContain('сомони');
   }
   await page.goto(`/tours/${TOUR}`);
-  await expect(page.getByRole('group', { name: 'Поделиться' }).getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', /share%2Ftours%2F/);
+  await page.getByRole('button', { name: 'Поделиться' }).click();
+  await expect(page.getByRole('menu', { name: 'Поделиться' }).getByRole('menuitem', { name: 'WhatsApp' })).toHaveAttribute('href', /share%2Ftours%2F/);
+  await expect(page.getByRole('menuitem', { name: 'Скопировать ссылку' })).toBeVisible();
   await page.goto(`/stays/${STAY}`);
-  await expect(page.getByRole('group', { name: 'Поделиться' }).getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', /share%2Fstays%2F/);
+  await page.getByRole('button', { name: 'Поделиться' }).click();
+  await expect(page.getByRole('menu', { name: 'Поделиться' }).getByRole('menuitem', { name: 'Telegram' })).toHaveAttribute('href', /share%2Fstays%2F/);
   await page.goto(`/share/tours/${TOUR}`);
   await expect(page).toHaveURL(new RegExp(`/tours/${TOUR}$`));
 });

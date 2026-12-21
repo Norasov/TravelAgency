@@ -16,7 +16,7 @@ const contentClass = cn(
   'data-[state=open]:animate-[menu-in_240ms_cubic-bezier(0.2,0,0,1)] data-[state=closed]:animate-[menu-out_160ms_cubic-bezier(0.3,0,1,1)]',
 );
 
-const itemClass = cn(
+export const itemClass = cn(
   'flex min-h-[44px] w-full cursor-pointer select-none items-center gap-3 rounded-sm px-3 text-left outline-none',
   'font-label text-label-md transition-colors duration-state-change',
   'hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-2 focus-visible:outline-sky-accent',
