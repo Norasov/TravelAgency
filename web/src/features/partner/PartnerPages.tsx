@@ -1,3 +1,4 @@
+import { destinationScene } from '@/lib/destinationScene';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { CalendarPlus, ChevronRight, MapPinned, Phone, Plus, Wallet } from 'lucide-react';
@@ -105,7 +106,7 @@ export function PartnerHomePage() {
               note={lastPayout ? t('partner.home.lastPayout', { amount: money.short(lastPayout.lastPayoutAmount ?? 0), status: t(`partner.payoutStatus.${lastPayout.lastPayoutStatus}`) }) : t('partner.home.earnedHint')}
             />
           </ul>
-          <div className="grid grid-cols-2 gap-6">
+          <div className="desk-feed partner-feed">
             <Panel title={t('partner.home.tripsList')}>
               <BookingLines rows={trips} empty={t('partner.home.noTrips')} render={(b) => `${day(b.startDate!)} — ${day(b.endDate!)}`} />
             </Panel>
@@ -126,11 +127,11 @@ function BookingLines({ rows, empty, render }: { rows?: DashboardBooking[]; empt
   return (
     <ul className="flex flex-col divide-y divide-dark-outline-variant font-body text-body-md">
       {rows.slice(0, 8).map((b) => (
-        <li key={b.id} className="flex items-center justify-between gap-4 py-2.5">
+        <li key={b.id} className="desk-entry">
           <span className="min-w-0">
             <span className="font-label text-label-lg">{b.clientName}</span> · {t('partner.persons', { count: b.persons })}
-            <span className="block text-body-sm text-dark-on-surface-variant">{b.objectTitle}</span>
           </span>
+          <span>{b.objectTitle}</span>
           <span className="shrink-0 text-right tabular-nums">{render(b)}</span>
         </li>
       ))}
@@ -193,6 +194,10 @@ export function PartnerToursPage() {
                     <tr key={x.id} className={rowHover} onClick={() => navigate(`/partner/tours/${x.id}`)}>
                       <td className={td}>
                         <Link to={`/partner/tours/${x.id}`} className="font-label text-label-lg hover:text-sky-accent" onClick={(e) => e.stopPropagation()}>
+                          {destinationScene(x.destinationName || x.title || '') && (
+                            <img alt="" className="object-cover float-left mr-3 h-11 w-14 rounded-lg" loading="lazy"
+                              src={destinationScene(x.destinationName || x.title || '') ?? undefined} />
+                          )}
                           {x.title}
                         </Link>
                         <span className="block text-body-sm text-dark-on-surface-variant">
@@ -438,9 +443,12 @@ function ProfileForm({ me }: { me: PartnerMe }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHead title={t('layout.profile')} actions={<><PasswordAction />{me.status === 'Approved' ? <ButtonLink to={`/partners/${me.id}`}>{t('partner.profile.publicProfile')}</ButtonLink> : null}</>} />
+      <div className="partner-identity">
+      <span aria-hidden>{(me.companyName ?? '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</span>
+      <PageHead title={me.companyName || t('layout.profile')} actions={<><PasswordAction />{me.status === 'Approved' ? <ButtonLink to={`/partners/${me.id}`}>{t('partner.profile.publicProfile')}</ButtonLink> : null}</>} />
+      </div>
       <StatusBand me={me} />
-      <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] items-start gap-6">
+      <div className="partner-settings">
         <form
           className="contents"
           noValidate
@@ -465,10 +473,13 @@ function ProfileForm({ me }: { me: PartnerMe }) {
             </div>
             <TextArea id="payout-details" label={t('partner.profile.payoutDetails')} rows={3} maxLength={500} value={v.payoutDetails} onChange={(payoutDetails) => set({ payoutDetails })} />
             <p className="font-body text-body-sm text-dark-on-surface-variant">{t('partner.profile.payoutHint')}</p>
+            <div className="partner-bio">
+              <h3>{t('partner.profile.publicSection')}</h3>
             <PhotoField label={t('partner.profile.avatarUrl')} value={v.avatarUrl} onChange={(avatarUrl) => set({ avatarUrl })} error={isPhotoUrl(v.avatarUrl.trim()) ? undefined : t('staff.tours.urlError')} />
             <TextArea id="partner-about-ru" label={t('partner.profile.aboutRu')} rows={3} maxLength={2000} value={v.aboutRu} onChange={(aboutRu) => set({ aboutRu })} />
             <TextArea id="partner-about-tg" label={t('partner.profile.aboutTg')} rows={3} maxLength={2000} value={v.aboutTg} onChange={(aboutTg) => set({ aboutTg })} />
             <TextArea id="partner-about-en" label={t('partner.profile.aboutEn')} rows={3} maxLength={2000} value={v.aboutEn} onChange={(aboutEn) => set({ aboutEn })} />
+            </div>
             <SaveError error={save.error} />
             <Button type="submit" className="self-end" disabled={!changed || save.isPending} aria-busy={save.isPending || undefined}>
               {t('staff.save')}

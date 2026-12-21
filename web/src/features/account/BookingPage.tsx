@@ -114,22 +114,6 @@ function BookingView({ booking: b }: { booking: Booking }) {
 
       <div className="grid grid-cols-12 items-start gap-6">
         <div className="col-span-7 flex min-w-0 flex-col gap-6 xl:col-span-8">
-          <section className={card} aria-labelledby="b-params">
-            <h2 id="b-params" className="font-title text-title-lg">
-              {t('myBookings.params')}
-            </h2>
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 font-body text-body-md">
-              <Item
-                label={t('booking.who')}
-                value={personsText(t, { adults: b.adultsCount, children: b.childrenCount, infants: b.infantsCount })}
-              />
-              {b.roomTypeName ? <Item label={t('booking.room')} value={b.roomTypeName} /> : null}
-              <Item label={t('booking.meal')} value={b.mealPlanName ?? t('booking.noMeal')} />
-              {b.services?.length ? <Item label={t('booking.services')} value={b.services.map((s) => s.name).join(', ')} /> : null}
-              {b.comment ? <Item label={t('booking.comment')} value={b.comment} /> : null}
-            </dl>
-          </section>
-
           <div className="saved-tabs">
             <button aria-pressed={view==='people'} onClick={()=>setView('people')}>{t('booking.step.tourists')}</button>
             {!!b.payments?.length && <button aria-pressed={view==='payments'} onClick={()=>setView('payments')}>{t('myBookings.payments')}</button>}
@@ -222,6 +206,21 @@ function BookingView({ booking: b }: { booking: Booking }) {
               onDone={setCancelled}
             />
           ) : null}
+          <section className={card} aria-labelledby="b-params">
+            <h2 id="b-params" className="font-title text-title-lg">
+              {t('myBookings.params')}
+            </h2>
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 font-body text-body-md">
+              <Item
+                label={t('booking.who')}
+                value={personsText(t, { adults: b.adultsCount, children: b.childrenCount, infants: b.infantsCount })}
+              />
+              {b.roomTypeName ? <Item label={t('booking.room')} value={b.roomTypeName} /> : null}
+              <Item label={t('booking.meal')} value={b.mealPlanName ?? t('booking.noMeal')} />
+              {b.services?.length ? <Item label={t('booking.services')} value={b.services.map((s) => s.name).join(', ')} /> : null}
+              {b.comment ? <Item label={t('booking.comment')} value={b.comment} /> : null}
+            </dl>
+          </section>
         </aside>
       </div>
     </div>

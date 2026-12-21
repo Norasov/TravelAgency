@@ -1,3 +1,4 @@
+import { destinationScene } from '@/lib/destinationScene';
 import { SavedPage } from './SavedPage';
 import { useSaved } from '@/lib/saved';
 import { useEffect, useMemo } from 'react';
@@ -100,6 +101,7 @@ export function BookingCard({ booking: b }: { booking: MyBooking }) {
   const money = useMoney();
   const debt = Math.max(0, b.total - b.paid);
   const Icon = b.kind === 'tour' ? Map : BedDouble;
+  const scene = destinationScene(b.kind === 'tour' ? b.subtitle || b.title : b.title);
   const body = (
     <>
       <div className="flex min-w-[18rem] flex-1 flex-col gap-2">
@@ -139,6 +141,7 @@ export function BookingCard({ booking: b }: { booking: MyBooking }) {
       to={b.kind === 'tour' ? `/account/bookings/${b.id}` : `/account/bookings/stay/${b.id}`}
       className={cn(cls, 'transition-colors duration-state-change hover:bg-dark-surface-container')}
     >
+      {scene && <img className="booking-cover" src={scene} alt="" loading="lazy" />}
       {body}
     </Link>
   );

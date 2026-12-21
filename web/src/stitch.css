@@ -454,3 +454,75 @@
 
 :is(.workspace,.lake-site) span.bg-sky-light.text-on-sky-light { background:#12415b; color:#82e5fa }
 :is(.workspace,.lake-site) span.bg-success.text-on-success { background:#064238; color:#73efc2 }
+
+/* Stitch 09–12, 18, 21 and 25 */
+.workspace .booking-row .booking-cover {
+  width:clamp(158px,20vw,264px); height:156px; object-fit:cover; border-radius:12px;
+}
+.workspace #bookings-panel .booking-row:has(img) {padding:16px;gap:20px}
+.workspace .booking-row:has(img) > div {min-width:220px}
+.workspace .booking-row:has(img) dl {font-size:14px;column-gap:14px}
+.workspace .booking-row:has(img) dl dd {white-space:nowrap}
+.workspace .order-heading ~ .grid .saved-tabs {margin:0;align-self:flex-start}
+.workspace .order-heading ~ .grid aside section[aria-labelledby=b-params] dl {grid-template-columns:1fr}
+.workspace .desk-feed {display:flex;flex-direction:column;gap:20px}
+.workspace .desk-feed > section {padding:22px 26px; gap:12px}
+.workspace .desk-feed .desk-entry {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(130px,auto);
+  align-items:center;gap:24px;padding:14px 4px;
+}
+.workspace .desk-entry > :last-child {text-align:right;font-weight:600}
+.workspace .desk-feed > section:has(p:only-child) {min-height:0}
+.workspace .metrics > li > :is(a,div) {position:relative;gap:10px;padding:20px}
+.workspace .metrics > li > :is(a,div) > svg {position:absolute;top:18px;right:16px;width:18px;height:18px}
+.workspace .metrics > li > :is(a,div) > svg + span {padding-right:22px}
+.workspace .agent-booking .booking-complete {
+  display:grid;grid-template-columns: minmax(160px,auto) 1fr auto;gap:20px;
+  align-items:center;text-align:left;background:var(--navy);padding:20px 24px;
+  border-radius:16px; border:1px solid var(--hairline);transition:background .2s;
+}
+.workspace .agent-booking .booking-complete:hover {background:var(--raised)}
+.workspace .booking-complete svg {color:#61ebbe}
+.workspace .booking-complete span {font-size:14px;color:#c1d8e9}
+.workspace .agent-booking .grid-cols-12 > div {gap:16px}
+.workspace .agent-booking .grid-cols-12 > aside {position:sticky;top:96px;padding:24px}
+.workspace .agent-booking aside > strong {color:var(--lagoon)}
+.workspace .agent-booking aside [data-testid=new-total] {font-size:28px;line-height:36px}
+.workspace .report-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.workspace .report-heading > div:last-child {margin-left:auto}
+.workspace main[data-page=reports] dl[data-testid=sales] {gap:12px;border-block:1px solid var(--hairline);padding-block:10px}
+.workspace main[data-page=reports] dl[data-testid=sales] dd {font-size:clamp(17px,1.45vw,24px);white-space:nowrap}
+.workspace .report-pair .monthly-values {display:grid;gap:20px;padding:20px 0;border-top:1px solid var(--hairline)}
+.workspace .report-pair .monthly-values strong {font-size:16px}
+.workspace .report-pair .monthly-values > div:has(small) strong {color:var(--lagoon)}
+.workspace .report-ledger {display:grid;gap:24px;grid-template-columns:1fr 1fr}
+.workspace .report-ledger > section {min-width:0}
+.workspace .report-ledger li {display:grid;grid-template-columns:minmax(0,1fr) 7.5rem 10rem;align-items:center;gap:22px;padding:14px 0;border-bottom:1px solid var(--hairline)}
+.workspace .report-ledger li span {font-size:14px;color:#bad2e5;text-align:right}
+.workspace .report-ledger li strong {text-align:right}
+.workspace .report-ledger li strong {font-variant-numeric:tabular-nums}
+.workspace .partner-identity {display:flex;align-items:center;gap:18px}
+.workspace .partner-identity > span {border-radius:50%;width:72px;height:72px;display:grid;place-items:center;background:#09515a;color:#46e8ef;font-size:24px;font-weight:700;flex:none}
+.workspace .partner-identity > :last-child {flex:1}
+.workspace .partner-settings {display:grid;gap:24px}
+.workspace main .partner-settings > section, .workspace main .partner-settings form > section {padding:20px 0;background:transparent;border-radius:0;border:0;border-top:1px solid var(--hairline)}
+.workspace .partner-settings form > section {display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:18px 24px}
+.workspace .partner-settings form > section > :is(div:first-child,details,p,button) {grid-column:1/-1}
+.workspace .partner-settings form > section > .grid-cols-2 {display:contents}
+.workspace .partner-settings form > section > button {justify-self:start}
+.workspace .partner-settings .partner-bio {grid-column:1/-1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
+.workspace .partner-bio > :is(h3, :nth-child(2)) {grid-column:1/-1}
+.workspace .partner-bio h3 {font-size:18px;font-weight:600}
+.workspace .partner-feed > section:last-child {order:-1}
+.workspace .desk-notices {display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.workspace .desk-notices > * {padding:8px 14px;font-size:14px;flex:auto}
+.workspace .desk-recent :is(th,td) {padding:12px 14px;font-size:14px}
+.workspace .desk-recent th {font-weight:500;color:#b5ccdf}
+.workspace .desk-recent td {border-top:1px solid var(--hairline)}
+.workspace .order-workspace {grid-template-columns:minmax(352px,31%) minmax(0,1fr)}
+.workspace .order-workspace > :first-child {max-height:calc(100vh - 122px);overflow:auto;position:sticky;top:92px}
+.workspace .order-workspace > :first-child :is(td,th) {padding:12px 10px;white-space:normal;overflow-wrap:anywhere}
+.workspace .order-workspace > :last-child header {background:var(--raised);padding:24px}
+.workspace .order-workspace > :last-child header h2 {font-size:24px}
+.workspace .agent-booking aside > button {width:100%}
+.workspace main .agent-booking .stitch-field:has(input[type=search]) {max-width:none}

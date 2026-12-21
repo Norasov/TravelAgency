@@ -153,25 +153,15 @@ export interface Bar {
   note?: string;
 }
 
-/** Горизонтальные столбцы по убыванию: подпись слева, значение у конца столбца, подробности — в подсказке. */
-export function BarList({ items, format, label }: { items: Bar[]; format: (n: number) => string; label: string }) {
-  const max = Math.max(1, ...items.map((b) => b.value));
+/** Compact revenue breakdown with the booking count always visible. */
+export function RevenueList({ items, format, label }: { items: Bar[]; format: (n: number) => string; label: string }) {
   return (
-    <ul className="flex flex-col gap-2" aria-label={label}>
-      {items.map((b) => (
-        <li key={b.id} tabIndex={0} className="group relative grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-center gap-3 rounded-field px-1 py-1 outline-none hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-sky-accent">
-          <span className="truncate font-body text-body-md" title={b.label}>
-            {b.label}
-          </span>
-          <span className="flex min-w-0 items-center gap-2">
-            <span className="h-3 rounded-r-[4px]" style={{ width: `${Math.max(1, (b.value / max) * 75)}%`, background: SERIES[0] }} aria-hidden />
-            <span className="whitespace-nowrap font-body text-body-sm tabular-nums text-dark-on-surface">{format(b.value)}</span>
-          </span>
-          {b.note ? (
-            <span className="pointer-events-none absolute right-0 top-full z-10 mt-1 hidden rounded-field border border-dark-outline-variant bg-dark-surface-container-high px-3 py-2 font-body text-body-sm shadow-lg group-hover:block group-focus-visible:block">
-              {b.label}: {b.note}
-            </span>
-          ) : null}
+    <ul aria-label={label}>
+      {items.map((item) => (
+        <li key={item.id}>
+          <b>{item.label}</b>
+          <span>{item.note}</span>
+          <strong>{format(item.value)}</strong>
         </li>
       ))}
     </ul>

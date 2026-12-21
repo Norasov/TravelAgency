@@ -1,3 +1,5 @@
+import { useStaffBookings } from '@/api/staff';
+import { StatusBadge } from '@/components/StatusBadge';
 import { useEffect, useState } from 'react';
 import { AlertTriangle, BusFront, CalendarPlus, ClipboardCheck, Hourglass, Plus, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +20,7 @@ export function DeskPage() {
   const language = usePrefs((s) => s.language);
   const money = useMoney();
   const dashboard = useStaffDashboard();
+  const recent = useStaffBookings({ sortBy: 'createdAt', sortDesc: true, pageSize: 5 });
 
   useEffect(() => {
     document.title = `${t('layout.desk')} — TravelAgency`;
@@ -42,10 +45,12 @@ export function DeskPage() {
           </ButtonLink>
         }
       />
+      <div className="desk-notices">
       <StaleRates />
       <Link to="/staff/tour-requests?status=New" className="flex items-center gap-3 rounded-field border border-dark-outline-variant bg-dark-surface-container-low p-4 font-label text-label-lg hover:text-sky-accent">
         <ClipboardCheck className="size-5" aria-hidden />{t('staff.desk.newTourRequests')}: {data?.newTourRequests ?? '…'}
       </Link>
+      </div>
       <ul className="metrics grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Counter to="/staff/bookings?status=New" icon={<CalendarPlus />} label={t('staff.desk.newToday')} value={data?.newBookingsToday} links={[
           { to: '/staff/bookings?status=New', label: t('staff.desk.tourBookings') },
@@ -65,18 +70,44 @@ export function DeskPage() {
         <Counter to="/staff/debtors" icon={<Wallet />} label={t('staff.desk.debtors')} value={data?.debtors} note={data ? money.short(data.totalDebt ?? 0) : undefined} />
       </ul>
 
-      <div className="grid grid-cols-2 gap-6">
+      {recent.data?.data?.length ? (
+        <Panel title={t('layout.staffBookings')} className="desk-recent">
+          <table className="w-full text-left">
+            <thead>
+              <tr>
+                <th>{t('staff.col.number')}</th>
+                <th>{t('staff.col.client')}</th>
+                <th>{t('staff.col.tour')}</th>
+                <th>{t('staff.col.total')}</th>
+                <th>{t('staff.status')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {recent.data.data.map(b => (
+                <tr key={b.id}>
+                  <td><Link to={'/staff/bookings/' + b.id} className="text-sky-accent hover:underline">{b.number}</Link></td>
+                  <td>{b.clientName}</td>
+                  <td>{b.tourTitle}</td>
+                  <td>{money.short(b.totalAmount ?? 0)}</td>
+                  <td>{b.status && <StatusBadge status={b.status} />}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Panel>
+      ) : null}
+      <div className="desk-feed">
         <Panel title={t('staff.desk.expiringList')}>
           {expiring ? (
             expiring.length ? (
               <ul className="flex flex-col divide-y divide-dark-outline-variant font-body text-body-md">
                 {expiring.map((b) => (
                   <li key={`${b.kind}-${b.id}`}>
-                    <Link to={b.kind === 'Tour' ? `/staff/bookings/${b.id}` : `/staff/stay-bookings/${b.id}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 hover:text-sky-accent">
+                    <Link to={b.kind === 'Tour' ? `/staff/bookings/${b.id}` : `/staff/stay-bookings/${b.id}`} className="desk-entry hover:text-sky-accent">
                       <span className="min-w-0">
                         <span className="font-label text-label-lg">{b.number}</span> · {b.clientName}
-                        <span className="block text-body-sm text-dark-on-surface-variant">{b.objectTitle}</span>
                       </span>
+                      <span>{b.objectTitle}</span>
                       <span className="tabular-nums">{money.short(b.totalAmount ?? 0)}</span>
                     </Link>
                   </li>
@@ -97,11 +128,10 @@ export function DeskPage() {
                   <li key={d.id}>
                     <Link
                       to={`/staff/bookings?from=${d.startDate}&to=${d.startDate}`}
-                      className="flex items-center justify-between gap-4 py-2.5 hover:text-sky-accent"
+                      className="desk-entry hover:text-sky-accent"
                     >
-                      <span className="min-w-0">
-                        <span className="tabular-nums text-dark-on-surface-variant">{day(d.startDate!)}</span> · {d.tourTitle}
-                      </span>
+                      <span>{day(d.startDate!)}</span>
+                      <span>{d.tourTitle}</span>
                       <span className="shrink-0 tabular-nums">{t('staff.seats', { reserved: d.reservedSeats, total: d.totalSeats })}</span>
                     </Link>
                   </li>

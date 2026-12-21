@@ -142,7 +142,7 @@ export function BookingsPage({ kind }: { kind: 'tour' | 'stay' }) {
         {list.isError ? (
           <ErrorState error={list.error} onRetry={() => void list.refetch()} />
         ) : (
-          <div className={cn('grid items-start gap-6', id ? 'grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' : 'grid-cols-1')}>
+          <div className={cn('grid items-start gap-6', id ? 'order-workspace' : 'grid-cols-1')}>
             <div className="flex min-w-0 flex-col gap-4">
               {rows && rows.length === 0 ? (
                 <Empty>{t('staff.noBookings')}</Empty>

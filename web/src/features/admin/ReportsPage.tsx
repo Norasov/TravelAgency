@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn';
 import { formatDecimal, formatNumber, parseDateOnly, toDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 import { Empty, PageHead, Panel, table, td, th, useUrlState } from '@/features/staff/ui';
-import { BarList } from './Charts';
+import { RevenueList } from './Charts';
 import { Segmented, useTitle } from './ui';
 
 type Preset = 'month' | 'last' | 'year' | 'custom';
@@ -51,7 +51,7 @@ export function ReportsPage() {
       first || mm === 1 ? { month: 'short', year: 'numeric' } : { month: 'short' },
     )
       .format(new Date(yy, mm - 1, 1))
-      .replace(/\s?г\.$/, '');
+      .replace(/\s+г\.$/, ''); // \s+, not \s?: otherwise "авг." loses its "г."
   const months = domestic.data?.months ?? [];
   const sums = months.map((x) => (x.domesticRevenue ?? 0) + (x.abroadRevenue ?? 0));
   const sum = sums.reduce((a, b) => a + b, 0);
@@ -63,6 +63,7 @@ export function ReportsPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <div className="report-heading">
       <PageHead
         title={t('layout.reports')}
         lead={t('admin.reports.lead', {
@@ -99,6 +100,7 @@ export function ReportsPage() {
         ) : null}
       </div>
 
+      </div>
       {sales.isError ? (
         <ErrorState error={sales.error} onRetry={() => void sales.refetch()} />
       ) : (
@@ -144,7 +146,7 @@ export function ReportsPage() {
                   {t('lake.avg')} · {money.short(sum / sums.length)}
                 </p>
               )}
-              <div className="flex flex-wrap gap-6">
+              <div className="monthly-values">
                 {sums.map((amount, i) => (
                   <div key={i} className="grid gap-1">
                     <span>{labels[i]}</span>
@@ -220,7 +222,7 @@ export function ReportsPage() {
       </Panel>
 
       </div>
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <div className="report-ledger">
         <Panel title={t('admin.reports.top')}>
           {top.isError ? (
             <ErrorState error={top.error} onRetry={() => void top.refetch()} />
@@ -228,7 +230,7 @@ export function ReportsPage() {
             <div className="h-48 animate-pulse rounded-field bg-dark-surface-container" aria-busy />
           ) : top.data.destinationsByRevenue?.length ? (
             <>
-              <BarList
+              <RevenueList
                 label={t('admin.reports.top')}
                 format={money.short}
                 items={top.data.destinationsByRevenue
@@ -261,7 +263,7 @@ export function ReportsPage() {
             <div className="h-48 animate-pulse rounded-field bg-dark-surface-container" aria-busy />
           ) : managers.data.length ? (
             <>
-              <BarList
+              <RevenueList
                 label={t('admin.reports.managers')}
                 format={money.short}
                 items={[...managers.data]

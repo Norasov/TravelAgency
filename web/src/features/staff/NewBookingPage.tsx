@@ -136,43 +136,27 @@ function Wizard({ clientId, tourId, urlStep, go }: { clientId: string; tourId: s
   return (
     <div className="agent-booking flex flex-col gap-6">
       <PageHead title={t('staff.newBooking')} />
-      <ol className="grid grid-cols-4 gap-3" aria-label={t('booking.stepsLabel')}>
-        {steps.map((label, i) => {
-          const n = (i + 1) as Step;
-          const state = n < step ? 'done' : n === step ? 'current' : 'next';
-          return (
-            <li key={label}>
-              <button
-                type="button"
-                disabled={n > step}
-                aria-current={state === 'current' ? 'step' : undefined}
-                onClick={() => go({ step: n === 1 ? undefined : String(n) })}
-                className={cn(
-                  'flex w-full items-center gap-3 rounded-field border px-4 py-3 text-left font-label text-label-md',
-                  state === 'current' ? 'border-sky-accent bg-sky-accent/15' : 'border-dark-outline-variant',
-                  state === 'next' && 'text-dark-on-surface-variant',
-                  state === 'done' && 'hover:bg-white/5',
-                )}
-              >
-                <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-full font-label text-label-sm', state === 'done' ? 'bg-sky-accent text-on-sky-accent' : 'bg-white/10')}>
-                  {state === 'done' ? <Check className="size-4" strokeWidth={2.5} aria-hidden /> : n}
-                </span>
-                {label}
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+
 
       {failed ? <ErrorState error={failed.error} onRetry={() => void failed.refetch()} /> : null}
 
       <div className="grid grid-cols-12 items-start gap-6">
         <div className="col-span-8 flex min-w-0 flex-col gap-6">
+          {steps.slice(0, step - 1).map((label, i) => (
+            <button key={label} type="button" className="booking-complete"
+              onClick={() => go({ step: i ? String(i + 1) : undefined })}>
+              <strong>{i+1}. {label}</strong>
+              <span>{i === 0 ? [client.data?.lastName, client.data?.firstName].join(' ')
+                : i === 1 ? [tour.data?.title, departure && day(start), personsText(t, calc)].filter(Boolean).join(' · ')
+                : personsText(t, calc)}</span>
+              <Check aria-hidden className="size-5" />
+            </button>
+          ))}
           {step === 1 ? <ClientStep selected={clientId} onPick={(id) => go({ client: id, step: '2' })} /> : null}
 
           {step === 2 ? (
             <>
-              <Panel title={t('staff.step.tour')}>
+              <Panel title={'2. ' + t('staff.step.tour')}>
                 <TourPicker value={tourId} onChange={(id) => go({ tour: id || undefined, step: '2' })} />
               </Panel>
               {tour.data && departures.data ? (
@@ -192,7 +176,7 @@ function Wizard({ clientId, tourId, urlStep, go }: { clientId: string; tourId: s
           ) : null}
 
           {step === 3 ? (
-            <Panel title={t('booking.touristsTitle')}>
+            <Panel title={'3. ' + t('booking.touristsTitle')}>
               <Checkbox label={t('booking.passportsNow')} hint={t('staff.passportsHint')} checked={passportsNow} onChange={(e) => setPassportsNow(e.target.checked)} />
               <div className="traveler-summary">
                 <span>{t('booking.step.tourists')} · {active+1} / {total}</span>
@@ -249,7 +233,7 @@ function Wizard({ clientId, tourId, urlStep, go }: { clientId: string; tourId: s
 
           {step === 4 ? (
             <Panel title={t('booking.reviewTitle')}>
-              <ul className="flex flex-col gap-1.5 font-body text-body-md">
+              <ul className="flex max-h-48 flex-col gap-1.5 overflow-auto font-body text-body-md">
                 {list.map((x, i) => (
                   <li key={i}>
                     {x.lastName} {x.firstName}
@@ -261,16 +245,13 @@ function Wizard({ clientId, tourId, urlStep, go }: { clientId: string; tourId: s
                   </li>
                 ))}
               </ul>
-              <Field label={t('staff.manualDiscount')} inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} error={discountError} />
               <TextArea id="new-comment" label={t('staff.commentLabel')} value={comment} onChange={setComment} />
               <SaveError error={send.error} />
               <div className="flex justify-between gap-3">
                 <Button variant="secondary" icon={<ArrowLeft strokeWidth={2} />} onClick={() => go({ step: '3' })}>
                   {t('booking.back')}
                 </Button>
-                <Button icon={<Check strokeWidth={2} />} disabled={send.isPending || Boolean(discountError) || !price.data} aria-busy={send.isPending || undefined} onClick={() => send.mutate()}>
-                  {t('staff.createBooking')}
-                </Button>
+
               </div>
             </Panel>
           ) : null}
@@ -278,14 +259,16 @@ function Wizard({ clientId, tourId, urlStep, go }: { clientId: string; tourId: s
 
         <aside className="col-span-4 flex min-w-0 flex-col gap-4 rounded-pill bg-white p-6 text-light-on-surface" data-surface="light" aria-label={t('booking.summary')}>
           <h2 className="font-title text-title-lg">{t('booking.summary')}</h2>
+          {tour.data && <strong>{tour.data.title}</strong>}
           <dl className="flex flex-col gap-2 font-body text-body-md">
-            <Row label={t('staff.col.client')} value={client.data ? `${client.data.lastName} ${client.data.firstName}` : '—'} />
-            {tour.data ? <Row label={t('staff.col.tour')} value={tour.data.title ?? ''} /> : null}
             {departure ? <Row label={t('booking.dates')} value={`${day(start)} — ${day(end)}`} /> : null}
             {tour.data ? <Row label={t('booking.who')} value={personsText(t, calc)} /> : null}
             {room ? <Row label={t('booking.room')} value={room.name ?? ''} /> : null}
             {meal ? <Row label={t('booking.meal')} value={meal.name ?? ''} /> : null}
           </dl>
+          {step === 4 && (
+              <Field label={t('staff.manualDiscount')} inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} error={discountError} />
+          )}
           {price.data ? (
             <div className="flex flex-col gap-1 border-t border-light-outline-variant pt-4 font-body text-body-md">
               {price.data.discounts?.filter((d) => d.applied).map((d, i) => (
@@ -304,6 +287,11 @@ function Wizard({ clientId, tourId, urlStep, go }: { clientId: string; tourId: s
               </span>
             </div>
           ) : null}
+          {step === 4 && (
+                <Button icon={<Check strokeWidth={2} />} disabled={send.isPending || Boolean(discountError) || !price.data} aria-busy={send.isPending || undefined} onClick={() => send.mutate()}>
+                  {t('staff.createBooking')}
+                </Button>
+          )}
         </aside>
       </div>
     </div>
@@ -329,7 +317,7 @@ function ClientStep({ selected, onPick }: { selected: string; onPick: (id: strin
   const dialog = useRef<DialogHandle>(null);
   return (
     <Panel
-      title={t('staff.step.client')}
+      title={'1. ' + t('staff.step.client')}
       actions={
         <Button variant="secondary" icon={<Plus strokeWidth={2} />} onClick={() => dialog.current?.open()}>
           {t('staff.client.new')}
