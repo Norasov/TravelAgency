@@ -7691,6 +7691,8 @@ export interface components {
             /** Format: int32 */
             altitudeMeters?: number | null;
             title?: string;
+            /** @description Б-14: исходный английский перевод (null — нет), чтобы редактор не угадывал его по Accept-Language. */
+            titleEn?: string | null;
             titleTg?: string | null;
             /** Format: uuid */
             destinationId?: string;
@@ -7708,8 +7710,10 @@ export interface components {
             basePrice?: number;
             basePriceCurrency?: string;
             description?: string | null;
+            descriptionEn?: string | null;
             descriptionTg?: string | null;
             included?: string | null;
+            includedEn?: string | null;
             includedTg?: string | null;
             imageUrl?: string | null;
             /** @description Б-2: фото галереи по порядку; первое — главное. */

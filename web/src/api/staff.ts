@@ -146,24 +146,28 @@ export function useBookableTours() {
   const language = usePrefs((s) => s.language);
   return useQuery({
     queryKey: ['staff', 'bookable-tours', language],
-    queryFn: () => getPaged<Schemas['TourListItemDto']>('/tours', { SortBy: 'title', PageNumber: 1, PageSize: 100 }),
+    // Все страницы публичного каталога: сервер отдаёт не больше 100 за раз (Б-14).
+    queryFn: async ({ signal }) => {
+      const all: Schemas['TourListItemDto'][] = [];
+      for (let page = 1; ; page++) {
+        const r = await getPaged<Schemas['TourListItemDto']>('/tours', { SortBy: 'title', PageNumber: page, PageSize: 100 }, signal);
+        all.push(...(r.data ?? []));
+        if (page >= (r.totalPages ?? 1)) return all;
+      }
+    },
   });
 }
 
-/**
- * Тур для редактора: русская и английская версии — двумя запросами с разным Accept-Language.
- * shortcut: английский текст считается пустым, если совпадает с русским (сервер так подставляет недостающий перевод); нужен Б-14.
- */
+/** Тур для редактора: русские тексты основные, английские и таджикские приходят отдельными полями (Б-14). */
 export function useTourForEdit(id: string) {
   return useQuery({
     queryKey: ['staff', 'tour-edit', id],
     enabled: Boolean(id),
     retry: false,
     queryFn: async () => {
-      const get = (language: string) =>
-        api.get<Envelope<TourFull>>(`/tours/${id}`, { headers: { 'Accept-Language': language } }).then((r) => r.data.data!);
-      const [ru, en] = await Promise.all([get('ru'), get('en')]);
-      return { ru, en };
+      // ru явно: при tg/en в шапке сервер подставил бы перевод в основные поля.
+      const r = await api.get<Envelope<TourFull>>(`/tours/${id}`, { headers: { 'Accept-Language': 'ru' } });
+      return r.data.data!;
     },
   });
 }

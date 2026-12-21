@@ -377,7 +377,7 @@ function TourPicker({ value, onChange }: { value: string; onChange: (id: string)
   return (
     <Select label={t('staff.col.tour')} value={value} onChange={(e) => onChange(e.target.value)}>
       <option value="">{t('staff.tours.pick')}</option>
-      {(tours.data?.data ?? []).map((x) => (
+      {(tours.data ?? []).map((x) => (
         <option key={x.id} value={x.id}>
           {x.title} · {x.destinationName}
         </option>

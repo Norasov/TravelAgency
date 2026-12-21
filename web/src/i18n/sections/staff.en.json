@@ -225,7 +225,6 @@
       "somoni": "somoni",
       "minGroup": "Minimum group",
       "meetingPoint": "Meeting point",
-      "meetingPointHint": "The site cannot see the saved meeting point (the API does not return it): enter it, or saving will clear it.",
       "guideLanguages": "Guide languages",
       "active": "On sale",
       "activeHint": "Unticked, the tour leaves the catalog; bookings stay.",

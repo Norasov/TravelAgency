@@ -94,6 +94,8 @@ public class TourDto
     public Guid Id { get; set; }
     public int? AltitudeMeters { get; set; }
     public string Title { get; set; } = string.Empty;
+    /// <summary>Б-14: исходный английский перевод (null — нет), чтобы редактор не угадывал его по Accept-Language.</summary>
+    public string? TitleEn { get; set; }
     public string? TitleTg { get; set; }
     public Guid DestinationId { get; set; }
     public string DestinationName { get; set; } = string.Empty;
@@ -107,8 +109,10 @@ public class TourDto
     public decimal BasePrice { get; set; }
     public string BasePriceCurrency { get; set; } = "TJS";
     public string? Description { get; set; }
+    public string? DescriptionEn { get; set; }
     public string? DescriptionTg { get; set; }
     public string? Included { get; set; }
+    public string? IncludedEn { get; set; }
     public string? IncludedTg { get; set; }
     public string? ImageUrl { get; set; }
     /// <summary>Б-2: фото галереи по порядку; первое — главное.</summary>

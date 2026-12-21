@@ -227,13 +227,10 @@ const emptyTour: TourInput = {
   guideLanguages: 'ru',
 };
 
-/** Английский текст, который сервер подставил из русского, считаем пустым (useTourForEdit). */
-const enOrEmpty = (en?: string | null, ru?: string | null) => (en && en !== ru ? en : '');
-
-function fromTour(ru: TourFull, en: TourFull, meetingPoint?: string | null): TourInput {
+function fromTour(ru: TourFull, meetingPoint?: string | null): TourInput {
   return {
     title: ru.title ?? '',
-    titleEn: enOrEmpty(en.title, ru.title),
+    titleEn: ru.titleEn ?? '',
     titleTg: ru.titleTg ?? '',
     destinationId: ru.destinationId ?? '',
     hotelId: ru.hotelId ?? null,
@@ -242,15 +239,15 @@ function fromTour(ru: TourFull, en: TourFull, meetingPoint?: string | null): Tou
     basePrice: ru.basePrice ?? 0,
     basePriceCurrency: ru.basePriceCurrency ?? 'TJS',
     description: ru.description ?? '',
-    descriptionEn: enOrEmpty(en.description, ru.description),
+    descriptionEn: ru.descriptionEn ?? '',
     descriptionTg: ru.descriptionTg ?? '',
     included: ru.included ?? '',
-    includedEn: enOrEmpty(en.included, ru.included),
+    includedEn: ru.includedEn ?? '',
     includedTg: ru.includedTg ?? '',
     imageUrl: ru.imageUrl ?? '',
     photoUrls: ru.photos ?? [],
     isActive: ru.isActive ?? true,
-    meetingPoint: meetingPoint ?? '',
+    meetingPoint: meetingPoint ?? ru.meetingPoint ?? '',
     latitude: ru.latitude ?? null,
     longitude: ru.longitude ?? null,
     minParticipants: ru.minParticipants ?? 0,
@@ -272,8 +269,8 @@ export function TourEditorPage({ partner = false }: { partner?: boolean }) {
   const base = partner ? '/partner/tours' : '/staff/tours';
 
   useEffect(() => {
-    document.title = `${isNew ? t('staff.tours.new') : (tour.data?.ru.title ?? t('layout.tours'))} — TravelAgency`;
-  }, [t, isNew, tour.data?.ru.title]);
+    document.title = `${isNew ? t('staff.tours.new') : (tour.data?.title ?? t('layout.tours'))} — TravelAgency`;
+  }, [t, isNew, tour.data?.title]);
 
   if (!isNew && tour.isError) {
     return tour.error instanceof ApiError && tour.error.status === 404 ? (
@@ -289,7 +286,7 @@ export function TourEditorPage({ partner = false }: { partner?: boolean }) {
   if ((!isNew && !tour.data) || (partner && !mine.data)) return <div className="h-96 animate-pulse rounded-pill bg-dark-surface-container-low" aria-busy />;
   return (
     <LeaveGuard>
-      <TourEditor key={id} id={isNew ? undefined : id} partner={partner} own={own} initial={tour.data ? fromTour(tour.data.ru, tour.data.en, own?.meetingPoint) : emptyTour} />
+      <TourEditor key={id} id={isNew ? undefined : id} partner={partner} own={own} initial={tour.data ? fromTour(tour.data, own?.meetingPoint) : emptyTour} />
     </LeaveGuard>
   );
 }
@@ -452,7 +449,6 @@ function TourEditor({ id, initial, partner, own }: { id?: string; initial: TourI
             <Field label={t('map.latitude')} type="number" step="0.000001" min={-90} max={90} value={v.latitude ?? ''} onChange={(e) => set({ latitude: e.target.value === '' ? null : Number(e.target.value) })} />
             <Field label={t('map.longitude')} type="number" step="0.000001" min={-180} max={180} value={v.longitude ?? ''} onChange={(e) => set({ longitude: e.target.value === '' ? null : Number(e.target.value) })} />
           </div>
-          {id && !partner ? <p className="font-body text-body-sm text-dark-on-surface-variant">{t('staff.tours.meetingPointHint')}</p> : null}
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 font-label text-label-md text-dark-on-surface-variant">{t('staff.tours.guideLanguages')}</legend>
             <div className="flex flex-wrap gap-x-6 gap-y-2">
