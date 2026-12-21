@@ -1,3 +1,5 @@
+import { SavedPage } from './SavedPage';
+import { useSaved } from '@/lib/saved';
 import { useEffect, useMemo } from 'react';
 import { BedDouble, CalendarDays, Map } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +21,7 @@ export function MyBookingsPage() {
   const [params, setParams] = useSearchParams();
   const tab = (TABS.includes(params.get('tab') as BookingTab) ? params.get('tab') : 'active') as BookingTab;
   const bookings = useMyBookings();
+  const saved = useSaved();
 
   useEffect(() => {
     document.title = `${t('layout.bookings')} — TravelAgency`;
@@ -37,7 +40,7 @@ export function MyBookingsPage() {
   const list = groups[tab];
   return (
     <div className="flex flex-col gap-6">
-      <div className="lake-bookings-banner">
+      <div className="reservations-title">
         <h1>{t('layout.bookings')}</h1>
         <Link className="font-label text-sky-light underline underline-offset-4" to="/favorites">{t('lake.saved')}</Link>
       </div>
@@ -86,6 +89,7 @@ export function MyBookingsPage() {
           </ul>
         )}
       </div>
+      {(saved.tours.length > 0 || saved.stays.length > 0) && <SavedPage preview />}
     </div>
   );
 }

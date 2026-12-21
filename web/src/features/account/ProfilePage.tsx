@@ -1,9 +1,10 @@
+import { useNavigate } from 'react-router';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Languages, KeyRound, Mail, Save, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, PageHead, type DialogHandle } from '../staff/ui';
-import { useMe, type CurrentUser } from '@/api/auth';
+import { endSession, useMe, type CurrentUser } from '@/api/auth';
 import { api, postData } from '@/api/client';
 import { queryClient } from '@/api/queryClient';
 import { Button } from '@/components/ui/Button';
@@ -17,6 +18,7 @@ const card = 'flex flex-col gap-5 rounded-pill border border-dark-outline-varian
 export function ProfilePage() {
   const { t } = useTranslation();
   const me = useMe();
+  const navigate = useNavigate();
 
   useEffect(() => {
     document.title = `${t('account.title')} — TravelAgency`;
@@ -27,8 +29,16 @@ export function ProfilePage() {
   }
   return (
     <div className="flex flex-col gap-6">
-      <PageHead title={t('account.title')} actions={<PasswordAction />} />
+      <div className="sr-only"><PageHead title={t('account.title')} /></div>
       <ProfileDetailsCard key={me.data.id} user={me.data} />
+      <section className="profile-settings">
+        <h2>{t('account.prefs')}</h2>
+        <div><span>{t('auth.password')}</span><PasswordAction /></div>
+        <div><span>{t('account.title')}</span><Button variant="secondary" onClick={() => {
+          void navigate('/', { flushSync: true });
+          endSession();
+        }}>{t('nav.logout')}</Button></div>
+      </section>
     </div>
   );
 }
@@ -73,6 +83,7 @@ function ProfileDetailsCard({ user }: { user: CurrentUser }) {
         <h2 className="mr-auto font-title text-headline-md">{user.fullName}</h2>
         <Button variant="secondary" onClick={()=>setEditing(true)}>{t('lake.edit')}</Button>
       </div>
+      <h2 className="font-title text-title-lg">{t('account.person')}</h2>
       <dl className="grid grid-cols-3 gap-6">
         <Row icon={<UserRound/>} label={t('account.phone')} value={user.phone || '—'} />
         <Row icon={<Mail/>} label={t('auth.email')} value={user.email} />

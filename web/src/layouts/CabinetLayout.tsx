@@ -76,13 +76,14 @@ function CabinetShell({ title, items, roles, toasts }: { title: string; items: M
   const me = useMe();
   const { t } = useTranslation();
   const here = useLocation();
-  const visible = items.filter((item) => !item.roles || item.roles.some((r) => me.data?.roles.includes(r)));
+  const allowed = items.filter((item) => !item.roles || item.roles.some((r) => me.data?.roles.includes(r)));
+  const visible = allowed.map(item => ['/staff/debtors', '/staff/stay-occupancy', '/staff/tour-requests'].includes(item.to)
+    ? { ...item, section: title } : item);
   return (
     <div className="workspace flex min-h-screen flex-col bg-dark-background text-dark-on-background">
       <SessionWarning />
-      <Header />
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-6 py-8 xl:gap-8 xl:px-12">
-        <nav aria-label={title} className="shrink-0 border-b border-white/10 pb-3">
+      <Header>
+        <nav aria-label={title} className="work-links">
           <p className="sr-only mb-3 px-3 font-label text-label-sm uppercase tracking-wider text-dark-on-surface-variant">
             {title}
           </p>
@@ -125,7 +126,7 @@ function CabinetShell({ title, items, roles, toasts }: { title: string; items: M
                 >
                   <summary>
                     <Ellipsis size={18} />
-                    {visible.find((item) => item.section && item.to === here.pathname)?.label ?? t('layout.admin')}
+                    {visible.find((item) => item.section && item.to === here.pathname)?.label ?? (allowed.some(item => item.section) ? t('layout.admin') : t('staff.actions'))}
                   </summary>
                   <div>
                     {visible
@@ -150,6 +151,8 @@ function CabinetShell({ title, items, roles, toasts }: { title: string; items: M
             )}
           </ul>
         </nav>
+      </Header>
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-6 py-8 xl:gap-8 xl:px-12">
         <main data-page={here.pathname.split('/')[2] || 'overview'} id="main" className="min-w-0 flex-1" tabIndex={-1}>
           <Guard roles={roles} />
         </main>

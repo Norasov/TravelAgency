@@ -126,6 +126,7 @@ export function ReportsPage() {
         </dl>
       )}
 
+      <div className="report-pair">
       <Panel title={t('admin.reports.byMonth')}>
         {domestic.isError ? (
           <ErrorState error={domestic.error} onRetry={() => void domestic.refetch()} />
@@ -218,6 +219,7 @@ export function ReportsPage() {
         )}
       </Panel>
 
+      </div>
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Panel title={t('admin.reports.top')}>
           {top.isError ? (

@@ -31,7 +31,7 @@ const NAV = [
  * Липкая шапка 80 px (ТЗ 3.1, 11.3): логотип, меню из 4 пунктов, кнопка языка, «Войти» (у вошедшего — меню кабинета).
  * До 1280 px промежутки меньше, а язык показан кодом (RU), чтобы на 1024 px всё стояло в одну строку.
  */
-export function Header() {
+export function Header({ children }: { children?: React.ReactNode }) {
   const { t } = useTranslation();
   const signedIn = useToken((s) => Boolean(s.token));
   const me = useMe();
@@ -48,7 +48,7 @@ export function Header() {
           <Link to="/" className="flex min-h-[44px] items-center gap-2.5 rounded-field">
             <Logo />
           </Link>
-          <nav aria-label={t('nav.main')} className="flex items-center xl:gap-1">
+          {children ?? (<nav aria-label={t('nav.main')} className="flex items-center xl:gap-1">
             {NAV.map((item) => (
               <NavLink
                 key={item.to}
@@ -64,7 +64,7 @@ export function Header() {
                 {t(item.key)}
               </NavLink>
             ))}
-          </nav>
+          </nav>)}
         </div>
         <div className="flex shrink-0 items-center gap-2 xl:gap-3">
           {me.data?.id && (

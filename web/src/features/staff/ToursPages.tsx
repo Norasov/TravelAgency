@@ -1,3 +1,4 @@
+import { listingImage } from '@/lib/listingImage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { ChevronRight, ExternalLink, Pencil, Plus, Search, X } from 'lucide-react';
@@ -22,7 +23,15 @@ import {
   type TourInput,
 } from '@/api/staff';
 import { refreshPartner, useMyTours, type PartnerTour } from '@/api/partner';
-import { SEARCH_DELAY, useDebounced, TOUR_TYPES, useDestinations, useHomeDestinations, useTourDepartures, type Departure } from '@/api/tours';
+import {
+  SEARCH_DELAY,
+  useDebounced,
+  TOUR_TYPES,
+  useDestinations,
+  useHomeDestinations,
+  useTourDepartures,
+  type Departure,
+} from '@/api/tours';
 import { ErrorState } from '@/components/ErrorState';
 import { useMoney } from '@/components/Money';
 import { toast } from '@/components/Toast';
@@ -37,7 +46,28 @@ import { formatDay, parseDateOnly, toDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 import { ModerationBadge, ModerationNote } from '@/features/partner/Moderation';
 import { Load } from './ReportsPages';
-import { Dialog, Empty, isPhotoUrl, LangTabs, LeaveGuard, GalleryField, type TextLang, PageHead, Panel, rowHover, SaveError, SkeletonRows, table, td, TextArea, th, useReportDirty, useSlashFocus, useUrlState, type DialogHandle } from './ui';
+import {
+  Dialog,
+  Empty,
+  isPhotoUrl,
+  LangTabs,
+  LeaveGuard,
+  GalleryField,
+  type TextLang,
+  PageHead,
+  Panel,
+  rowHover,
+  SaveError,
+  SkeletonRows,
+  table,
+  td,
+  TextArea,
+  th,
+  useReportDirty,
+  useSlashFocus,
+  useUrlState,
+  type DialogHandle,
+} from './ui';
 
 /** Туры Э-3.3: все туры агентства и партнёров, серверный поиск и пагинация. */
 export function ToursPage() {
@@ -64,13 +94,22 @@ export function ToursPage() {
         title={t('layout.tours')}
         lead={tours.data ? t('staff.tours.found', { count: tours.data.totalRecords }) : undefined}
         actions={
-          <ButtonLink to="/staff/tours/new">
-            <Plus className="size-5" strokeWidth={2} aria-hidden />
-            {t('staff.tours.new')}
-          </ButtonLink>
+          <div className="flex items-center gap-3">
+            <Field
+              ref={search}
+              type="search"
+              label={t('staff.tours.search')}
+              icon={<Search />}
+              value={text}
+              onChange={(e) => set({ q: e.target.value })}
+            />
+            <ButtonLink to="/staff/tours/new">
+              <Plus className="size-5" strokeWidth={2} aria-hidden />
+              {t('staff.tours.new')}
+            </ButtonLink>
+          </div>
         }
       />
-      <Field ref={search} type="search" label={t('staff.tours.search')} icon={<Search />} value={text} onChange={(e) => set({ q: e.target.value })} />
       <p className="font-body text-body-sm text-dark-on-surface-variant">{t('staff.tours.allTours')}</p>
       {tours.isError ? (
         <ErrorState error={tours.error} onRetry={() => void tours.refetch()} />
@@ -96,36 +135,61 @@ export function ToursPage() {
               </tr>
             </thead>
             <tbody>
-              {rows
-                ? rows.map((x) => (
-                    <tr key={x.id} className={rowHover} onClick={() => navigate(`/staff/tours/${x.id}`)}>
-                      <td className={td}>
-                        <Link to={`/staff/tours/${x.id}`} className="font-label text-label-lg hover:text-sky-accent" onClick={(e) => e.stopPropagation()}>
-                          {x.title}
-                        </Link>
-                        <span className="block text-body-sm text-dark-on-surface-variant">
-                          {x.destinationName}, {x.countryName}
-                          {x.hotelName ? ` · ${x.hotelName}` : ''}
-                        </span>
-                        {!x.isActive ? <span className="block text-body-sm text-dark-on-surface-variant">{t('staff.tours.inactive')}</span> : null}
-                        {x.moderationStatus && x.moderationStatus !== 'Approved' ? <ModerationBadge status={x.moderationStatus as ModerationStatus} className="mt-1" /> : null}
-                      </td>
-                      <td className={td}>
-                        {t(`tourTypes.${x.tourType}`)}
-                        <span className="block text-body-sm text-dark-on-surface-variant">{t('staff.tours.nights', { count: x.nights })}</span>
-                      </td>
-                      <td className={cn(td, 'whitespace-nowrap text-right tabular-nums')}>
-                        {x.basePriceCurrency === 'TJS' ? money.short(x.basePrice ?? 0) : `${x.basePrice} ${x.basePriceCurrency}`}
-                      </td>
-                      <td className={cn(td, 'whitespace-nowrap tabular-nums')}>
-                        <span className="flex items-center justify-between gap-2">
-                          {x.nearestDeparture ? formatDay(parseDateOnly(x.nearestDeparture), language) : '—'}
-                          <ChevronRight className="size-5 text-dark-on-surface-variant" aria-hidden />
-                        </span>
-                      </td>
-                    </tr>
-                  ))
-                : <SkeletonRows cols={4} />}
+              {rows ? (
+                rows.map((x) => (
+                  <tr key={x.id} className={rowHover} onClick={() => navigate(`/staff/tours/${x.id}`)}>
+                    <td className={td}>
+                      {x.imageUrl && (
+                        <img
+                          src={listingImage(x.imageUrl, x.title ?? '', 'tours') ?? undefined}
+                          alt=""
+                          loading="lazy"
+                          width={56}
+                          height={44}
+                          className="float-left mr-3 h-11 w-14 rounded-lg object-cover"
+                          onError={(event) => {
+                            event.currentTarget.hidden = true;
+                          }}
+                        />
+                      )}
+                      <Link
+                        to={`/staff/tours/${x.id}`}
+                        className="font-label text-label-lg hover:text-sky-accent"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {x.title}
+                      </Link>
+                      <span className="block text-body-sm text-dark-on-surface-variant">
+                        {x.destinationName}, {x.countryName}
+                        {x.hotelName ? ` · ${x.hotelName}` : ''}
+                      </span>
+                      {!x.isActive ? (
+                        <span className="block text-body-sm text-dark-on-surface-variant">{t('staff.tours.inactive')}</span>
+                      ) : null}
+                      {x.moderationStatus && x.moderationStatus !== 'Approved' ? (
+                        <ModerationBadge status={x.moderationStatus as ModerationStatus} className="mt-1" />
+                      ) : null}
+                    </td>
+                    <td className={td}>
+                      {t(`tourTypes.${x.tourType}`)}
+                      <span className="block text-body-sm text-dark-on-surface-variant">
+                        {t('staff.tours.nights', { count: x.nights })}
+                      </span>
+                    </td>
+                    <td className={cn(td, 'whitespace-nowrap text-right tabular-nums')}>
+                      {x.basePriceCurrency === 'TJS' ? money.short(x.basePrice ?? 0) : `${x.basePrice} ${x.basePriceCurrency}`}
+                    </td>
+                    <td className={cn(td, 'whitespace-nowrap tabular-nums')}>
+                      <span className="flex items-center justify-between gap-2">
+                        {x.nearestDeparture ? formatDay(parseDateOnly(x.nearestDeparture), language) : '—'}
+                        <ChevronRight className="size-5 text-dark-on-surface-variant" aria-hidden />
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <SkeletonRows cols={4} />
+              )}
             </tbody>
           </table>
         </TableScroll>

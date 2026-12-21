@@ -57,12 +57,14 @@ export function DestinationPage() {
   const d = destination.data;
   const altitude = d.altitudeMeters ?? altitudeOf(d.name);
   const tours = d.tours ?? [];
-  const cover=listingImage(d.imageUrl,d.name??'','tours') || listingImage(tours[0]?.imageUrl,d.name??'','tours');
+  const cover = listingImage(d.imageUrl, d.name ?? '', 'tours');
+  const fallback = listingImage(tours[0]?.imageUrl, d.name ?? '', 'tours');
   const hotels = (d.hotels ?? []).filter((h) => h.isActive !== false);
 
   return (
     <>
       <section className="region-cover relative overflow-hidden bg-lapis text-on-lapis">
+        {fallback && fallback !== cover && <img src={fallback} alt="" className="absolute inset-0 h-full w-full object-cover" />}
         {cover ? <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" onError={(e) => (e.currentTarget.style.display = 'none')} /> : null}
         <div className="absolute inset-0 bg-gradient-to-r from-lapis via-lapis/85 to-lapis/35" />
         <div className={cn(container, 'relative flex flex-col gap-5 py-14')}>

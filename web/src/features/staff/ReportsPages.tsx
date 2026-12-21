@@ -10,7 +10,7 @@ import { StatusBadge, type BookingStatus } from '@/components/StatusBadge';
 import { Select } from '@/components/ui/Select';
 import { TableScroll } from '@/components/ui/TableScroll';
 import { cn } from '@/lib/cn';
-import { formatDay, formatNumber, parseDateOnly } from '@/lib/format';
+import { formatDay, formatNumber, parseDateOnly, toDateOnly } from '@/lib/format';
 import { usePrefs } from '@/lib/prefs';
 import { whatsapp } from './ClientsPage';
 import { Empty, PageHead, rowHover, SkeletonRows, SortTh, table, td, th, useUrlState } from './ui';
@@ -140,6 +140,10 @@ export function DeparturesPage() {
   const { get, set } = useUrlState();
   const days = PERIODS.includes(Number(get('days'))) ? Number(get('days')) : 30;
   const occupancy = useOccupancy(days);
+  const [picked, setPicked] = useState('');
+  const today = new Date();
+  const dates = Array.from({ length: days }, (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + i));
+  const locale = language === 'tg' ? 'tg-TJ' : language;
 
   useEffect(() => {
     document.title = `${t('layout.departures')} — TravelAgency`;
@@ -147,6 +151,8 @@ export function DeparturesPage() {
 
   if (occupancy.isError) return <ErrorState error={occupancy.error} onRetry={() => void occupancy.refetch()} />;
   const rows = occupancy.data;
+  const selected = dates.some(d => toDateOnly(d) === picked) ? picked : '';
+  const shown = selected ? rows?.filter(d => d.startDate === selected) : rows;
   const day = (v: string) => formatDay(parseDateOnly(v), language);
 
   return (
@@ -173,6 +179,28 @@ export function DeparturesPage() {
       {rows && rows.length === 0 ? (
         <Empty>{t('staff.departures.none')}</Empty>
       ) : (
+        <div className="departure-calendar">
+          <section className="calendar-surface" aria-label={t('layout.departures')}>
+            <h2>{day(toDateOnly(today))} — {day(toDateOnly(dates[dates.length - 1]!))}</h2>
+            <div className="calendar-days">
+              {dates.slice(0, 7).map(date => (
+                <strong key={date.getDay()}>{date.toLocaleDateString(locale, { weekday: 'short' })}</strong>
+              ))}
+              {dates.map(date => {
+                const key = toDateOnly(date);
+                const trips = rows?.filter(d => d.startDate === key) ?? [];
+                const free = trips.reduce((sum,d) => sum + (d.freeSeats ?? 0), 0);
+                return <button type="button" key={key} disabled={!trips.length} aria-pressed={selected === key}
+                  aria-label={day(key) + ' · ' + t('staff.departures.free', { count: free })}
+                  onClick={() => setPicked(selected === key ? '' : key)}>
+                  <time dateTime={key}>{date.getDate()}</time>
+                  {trips.length > 0 && <span>{t('staff.departures.free', { count: free })}</span>}
+                </button>;
+              })}
+            </div>
+          </section>
+          <div className="departure-agenda">
+          {selected && <button className="mb-3 text-sky-accent" onClick={() => setPicked('')}>{day(selected)} ×</button>}
         <TableScroll label={t('layout.departures')}>
           <table className={cn(table, occupancy.isPlaceholderData && 'opacity-60')}>
             <thead>
@@ -195,9 +223,9 @@ export function DeparturesPage() {
               </tr>
             </thead>
             <tbody>
-              {rows
-                ? rows.map((d) => (
-                    <tr key={d.departureId} className={cn(rowHover, d.status === 'Cancelled' && 'text-dark-on-surface-variant')} onClick={() => navigate(`/staff/bookings?from=${d.startDate}&to=${d.startDate}`)}>
+              {shown
+                ? shown.map((d) => (
+                    <tr key={d.departureId} tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.click(); }} className={cn(rowHover, d.status === 'Cancelled' && 'text-dark-on-surface-variant')} onClick={() => navigate(`/staff/bookings?from=${d.startDate}&to=${d.startDate}`)}>
                       <td className={cn(td, 'whitespace-nowrap tabular-nums')}>{day(d.startDate!)}</td>
                       <td className={td}>
                         {d.tourTitle}
@@ -217,6 +245,8 @@ export function DeparturesPage() {
             </tbody>
           </table>
         </TableScroll>
+          </div>
+        </div>
       )}
     </div>
   );

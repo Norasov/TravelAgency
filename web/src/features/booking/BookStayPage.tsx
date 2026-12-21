@@ -1,3 +1,5 @@
+import { Photo } from '@/components/Photo';
+import { listingImage } from '@/lib/listingImage';
 import { useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, ChevronRight, ShieldCheck } from 'lucide-react';
@@ -297,7 +299,10 @@ export function BookStayPage() {
 
           <aside className="col-span-5 xl:col-span-4" aria-label={t('booking.summary')}>
             <div className="flex flex-col gap-4 rounded-pill bg-white p-6 text-light-on-surface" data-surface="light">
-              <h2 className="font-title text-title-lg">{stay.data.name}</h2>
+              <div className="booking-cover">
+                <Photo src={listingImage(stay.data.imageUrl, stay.data.name ?? '', 'stays')} alt="" sizes="100px" className="h-16 w-24 rounded-lg" />
+                <h2 className="font-title text-title-lg">{stay.data.name}</h2>
+              </div>
               <dl className="flex flex-col gap-2 font-body text-body-md">
                 <Row label={t('booking.room')} value={room.name ?? ''} />
                 {checkIn && checkOut && datesOk ? <Row label={t('booking.dates')} value={`${day(checkIn)} — ${day(checkOut)}`} /> : null}

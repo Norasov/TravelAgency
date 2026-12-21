@@ -1,3 +1,5 @@
+import { Photo } from '@/components/Photo';
+import { listingImage } from '@/lib/listingImage';
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, CalendarClock, Check, ChevronRight, History, ShieldCheck } from 'lucide-react';
@@ -538,7 +540,10 @@ function BookingWizard({ departureId, tour, departures, fullName, params, setPar
             aria-label={t('booking.summary')}
           >
             <div className="flex flex-col gap-4 rounded-pill bg-white p-6 text-light-on-surface" data-surface="light">
-              <h2 className="font-title text-title-lg">{tour.title}</h2>
+              <div className="booking-cover">
+                <Photo src={listingImage(tour.imageUrl, tour.title ?? '', 'tours')} alt="" sizes="100px" className="h-16 w-24 rounded-lg" />
+                <h2 className="font-title text-title-lg">{tour.title}</h2>
+              </div>
               <dl className="flex flex-col gap-2 font-body text-body-md">
                 {departure ? (
                   <Row

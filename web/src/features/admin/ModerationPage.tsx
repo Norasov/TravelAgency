@@ -55,7 +55,7 @@ export function ModerationPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHead title={t('layout.moderation')} lead={t('admin.moderation.lead')} />
-      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-6">
+      <div className="review-tools">
         <Panel title={t('admin.moderation.find')}>
           <form
             className="flex flex-col gap-4"

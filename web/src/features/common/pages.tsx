@@ -24,8 +24,8 @@ export function NotFoundPage() {
       <Compass aria-hidden size={48}/>
       <h1 className="font-headline text-headline-lg uppercase">{t('pages.lost')}</h1>
       <p className="mt-3 max-w-prose font-body text-body-lg text-sky-light">{t('pages.notFoundText')}</p>
-      <div className="mt-6 flex gap-3"><ButtonLink to="/tours">{t('nav.tours')}</ButtonLink><ButtonLink to="/">
-        {t('pages.toHome')}
+      <div className="mt-6 flex gap-3"><ButtonLink to="/">{t('pages.toHome')}</ButtonLink><ButtonLink variant="secondary" to="/tours">
+        {t('nav.tours')}
       </ButtonLink></div>
     </div>
   );

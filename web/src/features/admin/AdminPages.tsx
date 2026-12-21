@@ -262,6 +262,7 @@ export function PartnersPage() {
     dialog.current?.open();
   };
   const rows = partners.data?.data;
+  const firstApplicant = !action && view === 'Pending' ? rows?.[0] : undefined;
 
   return (
     <div className="partner-queue flex flex-col gap-6">
@@ -370,8 +371,21 @@ export function PartnersPage() {
           </table>
         </TableScroll>
       )}
+      {firstApplicant && (
+        <aside className="applicant-summary">
+          <h2>{firstApplicant.companyName}</h2>
+          <PartnerState status={firstApplicant.status!} />
+          <Facts items={[
+            [t('admin.partners.type'), t(`partner.type.${firstApplicant.type}`)],
+            [t('partner.profile.region'), firstApplicant.destinationName ?? t('partner.profile.noRegion')],
+            [t('admin.partners.contact'), firstApplicant.fullName],
+            [t('account.phone'), firstApplicant.phone],
+            [t('admin.users.email'), firstApplicant.email],
+          ]} />
+          <Button onClick={() => open(firstApplicant, 'Approved')}>{t('admin.partners.approve')}</Button>
+        </aside>
+      )}
       <Dialog inline ref={dialog} title={action ? t(action.to === 'Approved' ? (action.partner.status === 'Approved' ? 'admin.partners.commissionOne' : 'admin.partners.approveOne') : 'admin.partners.blockOne', { name: action.partner.companyName }) : ''} onClose={() => setAction(null)}>
-        {action && <div className="decision-contact"><strong>{action.partner.fullName}</strong><span>{action.partner.destinationName}</span><span>{action.partner.phone}</span><span>{action.partner.email}</span></div>}
         {action ? <PartnerDecision key={`${action.partner.id}-${action.to}`} partner={action.partner} to={action.to} onDone={() => dialog.current?.close()} /> : null}
       </Dialog>
       </div>
@@ -583,7 +597,7 @@ export function CurrenciesPage() {
   const [now] = useState(() => Date.now());
   const dialog = useRef<DialogHandle>(null);
   const [editing, setEditing] = useState<Currency | null>(null);
-  const list = rates.data?.filter((c) => c.code !== 'TJS');
+  const list = rates.data?.filter((c) => c.code === 'USD');
   const stale = list?.filter((c) => isStale(c, now)) ?? [];
 
   return (
@@ -660,6 +674,9 @@ export function CurrenciesPage() {
           </table>
         </TableScroll>
       )}
+      {!editing && list?.[0] && <div className="rate-entry">
+        <RateForm key={list[0].rateToTjs} currency={list[0]} onDone={() => setEditing(null)} />
+      </div>}
       <Dialog inline ref={dialog} title={editing ? t('admin.rates.editOne', { code: editing.code }) : ''} onClose={() => setEditing(null)}>
         {editing ? <RateForm key={editing.code} currency={editing} onDone={() => dialog.current?.close()} /> : null}
       </Dialog>
@@ -697,7 +714,7 @@ function RateForm({ currency, onDone }: { currency: Currency; onDone: () => void
         <span>{t('admin.rates.oneIs', { code: currency.code, value: formatDecimal(currency.rateToTjs ?? 0, language, 4) })}</span>
         <strong aria-live="polite">{!error && t('admin.rates.oneIs', { code: currency.code, value: formatDecimal(value, language, 4) })}</strong>
       </div>
-      <Field label={t('admin.rates.rateLabel', { code: currency.code })} inputMode="decimal" autoFocus value={rate} onChange={(e) => setRate(e.target.value)} error={touched ? error : undefined} />
+      <Field label={t('admin.rates.rateLabel', { code: currency.code })} inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} error={touched ? error : undefined} />
       {!error ? (
         <p className="font-body text-body-md text-dark-on-surface-variant">
           {t('admin.rates.preview', { value: formatDecimal(100 / value, language), code: currency.code })}

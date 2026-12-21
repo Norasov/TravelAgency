@@ -252,6 +252,7 @@ function StayEditor({ id, initial, own, rooms }: { id?: string; initial: StayInp
         }
       />
       <ModerationNote status={own?.moderationStatus} comment={own?.moderationComment} kind="stay" />
+      {id && <Rooms stayId={id} rooms={rooms} />}
       <form
         className="flex flex-col gap-6"
         noValidate
@@ -316,8 +317,7 @@ function StayEditor({ id, initial, own, rooms }: { id?: string; initial: StayInp
           </Button>
         </div>
       </form>
-
-      {id ? <Rooms stayId={id} rooms={rooms} /> : <p className="font-body text-body-md text-dark-on-surface-variant">{t('partner.stays.roomsAfter')}</p>}
+      {!id && <p className="font-body text-body-md text-dark-on-surface-variant">{t('partner.stays.roomsAfter')}</p>}
     </div>
   );
 }

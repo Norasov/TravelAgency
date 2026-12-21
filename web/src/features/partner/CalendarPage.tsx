@@ -29,9 +29,9 @@ const lookOf = (d: Day, quantity: number): Look => ((d.blocked ?? 0) > 0 ? 'bloc
 
 /** Цвет и подпись вместе (ТЗ 6.2): закрытые ночи ещё и заштрихованы, чтобы не зависеть от цвета. */
 const LOOK: Record<Look, string> = {
-  free: 'bg-dark-surface-container text-dark-on-surface',
-  part: 'bg-sky-accent/35 text-dark-on-surface',
-  full: 'bg-sky-accent text-on-sky-accent',
+  free: 'bg-[#0a4147] text-[#74f5cc]',
+  part: 'bg-[#153b60] text-[#a9d5ff]',
+  full: 'bg-[#563604] text-[#ffd288]',
   blocked: 'bg-[repeating-linear-gradient(135deg,#1B3452_0_5px,#7A91A8_5px_6px)] text-dark-on-surface',
 };
 
@@ -146,6 +146,7 @@ export function CalendarPage() {
                             <button
                               type="button"
                               onClick={() => pick(room.roomId!, d.date!)}
+                              data-night={look}
                               aria-pressed={selected}
                               aria-label={t('partner.calendar.cell', { date: day(d.date!), room: room.roomName, free: d.free, total: room.quantity, booked: d.booked, blocked: d.blocked })}
                               className={cn(

@@ -198,22 +198,22 @@
 .room-inventory:has(dialog[data-inline][open]) { grid-template-columns: minmax(0,7fr) minmax(360px,5fr) }
 .room-inventory > div:first-child { grid-column: 1/-1 }
 .room-inventory dialog[data-inline] { background-color: var(--field-blue) }
-.decision-grid:has(dialog[open]) { grid-template-columns: minmax(0,5fr) minmax(0,7fr) }
-.decision-grid:has(dialog[open]) table,
+.decision-grid:has(dialog[open], .applicant-summary) { grid-template-columns: minmax(0,5fr) minmax(0,7fr) }
+.decision-grid:has(dialog[open], .applicant-summary) table,
 .room-inventory:has(dialog[data-inline][open]) table {
   display: block;
   min-width: 0;
   background: transparent;
 }
-:is(.decision-grid,.room-inventory):has(dialog[data-inline][open]) table thead {
+:is(.decision-grid,.room-inventory):has(dialog[data-inline][open], .applicant-summary) table thead {
   position: absolute;
   clip-path: inset(50%);
   width: 1px;
   height: 1px;
   overflow: hidden;
 }
-:is(.decision-grid,.room-inventory):has(dialog[data-inline][open]) tbody { display: grid; gap: 12px }
-:is(.decision-grid,.room-inventory):has(dialog[data-inline][open]) tbody tr {
+:is(.decision-grid,.room-inventory):has(dialog[data-inline][open], .applicant-summary) tbody { display: grid; gap: 12px }
+:is(.decision-grid,.room-inventory):has(dialog[data-inline][open], .applicant-summary) tbody tr {
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: 16px;
@@ -221,15 +221,14 @@
   border-radius: 14px;
   gap: 8px;
 }
-.workspace main :is(.decision-grid,.room-inventory):has(dialog[data-inline][open]) table tbody td {
+.workspace main :is(.decision-grid,.room-inventory):has(dialog[data-inline][open], .applicant-summary) table tbody td {
   padding: 0;
   border: none;
   text-align: left;
   white-space: normal;
 }
-:is(.decision-grid,.room-inventory):has(dialog[data-inline][open]) td:is(:first-child,:last-child),
-.decision-grid:has(dialog[open]) td:nth-child(2) { grid-column: 1/-1 }
-.decision-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; overflow-wrap: anywhere; color: var(--muted) }
+:is(.decision-grid,.room-inventory):has(dialog[data-inline][open], .applicant-summary) td:is(:first-child,:last-child),
+.decision-grid:has(dialog[open], .applicant-summary) td:nth-child(2) { grid-column: 1/-1 }
 .moderation-workbench:has(.review-detail) { grid-template-columns: minmax(300px,1fr) minmax(0,2fr) }
 .moderation-workbench:has(.review-detail) > div,
 .workspace .moderation-workbench .review-detail { grid-template-columns: minmax(0,1fr) }
@@ -285,3 +284,173 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Shared 72px workspace header (frames 09–18, 21, 25–31). */
+.workspace .lake-header nav.work-links {display:block; min-width:0}
+.workspace .lake-header > div {min-height:72px;height:auto}
+.workspace .lake-header > div > div:first-child {gap:24px}
+.workspace .work-links ul {align-items:center;gap:0 14px}
+.workspace .work-links li > a {font-size:14px;line-height:20px;min-height:44px;gap:0;padding:0 2px;border-radius:0;background:none;white-space:nowrap;font-weight:500;color:var(--muted)}
+.workspace .work-links li > a svg {display:none}
+.workspace .work-links li > a:is(:hover,[aria-current]) {color:var(--lagoon);background:none}
+.workspace .work-links li > a[aria-current] {box-shadow:inset 0 -2px var(--lagoon)}
+.workspace .workspace-more summary {padding:0 6px}
+.workspace > div:has(> main) {padding-top:32px}
+.workspace .lake-header .work-links a {text-transform:none}
+.workspace main table:not(.availability) {background:var(--navy)}
+.workspace main table:not(.availability) th {background:var(--field-blue);font-size:13px}
+.workspace main table:not(.availability) td {padding:15px 16px}
+.workspace main .text-title-lg {font-family:var(--heading);font-weight:650}
+.workspace main > div > header > div:first-child h1 {font-size:36px;line-height:44px}
+.workspace .work-links:has(.workspace-more) ul {column-gap:10px}
+.workspace .work-links:has(.workspace-more) li > a {font-size:13px}
+@media(max-width:1320px){
+  .workspace .lake-header > div > div:first-child {gap:14px}
+  .workspace .work-links:has(.workspace-more) ul {gap:0 8px}
+  .workspace .work-links li > a {min-height:34px}
+}
+
+/* Public information and recovery. */
+.lake-site main .region-cover {margin:0;max-width:none;width:100%;border-radius:0;min-height:450px;display:flex;align-items:end}
+.region-cover > div.absolute {background:linear-gradient(180deg,#041b321a, #041b3277 44%, var(--deep))}
+.region-cover img {opacity:1}
+.lake-site main .region-cover h1 {font:700 36px/44px var(--heading)}
+.lake-site .region-cover > div:last-child {max-width:1440px;padding:48px var(--edge)}
+.lake-site .lost-route {background:var(--deep);min-height:calc(100vh - 150px);position:relative;isolation:isolate;padding-block:60px}
+.lost-route::after {content:'';position:absolute;inset:auto 0 0;height:32%;background:var(--raised);opacity:.6;z-index:-1;clip-path:polygon(0 87%,14% 35%,24% 56%,36% 15%,53% 48%,67% 1%,79% 37%,93% 19%,100% 46%,100% 47%,93% 20%,79% 38%,67% 2%,53% 49%,36% 16%,24% 57%,14% 36%,0 88%)}
+.lake-site .lost-route h1 {max-width:510px;text-wrap:balance}
+.lost-route p {max-width:480px;text-wrap:balance}
+.about-story {padding-bottom:56px}
+.about-story .story-cover {background:linear-gradient(90deg,#041b32b8,transparent),linear-gradient(0deg,var(--deep),transparent 80%),url('/lake/1.webp') center/cover;border-radius:0;min-height:380px;justify-content:center;padding:64px max(var(--edge),calc((100% - 1104px)/2))}
+.about-story .story-cover > * {max-width:630px}
+.story-grid,.about-story > :not(.story-cover) {width:min(calc(100% - 96px),1104px);margin:40px auto}
+.story-grid {display:grid;gap:56px}
+.story-grid :is(.story-local,.story-terms) {display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;background:none;padding:0}
+.story-grid img {width:100%;object-fit:cover;aspect-ratio:1.56;border-radius:20px}
+.story-grid h2 {font:700 28px/36px var(--heading)}
+.story-grid p {color:var(--muted);margin-block:12px}
+.story-grid .story-contact {padding:32px;border-radius:18px;background:var(--navy)}
+.story-grid .story-contact > div {display:grid;grid-template-columns:1fr 1fr;gap:16px 36px}
+.story-grid .story-local a {width:fit-content}
+
+/* Login and partner application are separate compositions in Stitch. */
+.lake-auth:not(:has(main[data-page=partners])) .lake-panel {max-width:450px;padding:32px;background:#041b32d9;backdrop-filter:blur(14px);border:1px solid #ffffff08;box-shadow:none}
+.lake-auth:not(:has(main[data-page=partners])) .lake-scene::after {content:'';position:absolute;inset:0;background:linear-gradient(90deg,#03172dba,#03172d45),linear-gradient(0deg,#03182edf,transparent 85%)}
+.lake-auth:has(main[data-page=partners]) {background:radial-gradient(ellipse at top,#113655,var(--deep) 69%)}
+.lake-auth:has(main[data-page=partners]) .lake-scene {display:none}
+.lake-auth:has(main[data-page=partners]) .lake-header {background:var(--navy)}
+.lake-auth:has(main[data-page=partners]) .lake-header nav {display:flex}
+.lake-auth:has(main[data-page=partners]) .lake-header a[href='/login'] {display:inline-flex}
+.lake-auth:has(main[data-page=partners]) .home-shortcut {display:none}
+.lake-auth main[data-page=partners] .lake-panel:has(form) {background:transparent;border:0;padding:0;box-shadow:none;backdrop-filter:none}
+.lake-auth main[data-page=partners] .lake-panel form {padding:32px;background:var(--navy);border-radius:20px;gap:20px 24px}
+.lake-auth main[data-page=partners] .lake-panel form button[type=submit] {align-self:end;width:fit-content;padding-inline:32px}
+.lake-auth main[data-page=partners] .lake-panel fieldset label {min-height:86px}
+.booking-cover {display:flex;align-items:center;gap:14px}
+.booking-cover h2 {min-width:0;overflow-wrap:anywhere}
+.booking-cover img {flex-shrink:0}
+.lake-site main[data-page=book] section:first-child > div {padding-block:24px;gap:12px}
+.lake-site main[data-page=book] section:first-child li[aria-current=step] {background:none;color:var(--lagoon)}
+.lake-site main[data-page=book] .grid-cols-12 > div.rounded-pill {border:none;padding:24px}
+.reservations-title {display:flex;align-items:center;justify-content:space-between}
+.reservations-title h1 {font:700 36px/44px var(--heading)}
+.reservations-title a {text-decoration:none;color:var(--lagoon)}
+.workspace #bookings-panel .booking-row {background:var(--raised);border-radius:16px;min-height:146px;padding:24px}
+.workspace #bookings-panel .booking-row:hover {background:#164462}
+.workspace #bookings-panel .booking-row dl {row-gap:8px}
+.workspace main .booking-row dl dd {font-weight:600}
+.workspace main[data-page=profile] .identity-panel {padding:4px 0}
+.workspace main[data-page=profile] .identity-panel dt {font-size:14px}
+.workspace main[data-page=profile] .identity-panel dd {font-size:16px;font-weight:500}
+
+/* Operations */
+.workspace .departure-calendar {display:grid;grid-template-columns:minmax(0,1.9fr) minmax(340px,1fr);gap:24px;align-items:start}
+.calendar-surface {background:var(--navy);border-radius:18px;padding:22px}
+.calendar-surface h2 {font-size:20px;margin-bottom:18px}
+.calendar-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calendar-days strong {text-align:center;font-size:14px;color:var(--muted);text-transform:capitalize;padding:6px}
+.calendar-days button {min-height:84px;background:var(--raised);border-radius:10px;padding:8px;display:grid;text-align:left;align-content:space-between;border:1px solid transparent}
+.calendar-days button span {color:var(--lagoon);font-size:12px;overflow-wrap:anywhere}
+.calendar-days button:is([aria-pressed=true],:hover:not(:disabled)) {background:#0c515e;border-color:var(--lagoon)}
+.calendar-days button:disabled {background:var(--field-blue);color:#87a4bd}
+.departure-agenda {min-width:0;max-height:640px;overflow:auto}
+.workspace .departure-agenda table {display:block;min-width:0}
+.departure-agenda thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.departure-agenda tbody {display:grid}
+.departure-agenda tbody tr {display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:16px;border-bottom:1px solid var(--hairline)}
+.workspace main .departure-agenda table tbody tr td {border:0;padding:0}
+.departure-agenda td:nth-child(2) {grid-column:1/-1;grid-row:1;font-weight:600}
+.departure-agenda td:nth-child(3) {text-align:right;color:var(--muted)}
+.departure-agenda td:nth-child(4) {text-align:left}
+.workspace main .availability td button[data-night] {width:clamp(36px,3.3vw,48px);height:46px;margin:auto;border-radius:10px;font-weight:600}
+.availability button[data-night=free] {background:#0a4147;color:#74f5cc}
+.availability button[data-night=part] {background:#153b60;color:#a9d5ff}
+.availability button[data-night=full] {background:#563604;color:#ffd288}
+.availability button[data-night=blocked] {background:#233d53;color:#afc3d5}
+.workspace main .availability td button[data-night][aria-pressed=true] {outline:2px solid var(--lagoon);outline-offset:2px}
+.workspace .review-tools {display:grid;grid-template-columns:2fr 1fr;align-items:center;gap:18px}
+.workspace .review-tools > section {background:transparent;padding:0;border:0}
+.workspace .review-tools form {display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px}
+.review-tools form > div:last-child {flex:1;min-width:300px}
+.review-tools > section > :first-child, .review-tools > section:nth-child(2) > p:not([data-testid]) {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.workspace .review-tools > section:nth-child(2) {flex-direction:row-reverse;align-items:center;gap:10px}
+.workspace .review-tools p[data-testid=queue] {font-size:16px;color:var(--lagoon)}
+.workspace .moderation-workbench > div section {padding:0;border:none;background:transparent}
+.workspace .moderation-workbench > div button {background:var(--navy);padding:16px;border-radius:14px}
+.workspace .moderation-workbench > div button:focus-visible {border-color:var(--lagoon)}
+.workspace .moderation-workbench .review-detail {gap:0;background:var(--navy);border-radius:18px}
+.workspace .review-detail > section {border:0}
+.workspace .review-detail .aspect-\[16\/7\] {aspect-ratio:3/1}
+.workspace .rate-entry {padding:24px;background:var(--navy);border:1px solid var(--hairline);border-radius:16px}
+.rate-entry form {max-width:480px}
+.workspace main[data-page=reports] dl[data-testid=sales] {display:flex;flex-wrap:wrap;gap:12px 24px}
+.workspace main[data-page=reports] dl[data-testid=sales] > div {border:none;padding:10px 0;background:none;flex:1 1 152px}
+.workspace main[data-page=reports] dl[data-testid=sales] dd {font-size:22px}
+.report-pair {display:grid;grid-template-columns:minmax(0,2fr) minmax(325px,1fr);gap:24px}
+.report-pair > section {min-width:0}
+.workspace .report-pair .revenue-summary {border:0;padding:0}
+.workspace .report-pair .revenue-summary > div {grid-template-columns:repeat(auto-fit,minmax(122px,1fr))}
+.workspace .report-pair .revenue-summary > div > div {background:none;padding:6px 0}
+.workspace .report-pair .revenue-split {display:flex;flex-direction:column;align-items:center;gap:20px}
+.workspace .report-pair .revenue-split dl {width:100%}
+
+.workspace .applicant-summary {display:flex; flex-direction:column; align-items:start; gap:20px; background:var(--raised); padding:32px; border-radius:18px}
+.workspace .applicant-summary h2 {font-size:24px; overflow-wrap:anywhere}
+.applicant-summary dl {display:grid; grid-template-columns:1fr 1fr; gap:20px; width:100%}
+.applicant-summary dd {overflow-wrap:anywhere}
+.workspace .order-heading {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; padding:24px; border-radius:18px; background:var(--raised)}
+.workspace .order-heading > div {grid-column:2; grid-row:1}
+.workspace .order-heading > h1 {grid-column:1; grid-row:1}
+.workspace .order-heading p {grid-column:1/-1}
+.profile-settings h2 {font-size:20px; margin-bottom:14px}
+.profile-settings > div {display:flex; justify-content:space-between; align-items:center; padding-block:18px; border-top:1px solid var(--hairline)}
+.profile-settings > div:last-child button {color:#ffadbb; background:#401f38; border-color:#903e56}
+.workspace main .room-inventory {padding:0; background:none; border:none}
+.workspace .room-inventory table tbody tr td {vertical-align:middle}
+.workspace .room-inventory table tbody tr td:first-child {font-weight:600}
+.workspace .room-inventory:has(dialog[open]) table tbody tr {padding:20px}
+.workspace .room-inventory:has(dialog[open]) td:nth-child(4) {color:var(--lagoon);font-size:16px;font-weight:600}
+.workspace main .metrics > li {background:var(--raised);border-radius:16px}
+.workspace main .metrics [data-testid=counter] {font-size:32px;line-height:40px}
+.workspace main .metrics > li:nth-child(2) [data-testid=counter] {color:#ffbc59}
+.workspace main .metrics > li:nth-child(3) [data-testid=counter] {color:var(--lagoon)}
+.workspace main .metrics > li:nth-child(4) [data-testid=counter] {color:#ff819c}
+.workspace main:is([data-page=clients],[data-page=tours],[data-page=users]) > div:has(>header) {row-gap:18px}
+.workspace main .stitch-field:has(input[type=search]) {max-width:340px}
+.workspace .lake-header .work-links li > a {white-space:nowrap}
+.workspace .lake-header .work-links .workspace-more summary {white-space:nowrap;font-size:14px}
+.lake-auth main[data-page=register] .lake-panel h1 {font-size:34px;line-height:1.15}
+.lake-auth .lake-scene {background:#041b32 url('/lake/1.webp') center/cover}
+.lake-site .story-grid .story-local {min-height:0}
+.lake-site main[data-page=home] .lake-hero {background-color:var(--deep)}
+.lake-site .discovery-head .discovery {border-bottom:1px solid var(--hairline); padding-bottom:18px}
+.lake-site .discovery form input {font-size:14px}
+.lake-site .discovery-results article.lake-tile {border-radius:16px}
+.lake-site .discovery-results .lake-tile h3 {font-size:19px;line-height:26px}
+.lake-site .stay-availability article {padding:22px}
+.lake-site .stay-picker > div {display:grid; gap:14px}
+.lake-site .stay-availability .stay-picker h2 {font-size:24px}
+.lake-site .stay-caption h1 {font:700 36px/44px var(--heading)}
+
+:is(.workspace,.lake-site) span.bg-sky-light.text-on-sky-light { background:#12415b; color:#82e5fa }
+:is(.workspace,.lake-site) span.bg-success.text-on-success { background:#064238; color:#73efc2 }

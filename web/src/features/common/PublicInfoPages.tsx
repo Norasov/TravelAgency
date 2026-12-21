@@ -20,17 +20,29 @@ export function AboutPage() {
   const telegramName = telegram && /^[A-Za-z0-9_]{5,32}$/.test(telegram) ? telegram : null;
 
   return (
-    <div className={wrap}>
+    <div className="about-story">
       <div className="story-cover">
         <p className="font-label text-label-lg uppercase tracking-widest text-sky-accent">TravelAgency · Тоҷикистон</p>
         <h1 className="mt-4 font-headline text-headline-lg uppercase">{t('publicInfo.aboutTitle')}</h1>
         <p className="mt-5 font-body text-body-lg text-ice-blue">{t('publicInfo.aboutLead')}</p>
       </div>
-      <div className="mt-10 grid gap-6 lg:grid-cols-2">
+      <div className="story-grid">
         <section className="story-local" aria-labelledby="about-travel">
+          <img src="/lake/5.webp" loading="lazy" alt="" />
+          <div>
           <h2 id="about-travel" className="font-headline text-headline-md uppercase">{t('publicInfo.travelTitle')}</h2>
           <p className="mt-4 font-body text-body-lg text-ice-blue">{t('publicInfo.travelText')}</p>
           <Link to="/tours" className={buttonClass('primary', 'md', 'mt-6')}>{t('publicInfo.viewTours')}</Link>
+          </div>
+        </section>
+        <section className="story-terms">
+          <div>
+            <h2>{t('publicInfo.termsTitle')}</h2>
+            <p>{t('publicInfo.bookingText')}</p>
+            <p>{t('publicInfo.cancelText')}</p>
+            <Link className="text-sky-accent underline underline-offset-4" to="/terms">{t('publicInfo.cancelTitle')}</Link>
+          </div>
+          <img src="/lake/6.webp" loading="lazy" alt="" />
         </section>
         <section className="story-contact" aria-labelledby="about-contacts">
           <h2 id="about-contacts" className="font-headline text-headline-md uppercase">{t('publicInfo.contactsTitle')}</h2>

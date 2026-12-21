@@ -78,7 +78,7 @@ function BookingView({ booking: b }: { booking: Booking }) {
         <ArrowLeft className="size-4" aria-hidden />
         {t('layout.bookings')}
       </Link>
-      <header className="flex flex-col gap-3">
+      <header className="order-heading flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <StatusBadge status={status} />
           <span className="font-label text-label-lg text-dark-on-surface-variant">{b.number}</span>
