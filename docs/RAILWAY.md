@@ -8,7 +8,7 @@
 
 ```powershell
 railway login
-railway up --project 00bb8dc3-367d-4e8d-991e-a3c6c7ff1672 --service web --detach --yes
+railway up --project 00bb8dc3-367d-4e8d-991e-a3c6c7ff1672 --environment production --service web --detach --yes
 railway service status --json
 ```
 
