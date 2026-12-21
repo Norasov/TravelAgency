@@ -1,7 +1,7 @@
 import { Elevation } from '@/components/Elevation';
 import {listingImage} from '@/lib/listingImage';
 import { useEffect } from 'react';
-import { ChevronRight, Hotel, Star } from 'lucide-react';
+import { ChevronRight, Hotel, MapPinned, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { ErrorState } from '@/components/ErrorState';
@@ -89,7 +89,19 @@ export function DestinationPage() {
             <span>{t('destinationPage.country', { name: d.countryName })}</span>
             {altitude != null && <Elevation meters={altitude} />}
           </p>
-          {d.description ? <p className="max-w-prose whitespace-pre-line font-body text-body-lg text-sky-light">{d.description}</p> : null}
+        </div>
+      </section>
+
+      <section className={cn(container, 'region-guide')} aria-labelledby="region-heading">
+        <div>
+          <h2 id="region-heading">{t('destinationPage.about')}</h2>
+          <p className="whitespace-pre-line">{d.description || t('destinationPage.country', { name: d.countryName })}</p>
+        </div>
+        <div className="region-links">
+          <a href="#dest-tours"><MapPinned aria-hidden />{t('destinationPage.tours')} · {tours.length}<ChevronRight aria-hidden /></a>
+          {hotels.length > 0 && (
+            <a href="#dest-hotels"><Hotel aria-hidden />{t('destinationPage.places')} · {hotels.length}<ChevronRight aria-hidden /></a>
+          )}
         </div>
       </section>
 

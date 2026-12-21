@@ -530,3 +530,107 @@
 .workspace .order-workspace > :last-child header h2 {font-size:24px}
 .workspace .agent-booking aside > button {width:100%}
 .workspace main .agent-booking .stitch-field:has(input[type=search]) {max-width:none}
+
+/* Stitch 03, 04, 22. Фотографии и данные конкретного направления. */
+.lake-site main .listing-gallery {gap:12px;border-radius:20px;overflow:hidden}
+.listing-gallery:has(> div.grid) > :first-child {height:clamp(380px,34vw,510px);border-radius:0}
+.listing-gallery > div.grid {gap:12px}
+.listing-gallery > div.grid > button {border-radius:6px;opacity:1}
+.listing-gallery > div.grid > button[aria-pressed=true] {border-color:var(--lagoon)}
+.lake-site main .region-cover {min-height:455px}
+.lake-site .region-cover > div:last-child {padding-bottom:38px;gap:12px}
+.lake-site .region-guide {
+  display:grid;
+  grid-template-columns:minmax(0,7fr) minmax(320px,5fr);
+  gap:56px;
+  padding-block:36px 4px;
+  align-items:start;
+}
+.region-guide h2 {font:700 28px/36px var(--heading);margin-bottom:16px}
+.region-guide p {font-size:17px;line-height:1.65;color:var(--muted);overflow-wrap:anywhere}
+.region-links {display:grid;gap:16px}
+.region-links a {display:flex;gap:14px;align-items:center;background:var(--raised);padding:22px;border-radius:16px;font-weight:600}
+.region-links svg {color:var(--lagoon);flex-shrink:0}
+.region-links svg:last-child {margin-left:auto;width:18px}
+.region-links a:hover {background:#184563}
+#dest-tours, #dest-hotels {scroll-margin-top:96px}
+
+/* 05–07. Форма остаётся читаемой поверх фотографии. */
+.lake-site .about-story .story-cover {min-height:400px;padding-inline:max(var(--edge),calc((100% - 1104px)/2))}
+.about-story .story-cover h1 {max-width:700px;font:700 40px/48px var(--heading);text-wrap:balance}
+.about-story .story-cover p:last-child {max-width:570px;line-height:1.6}
+.about-story .story-local {gap:40px}
+.lake-auth:is(:has(main[data-page=login]),:has(main[data-page=register])) main {
+  padding-inline:max(9vw,calc((100vw - 1180px)/2));
+}
+.lake-auth main:is([data-page=login],[data-page=register]) .lake-panel {
+  background:linear-gradient(110deg,#041b32e6,#041b32a6);
+  padding:28px 24px;
+  max-width:460px;
+  border:0;
+  border-radius:24px;
+  box-shadow:none;
+}
+.lake-auth .lake-scene {background:#041b32 url('/lake/1.webp') center/cover}
+.lake-auth main:is([data-page=login],[data-page=register]) .lake-panel h1 {
+  font:500 36px/1.2 'Lora Variable',Georgia,serif;
+  text-transform:none;
+  letter-spacing:-.5px;
+}
+
+/* 08, 24. Данные участников и итог заказа. */
+.lake-site main[data-page=book] .grid:has(> aside[aria-label]) {gap:28px}
+.lake-site main[data-page=book] .grid:has(> aside[aria-label]) > div:first-child {min-width:0}
+.lake-site main[data-page=book] .grid > aside[aria-label] > div {border-radius:18px;background:var(--raised);padding:24px}
+.lake-site main .participant-form {border-radius:18px;background:var(--navy);border-color:var(--hairline)}
+.participant-form .traveler-summary + div button {min-width:40px;min-height:40px;border-radius:50%}
+.participant-form .traveler-summary + div button[aria-pressed=true] {background:var(--lagoon);color:var(--deep)}
+
+/* 09–11. На первом экране видны статус, оплаченная сумма и остаток. */
+.workspace #bookings-panel .booking-row:has(img) {padding:22px;gap:28px;border:1px solid var(--hairline)}
+.workspace #bookings-panel .booking-row img.booking-cover {width:clamp(200px,20vw,290px);border-radius:14px}
+.workspace #bookings-panel .booking-row .text-title-lg {font-size:21px;line-height:28px}
+.workspace .order-heading:has(.order-amounts) {grid-template-columns:minmax(0,1fr) auto;gap:10px 32px}
+.workspace .order-heading:has(.order-amounts) > div {grid-column:1;grid-row:1}
+.workspace .order-heading:has(.order-amounts) > h1 {grid-column:1;grid-row:2}
+.workspace .order-heading:has(.order-amounts) > p {grid-column:1;grid-row:3}
+.order-amounts {grid-column:2;grid-row:1/4;display:flex;flex-wrap:wrap;gap:20px;max-width:590px}
+.order-amounts > div {display:grid;gap:6px}
+.order-amounts dt {font-size:14px;color:var(--muted)}
+.workspace main .order-amounts dd {font:600 18px/26px var(--heading);white-space:nowrap}
+.workspace main .order-amounts > div:nth-child(2) dd {color:#74f5cc}
+.workspace main .order-amounts > div:last-child:not(:nth-child(2)) dd {color:var(--lagoon)}
+.workspace .order-heading ~ .grid aside > div[data-surface=light]:empty {display:none}
+.overview-head {display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.overview-head a {padding:10px 16px;border-left:1px solid var(--hairline);font-weight:600}
+.overview-head a:hover {color:var(--lagoon)}
+.customer-home .lake-bookings-banner {min-height:300px;display:flex;flex-direction:column;justify-content:end;align-items:start;gap:18px;border-radius:20px;padding:32px}
+.customer-home .lake-bookings-banner > a:only-child {background:var(--lagoon);color:var(--deep);padding:12px 24px;border-radius:99px;font-weight:600}
+.customer-home .lake-bookings-banner > a.booking-row {width:100%}
+
+/* 12, 14–16, 26–28, 30, 31. Рабочие таблицы и календари. */
+.workspace main .metrics > li {border:1px solid var(--hairline)}
+.workspace .desk-recent {border-radius:18px;overflow:hidden}
+.workspace main:is([data-page=tours],[data-page=bookings],[data-page=stay-bookings]) table thead th {padding:16px;color:var(--muted)}
+.workspace main:is([data-page=tours],[data-page=bookings],[data-page=stay-bookings]) tbody tr:hover {background:#143b60}
+.workspace main[data-page=tours] tbody img {border-radius:10px;width:60px;height:46px;object-fit:cover}
+.departure-totals {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.departure-totals > div {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px;background:var(--raised);border-radius:14px}
+.departure-totals dt {font-size:14px;color:var(--muted)}
+.departure-totals dd {font:700 24px/30px var(--heading);font-variant-numeric:tabular-nums}
+.departure-totals > :first-child dd {color:var(--lagoon)}
+.departure-totals > :nth-child(3) dd {color:#74f5cc}
+.departure-totals > :last-child dd {color:#ffbd66}
+.workspace .departure-agenda {background:var(--navy);padding:18px;border-radius:18px}
+.workspace .calendar-days button {min-height:90px}
+.workspace .occupancy-tables > div {border-radius:18px;background:var(--navy);padding:8px;min-width:0}
+.workspace .occupancy-tables caption {padding:16px;font:600 19px/26px var(--heading)}
+.workspace .room-inventory:has(dialog[open]) table tbody tr {border-radius:14px;background:var(--raised);padding:16px}
+.workspace .room-inventory dialog[data-inline] {border-radius:18px;padding:24px}
+.workspace .availability th {background:var(--field-blue);padding-block:16px}
+.workspace .availability td {padding-block:10px}
+.workspace .moderation-workbench .review-detail {border:1px solid var(--hairline);border-radius:18px;overflow:hidden}
+.workspace .moderation-workbench .review-detail > img {width:100%;object-fit:cover;max-height:340px}
+.workspace .rate-editor {width:min(100%,760px);gap:20px}
+.workspace .rate-editor table tbody td:nth-child(2) {color:var(--lagoon);font-size:18px;font-weight:700}
+.workspace .rate-editor form {padding:24px;border-radius:16px;background:var(--navy)}

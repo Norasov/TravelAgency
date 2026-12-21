@@ -161,6 +161,8 @@
       "reminder": "Салом, {{name}}! Дар бораи пардохти боқимондаи {{debt}} аз рӯи бақайдгирии {{number}} ({{tour}}, сафар {{date}}) хотиррасон мекунем. TravelAgency"
     },
     "departures": {
+      "tripCount": "Сафарҳо",
+      "freeCount": "Ҷойҳои холӣ",
       "lead_one": "{{count}} сафар",
       "lead_other": "{{count}} сафар",
       "days_one": "{{count}} рӯз",

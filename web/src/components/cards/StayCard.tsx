@@ -35,12 +35,10 @@ export function StayCard({ id, name, meta, altitude, imageUrl, hostName, hostAva
       <div>
         <div className="tile-art"><Photo src={listingImage(imageUrl,name,'stays')} alt={name} className="h-full w-full" /></div>
         <header className="p-4 pb-2">
-          <h3 className="break-words font-title text-title-md text-light-on-surface">
-            <Link aria-label={name} to={href ?? `/stays/${id}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none group-has-[:focus-visible]:underline">
-              {name}
-              {altitude != null && <Elevation meters={altitude} badge />}
-            </Link>
-          </h3>
+          <Link aria-label={name} to={href ?? `/stays/${id}`} className="block after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none group-has-[:focus-visible]:underline">
+            <h3 className="break-words font-title text-title-md text-light-on-surface">{name}</h3>
+            {altitude != null && <Elevation meters={altitude} badge />}
+          </Link>
           <p className="break-words font-body text-body-sm text-light-on-surface-variant">{meta}</p>
         </header>
         {hostName ? (

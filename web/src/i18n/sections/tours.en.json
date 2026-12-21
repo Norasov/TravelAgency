@@ -151,6 +151,8 @@
     "discount": "Discount"
   },
   "destinationPage": {
+    "about": "About the destination",
+    "places": "Accommodation",
     "tours": "Tours",
     "toursEmpty": "No tours to this destination yet — see the catalogue.",
     "hotels": "Hotels",

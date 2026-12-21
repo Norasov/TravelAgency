@@ -41,13 +41,10 @@ export function TourCard({ id, title, meta, imageUrl, altitude, priceFrom, appro
           ) : null}
         </div>
         <header className={compact ? 'p-4 pb-1.5' : 'p-5 pb-2'}>
-          <h3 className={cn('break-words font-title text-light-on-surface', compact ? 'text-title-md' : 'text-title-lg')}>
-            {/* Вся карточка — одна ссылка, текст ссылки — название тура. */}
-            <Link aria-label={title} to={href ?? `/tours/${id}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none group-has-[:focus-visible]:underline">
-              {title}
-              {altitude != null && <Elevation meters={altitude} badge />}
-            </Link>
-          </h3>
+          <Link aria-label={title} to={href ?? `/tours/${id}`} className="block after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none group-has-[:focus-visible]:underline">
+            <h3 className={cn('break-words font-title text-light-on-surface', compact ? 'text-title-md' : 'text-title-lg')}>{title}</h3>
+            {altitude != null && <Elevation meters={altitude} badge />}
+          </Link>
         </header>
         <div className={compact ? 'px-4 py-0.5' : 'px-5 py-1'}>
           <p className={cn('break-words font-body text-light-on-surface-variant', compact ? 'text-body-sm' : 'text-body-md')}>{meta}</p>

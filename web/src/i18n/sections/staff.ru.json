@@ -181,6 +181,8 @@
       "reminder": "Здравствуйте, {{name}}! Напоминаем о доплате {{debt}} по брони {{number}} ({{tour}}, выезд {{date}}). TravelAgency"
     },
     "departures": {
+      "tripCount": "Выезды",
+      "freeCount": "Свободных мест",
       "lead_one": "{{count}} выезд",
       "lead_few": "{{count}} выезда",
       "lead_many": "{{count}} выездов",

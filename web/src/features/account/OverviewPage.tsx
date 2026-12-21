@@ -17,15 +17,17 @@ export function OverviewPage() {
   const trips = (bookings.data ?? []).filter((b) => tabOf(b, today) === 'active').sort((a, b) => a.start.localeCompare(b.start));
   return (
     <div className="customer-home grid gap-6">
-      <h1>{t('lake.greeting', { name: me?.fullName.split(' ')[1] ?? me?.fullName })}</h1>
-      <div className="flex gap-6 text-ice-blue">
-        <Link to="/account/bookings">
-          {t('layout.bookings')} · {trips.length}
-        </Link>
-        <Link to="/favorites">
-          {t('lake.saved')} · {saved.tours.length + saved.stays.length}
-        </Link>
-      </div>
+      <header className="overview-head">
+        <h1>{t('lake.greeting', { name: me?.fullName.split(' ')[1] ?? me?.fullName })}</h1>
+        <div className="flex gap-6 text-ice-blue">
+          <Link to="/account/bookings">
+            {t('layout.bookings')} · {trips.length}
+          </Link>
+          <Link to="/favorites">
+            {t('lake.saved')} · {saved.tours.length + saved.stays.length}
+          </Link>
+        </div>
+      </header>
       {bookings.isError ? (
         <ErrorState error={bookings.error} onRetry={() => void bookings.refetch()} />
       ) : bookings.isPending ? (

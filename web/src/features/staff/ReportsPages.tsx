@@ -152,6 +152,11 @@ export function DeparturesPage() {
   if (occupancy.isError) return <ErrorState error={occupancy.error} onRetry={() => void occupancy.refetch()} />;
   const rows = occupancy.data;
   const selected = dates.some(d => toDateOnly(d) === picked) ? picked : '';
+  const totals = rows?.reduce((sum, trip) => ({
+    free: sum.free + (trip.freeSeats ?? 0),
+    reserved: sum.reserved + (trip.reservedSeats ?? 0),
+    capacity: sum.capacity + (trip.totalSeats ?? 0),
+  }), { free: 0, reserved: 0, capacity: 0 });
   const shown = selected ? rows?.filter(d => d.startDate === selected) : rows;
   const day = (v: string) => formatDay(parseDateOnly(v), language);
 
@@ -159,7 +164,6 @@ export function DeparturesPage() {
     <div className="flex flex-col gap-6">
       <PageHead
         title={t('layout.departures')}
-        lead={rows ? t('staff.departures.lead', { count: rows.length }) : undefined}
         actions={
           <div role="group" aria-label={t('staff.period')} className="flex gap-1 rounded-field border border-white/20 p-1">
             {PERIODS.map((p) => (
@@ -176,6 +180,14 @@ export function DeparturesPage() {
           </div>
         }
       />
+      {totals && rows && rows.length > 0 && (
+        <dl className="departure-totals">
+          <div><dt>{t('staff.departures.load')}</dt><dd>{totals.capacity ? Math.round(100 * totals.reserved / totals.capacity) + '%' : '—'}</dd></div>
+          <div><dt>{t('staff.departures.tripCount')}</dt><dd>{rows.length}</dd></div>
+          <div><dt>{t('staff.departures.freeCount')}</dt><dd>{totals.free}</dd></div>
+          <div><dt>{t('staff.departures.seats')}</dt><dd>{totals.reserved}</dd></div>
+        </dl>
+      )}
       {rows && rows.length === 0 ? (
         <Empty>{t('staff.departures.none')}</Empty>
       ) : (
@@ -293,7 +305,7 @@ export function StayOccupancyPage() {
           {regionHouses?.map(h => <option key={h.guesthouseId} value={h.guesthouseId}>{h.name}</option>)}
         </Select>
       </div>
-      <div className="grid grid-cols-12 items-start gap-6">
+      <div className="occupancy-tables grid grid-cols-12 items-start gap-6">
         <div className="col-span-12 xl:col-span-8">
           <TableScroll label={t('staff.stayOccupancy.houses')}>
             <table className={cn(table, report.isPlaceholderData && 'opacity-60')}>

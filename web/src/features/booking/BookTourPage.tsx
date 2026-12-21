@@ -335,7 +335,7 @@ function BookingWizard({ departureId, tour, departures, fullName, params, setPar
             ) : null}
 
             {step === 2 ? (
-              <div className="flex flex-col gap-5 rounded-pill border border-white/20 bg-white/10 p-6 xl:p-8">
+              <div className="participant-form flex flex-col gap-5 rounded-pill border border-white/20 bg-white/10 p-6 xl:p-8">
                 <div>
                   <h2 className="font-headline text-headline-sm uppercase">{t('booking.touristsTitle')}</h2>
                   <p className="mt-2 max-w-prose font-body text-body-md text-sky-light">{t('booking.touristsLead')}</p>

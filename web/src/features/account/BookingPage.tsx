@@ -92,6 +92,13 @@ function BookingView({ booking: b }: { booking: Booking }) {
         <p className="font-body text-body-lg text-dark-on-surface-variant">
           {b.destinationName} · {day(b.startDate!)} — {day(b.endDate!)}
         </p>
+        <dl className="order-amounts">
+          <Money label={t('calc.total')} value={money.short(b.totalAmount ?? 0)} strong testId="b-total" />
+          <Money label={t('myBookings.paid')} value={money.short(b.paidAmount ?? 0)} />
+          {status === 'Cancelled' || status === 'Expired' ? null : (
+            <Money label={t('myBookings.left')} value={money.short(b.debtAmount ?? 0)} testId="b-debt" />
+          )}
+        </dl>
       </header>
 
       <AgencyContactLinks />
@@ -162,14 +169,7 @@ function BookingView({ booking: b }: { booking: Booking }) {
 
         <aside className="col-span-5 flex min-w-0 flex-col gap-4 xl:col-span-4" aria-label={t('myBookings.money')}>
           <div className="flex flex-col gap-3 rounded-pill bg-white p-6 text-light-on-surface" data-surface="light">
-            <dl className="flex flex-col gap-2 font-body text-body-md">
-              <Money label={t('calc.total')} value={money.short(b.totalAmount ?? 0)} strong testId="b-total" />
-              <Money label={t('myBookings.paid')} value={money.short(b.paidAmount ?? 0)} />
-              {status === 'Cancelled' || status === 'Expired' ? null : (
-                <Money label={t('myBookings.left')} value={money.short(b.debtAmount ?? 0)} testId="b-debt" />
-              )}
-              {b.penaltyAmount ? <Money label={t('myBookings.penalty')} value={money.short(b.penaltyAmount)} /> : null}
-            </dl>
+            {b.penaltyAmount ? <dl><Money label={t('myBookings.penalty')} value={money.short(b.penaltyAmount)} /></dl> : null}
             {status === 'New' ? (
               <div className="rounded-field bg-light-surface-container-low p-4">
                 <p className="font-label text-label-md">

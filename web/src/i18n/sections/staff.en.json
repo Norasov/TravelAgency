@@ -161,6 +161,8 @@
       "reminder": "Hello, {{name}}! A reminder about the balance of {{debt}} for booking {{number}} ({{tour}}, departure {{date}}). TravelAgency"
     },
     "departures": {
+      "tripCount": "Departures",
+      "freeCount": "Available seats",
       "lead_one": "{{count}} departure",
       "lead_other": "{{count}} departures",
       "days_one": "{{count}} day",
